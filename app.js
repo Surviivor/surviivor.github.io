@@ -281,7 +281,7 @@ const CI={
 const TI=k=>`<span class="ict ict-${k}">${k==='joker'?'<img src="img/jester.png" alt="">':(CI[k]||IC[k])}</span>`;
 const JOKER_ICO='<img class="jki" src="img/jester.png" alt="">';
 // Joker « double chance » (Survivor, 1 fois par ligue) : le pari contient une 2e équipe (m2/p2, j:true)
-const jokerOn = lg => !!lg && !!lg.joker && isPickMode(lg) && !isPoints(lg);
+const jokerOn = lg => !!lg && !!lg.joker && isPickMode(lg);
 const pickSides = p => !p ? [] : [{m:p.m,p:p.p}, ...(p.j && p.m2 && p.p2 ? [{m:p.m2,p:p.p2}] : [])];
 // Sabotage 💣 : un joueur interdit une équipe à un adversaire pour une journée (1 fois par ligue). Stocké chez le saboteur : players[u].sabo[lid]={to,team,tn,rk,at}
 const saboOn = lg => !!lg && !!lg.sabotage && isPickMode(lg);
@@ -409,9 +409,12 @@ function computePoints(lg, mem, rounds){
     ri.res=res; ri.state=all?'done':'waiting'; if(all) played++;
     mem.forEach(u=>{ const p=effPick(u,lid,r);
       if(!p){ if(all) ri.pts[u]=0; return; }
-      const x=res[p.m]; if(!x) return;
-      const sc=(x===p.p?3:x==='D'?1:0)+(x===p.p&&lg.redLantern&&isLantern(lg,r,p)?2:0); ri.pts[u]=sc; pts[u]+=sc; if(sc>=3) w[u]++; else if(sc===1) d[u]++; else l[u]++;
-      const g=sco[p.m]; const diff=g?(p.p==='H'?g[0]-g[1]:p.p==='A'?g[1]-g[0]:0):0; ri.ga[u]=diff; ga[u]+=diff; });
+      // joker « double choix » : on garde la meilleure des 2 équipes (points, puis goal-average)
+      const sds=pickSides(p); if(sds.some(y=>!res[y.m])) return;
+      const ev=y=>{ const x=res[y.m], sc=(x===y.p?3:x==='D'?1:0)+(x===y.p&&lg.redLantern&&isLantern(lg,r,y)?2:0), g=sco[y.m]; return {sc, diff:g?(y.p==='H'?g[0]-g[1]:y.p==='A'?g[1]-g[0]:0):0}; };
+      const b=sds.map(ev).sort((A,B)=>B.sc-A.sc||B.diff-A.diff)[0];
+      const sc=b.sc; ri.pts[u]=sc; pts[u]+=sc; if(sc>=3) w[u]++; else if(sc===1) d[u]++; else l[u]++;
+      const diff=b.diff; ri.ga[u]=diff; ga[u]+=diff; });
     if(all){ let bold=null, br=0; mem.forEach(u=>{ if(ri.pts[u]===3){ const rk=pickRank(lg,r,pickOf(u,lid,r.k)); if(rk&&rk>br){ br=rk; bold=u; } } }); if(bold) ri.bold={u:bold,rk:br};
       const reached=mem.filter(u=>pts[u]>=N);
       if(reached.length){ finished=true; const best=Math.max(...reached.map(u=>ga[u])); firsts=reached.filter(u=>ga[u]===best); ri.finish=true; } }
@@ -1238,7 +1241,7 @@ function jokerItems(c, r){
   const jn=k=>{ const n=(c.info[k]||{}).n; return n?'journée '+n:''; };
   if(jokerOn(lg)){
     const used=jokerRound(lg.id,S.me), here=used===r.k, act=S.view.jk===lg.id+'|'+r.k;
-    const it={k:'joker', ico:TI('joker'), t:'Double chance', d:'Choisis 2 équipes sur une journée : tu survis si au moins une des 2 équipes gagne.', avail:!used};
+    const it={k:'joker', ico:TI('joker'), t:isPoints(lg)?'Double choix':'Double chance', d:isPoints(lg)?'Choisis 2 équipes sur une journée : tu marques les points et le goal-average de la meilleure des 2.':'Choisis 2 équipes sur une journée : tu survis si au moins une des 2 équipes gagne.', avail:!used};
     if(here&&my&&my.j){ it.state='on'; it.note='Utilisé sur cette journée : tes 2 équipes sont choisies.'; if(can) it.btn=`<button class="jx" data-a="jokerCancel" data-v="${lg.id}|${r.k}" title="Annuler le joker" aria-label="Annuler le joker">${I.x||'✕'}</button>`; it.avail=true; }
     else if(used){ it.state='used'; it.note='Utilisé'+(jn(used)?' ('+jn(used)+')':'')+'.'; if(canXj(lg)) it.react=`<button class="jre" data-a="xjUse" data-v="${lg.id}|joker">${CARD_ICO}Réactiver ce joker</button>`; }
     else if(act){ it.state='on'; it.note=my?'Activé : choisis ta 2e équipe dans un autre match.':'Activé : choisis 2 équipes dans 2 matchs différents.'; it.btn=`<button class="jx" data-a="jokerCancel" data-v="${lg.id}|${r.k}" title="Annuler" aria-label="Annuler">${I.x||'✕'}</button>`; }
@@ -1421,7 +1424,7 @@ function livesRulesHtml(lg){
   if(lg.redLantern&&isMerguez(lg)) h+=`<p class="lrule">${CI.trophy||''} <b>Leader :</b> si un joueur parie sur la défaite du leader du championnat et que le leader perd, il gagne <b>1 vie bonus</b>.</p>`;
   else if(lg.redLantern) h+=`<p class="lrule">${CI.lantern} <b>Lanterne rouge :</b> si un joueur gagne avec la dernière équipe du classement, il ${isPoints(lg)?'marque <b>2 points bonus</b>':'gagne <b>1 vie supplémentaire</b>'}.</p>`;
   h+=`<p class="lrule">${picksVisible(lg)?IC.eye+' <b>Paris visibles :</b> tu peux voir les choix des autres avant l\'heure limite.':IC.eyeOff+' <b>Paris cachés :</b> les choix des autres sont dévoilés à l\'heure limite.'}</p>`;
-  if(isPoints(lg)) return h;
+  if(isPoints(lg)){ if(lg.joker) h+=`<p class="lrule">${JOKER_ICO}<b>Joker « double choix » :</b> une fois par ligue, un joueur peut choisir <b>2 équipes</b> sur une journée : il marque les points et le goal-average de <b>la meilleure des 2</b>.</p>`; return h; }
   if(+lg.lives>0) h+=`<p class="lrule">${CI.heart} <b>Option de la ligue :</b> chaque joueur a droit à <b>une erreur</b> : si son pari est raté, il perd sa vie mais reste en jeu.</p>`;
   if(lg.joker) h+=`<p class="lrule">${JOKER_ICO}<b>Joker « double chance » :</b> une fois par ligue, un joueur peut choisir <b>2 équipes</b> sur une journée : il survit si <b>au moins une des 2 équipes</b> gagne.</p>`;
   return h;
@@ -1440,7 +1443,7 @@ function optionsBlock(lg, pts, act, lid, locked){
   }
   if(!pts&&lg.merguez) o+=opt('lantern', !!lg.redLantern, `${TI('trophy')}Leader`, 'Si un joueur parie sur la défaite du leader du championnat et que le leader perd, il gagne 1 vie bonus.');
   else o+=opt('lantern', !!lg.redLantern, `${TI('lantern')}Lanterne rouge`, pts?'Si un joueur gagne avec la dernière équipe du classement, il marque 2 points bonus.':'Si un joueur gagne avec la dernière équipe du classement, il gagne 1 vie supplémentaire.');
-  if(!pts) j+=opt('joker', !!lg.joker, `${TI('joker')}Double chance`, 'Une fois par ligue, un joueur peut choisir 2 équipes sur une journée : il survit si au moins une des 2 équipes gagne.');
+  j+=opt('joker', !!lg.joker, `${TI('joker')}${pts?'Double choix':'Double chance'}`, pts?'Une fois par ligue, un joueur peut choisir 2 équipes sur une journée : il marque les points et le goal-average de la meilleure des 2.':'Une fois par ligue, un joueur peut choisir 2 équipes sur une journée : il survit si au moins une des 2 équipes gagne.');
   j+=opt('sabotage', !!lg.sabotage, `${TI('bomb')}Sabotage`, 'Une fois par ligue, un joueur peut interdire une équipe à un adversaire pour une journée. La victime découvre qui l’a saboté au moment de parier.');
   const VIS=lg.picksVis==='visible';
   return `<label class="f fbig">Options</label><div class="lopt">${o}</div>
@@ -1476,7 +1479,7 @@ function rulesCard(lg){
   const lvH=lv.length?`<div class="rsec">${pts?'Points bonus':'Les vies'}</div>${lv.join('')}${!pts?'<div class="rnote">Une vie sauve d’une élimination : le joueur la perd et reste en jeu.</div>':''}`:'';
   // jokers
   const jk=[];
-  if(jokerOn(lg)) jk.push(row(TI('joker'),'Double chance','Un joueur choisit 2 équipes sur une journée : il survit si au moins une des 2 équipes gagne. Les 2 équipes comptent ensuite comme jouées.'));
+  if(jokerOn(lg)) jk.push(row(TI('joker'),isPoints(lg)?'Double choix':'Double chance',isPoints(lg)?'Un joueur choisit 2 équipes sur une journée : il marque les points et le goal-average de la meilleure des 2.':'Un joueur choisit 2 équipes sur une journée : il survit si au moins une des 2 équipes gagne. Les 2 équipes comptent ensuite comme jouées.'));
   if(saboOn(lg)) jk.push(row(TI('bomb'),'Sabotage','Un joueur interdit une équipe à un adversaire pour une journée. La victime découvre qui l’a saboté au moment de parier. Un joueur ne peut être saboté qu’une fois par journée.'));
   const jkH=jk.length?`<div class="rsec">Les jokers</div>${jk.join('')}<div class="rnote">Chaque joker s’utilise une seule fois par ligue, depuis l’encart « Jokers » au-dessus de « Mon choix ». Il ne se récupère pas.</div>`:'';
   // options
@@ -1628,6 +1631,7 @@ function raceRanking(c){
   const showPk=r && c.status!=='finished';
   const pill=(u,i)=>{ const p=pickOf(u,lid,r.k); if(!p) return `<span class="rpk none">–</span>`;
     if(!vis && u!==S.me) return `<span class="rpk hid" title="Parié">${LOCK}</span>`;
+    if(pickSides(p).length>1){ const one=x=>{ const m=(r.matches||{})[x.m]; if(!m) return ''; return x.p==='D'?`<b>=</b>`:logoTag(x.p==='H'?m.h:m.a,'rpk-im'); }; return `<span class="rpk dr jk" title="Joker double choix">${pickSides(p).map(one).join('')}</span>`; }
     const x=pickSides(p)[0]; const m=(r.matches||{})[x.m]; if(!m) return `<span class="rpk none">–</span>`;
     if(x.p==='D') return `<span class="rpk dr" title="Nul ${esc(m.h.n)} – ${esc(m.a.n)}">${logoTag(m.h,'rpk-im')}<b>=</b>${logoTag(m.a,'rpk-im')}</span>`;
     const sd=x.p==='H'?m.h:m.a; return `<span class="rpk" title="${esc(sd.n)}">${logoTag(sd,'rpk-im')||`<span>${esc(shortName(lg,m,sd))}</span>`}</span>`; };
