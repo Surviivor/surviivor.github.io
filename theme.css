@@ -1475,3 +1475,9 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .rcp-w .rcp-x{display:block;margin:16px auto 0;background:#ffffff1a;color:#fff;border:0;border-radius:999px;padding:9px 26px;font-family:var(--bold);font-weight:700;font-size:14px;cursor:pointer;width:auto}
 .rcp-xx{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 4px);right:14px;width:38px;height:38px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1001}
 .rcp-ov .rcp-w{padding-top:calc(max(16px,env(safe-area-inset-top)) + 60px)}
+/* Lot : coloris « ticket gagnant » (bande jaune dégradée, 50 € en ticket noir) */
+.nc-lot{background:linear-gradient(90deg,#F6C343,#FFDA6B)!important;color:var(--on)!important;overflow:hidden;line-height:30px}
+.nc-lot-v{display:inline-flex!important;align-items:center;gap:5px;background:var(--on);color:var(--yel)!important;border-radius:9px;padding:2px 9px;margin-right:8px;font-size:17px!important;font-weight:800;line-height:24px;vertical-align:middle}
+.nc-lot-v .crown{margin-right:0!important;width:20px;height:14px;vertical-align:0}
+.nc-lot .crown path{fill:var(--yel)!important}
+.nc-lot-t{color:#3d2e00;font-weight:600;vertical-align:middle}
