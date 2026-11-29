@@ -1900,7 +1900,7 @@ function leagueHero(c, lid){
     else if(mine) chips.push(['ok',`${me.pos||'–'}${me.pos===1?'er':'e'}`]);
     if(mine) chips.push(['pl',`${me.pts||0} / ${c.N} pts`]); else chips.push(['pl',`${n} joueurs`]);
     if(c.status!=='finished') chips.push(['',`${cal}J${jn}`]);
-    if(mine && c.status!=='finished'){ const lead=Math.max(0,...Object.values(c.pts||{})); gauge=G((me.pts||0)*100/c.N,`<b>${me.pts||0} pts</b> sur ${c.N} pour gagner`,`le 1er a ${lead} pt${lead>1?'s':''}`); }
+    if(mine && c.status!=='finished'){ const lead=Math.max(0,...Object.values(c.pts||{})); gauge=G((me.pts||0)*100/c.N,`<b>${me.pts||0} pts</b> sur ${c.N} pour gagner`,''); }
   } else {
     if(c.status==='finished') chips.push(['ok',c.winners.includes(S.me)?`${IC.trophy}Gagnant`:'Terminée']);
     else if(mine) chips.push(alive?['ok','En vie']:['bad',`Éliminé J${(c.info[c.elimAt[S.me]]||{}).n||'?'}`]);
