@@ -1445,3 +1445,9 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .rc-t3 .t3{margin:10px 0 14px}
 .rpk.jk{gap:2px}.rpk.jk .rpk-im{width:22px!important;height:22px!important}
 .nc-p.ko{background:var(--brand);color:#fff}
+.dl-w{position:relative}
+.dl-w .dl-card{width:100%}
+.dl-x{position:absolute;top:-7px;right:-5px;width:26px;height:26px;border-radius:50%;border:2px solid var(--bg);background:#3A3D44;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2}
+.dl-x svg,.dl-x .ic{width:12px;height:12px}
+.jpi.life{background:#FBE3DF;color:var(--brand)}.jpi.life svg{width:13px;height:13px}
+.js-bar .life{background:var(--brand)}

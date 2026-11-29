@@ -752,6 +752,7 @@ const A = {
   saboGo(){ const sb=S.view.sab; if(!sb||!sb.to||!sb.team) return; const c=C(sb.lid), r=c&&c.lg.rounds[sb.rk]; if(!r||t(r.deadline)<=now()) return toast('Trop tard pour cette journée.',true); if(mySabo(sb.lid)) return toast('Tu as déjà utilisé ton sabotage.',true); if(sabosOn(sb.lid,sb.to,sb.rk).length) return toast(nameOf(sb.to)+' est déjà saboté pour cette journée.',true);
     const doc={to:sb.to, team:sb.team, tn:sb.tn, rk:sb.rk, at:new Date().toISOString()}; S.view.sab=null;
     writeMe({[xjOf(S.me,sb.lid)==='sabo'?'sabo2':'sabo']:{[sb.lid]:doc}}).then(()=>toast('Sabotage lancé contre '+nameOf(doc.to)+' !')); },
+  dashHide(v){ try{ const a=dashHidden(); if(!a.includes(v)) a.push(v); localStorage.setItem('survivor-dash-hide',JSON.stringify(a)); }catch(e){} render(); toast('Ligue retirée de ta liste. Tu la retrouves dans « Mes ligues ».'); },
   jokerUse(v){ if(guard()) return; S.view.jk=v; render(); toast('Joker activé : choisis 2 équipes de 2 matchs différents.'); },
   jokerCancel(v){ const [lid,rk]=v.split('|'); S.view.jk=null; const cur=pickOf(S.me,lid,rk); if(cur&&cur.j){ writeMe({picks:{[lid]:{[rk]:{m:cur.m,p:cur.p,m2:null,p2:null,j:false,at:new Date().toISOString()}}}}).then(()=>toast('Joker annulé : tu le gardes pour plus tard.')); } else render(); },
   mpTog(v){ const [lid,d]=v.split('|'), k='mp'+lid; const cur=(k in S.open)?S.open[k]:d==='1'; S.open[k]=!cur; render(); },
@@ -1035,6 +1036,7 @@ function outSince(c){
   const r=c.elimAt&&c.elimAt[S.me] ? c.rounds.find(x=>x.k===c.elimAt[S.me]) : pendR(c); if(!r) return now();
   const ds=matchesOf(r).map(m=>t(m.d)).filter(Boolean); return (ds.length?Math.max(...ds):t(r.deadline))+2*3600e3;
 }
+const dashHidden = () => { try{ return JSON.parse(localStorage.getItem('survivor-dash-hide')||'[]'); }catch(e){ return []; } };
 function aliveNow(c){
   if(c.points || c.status!=='live') return c.alive;
   const r=pendR(c); if(!r) return c.alive;
@@ -1101,7 +1103,7 @@ function dashCard(myL, todo){
   const pill=todo?`<button class="zp" data-a="tab" data-v="paris"><span class="n">${todo}</span>pari${todo>1?'s':''} à valider${CHV}</button>`:`<button class="zp" data-a="tab" data-v="paris">${IC.thumb}0 pari à valider</button>`;
   let h='';
   // éliminé : la ligue passe en bas, puis disparaît 2 jours après l'élimination
-  const L=myL.filter(c=>c.status!=='finished' && !(isOutNow(c) && now()-outSince(c)>2*86400e3))
+  const L=myL.filter(c=>c.status!=='finished' && !(isOutNow(c) && (now()-outSince(c)>2*86400e3 || dashHidden().includes(c.lg.id))))
     .sort((a,b)=>(isOutNow(a)-isOutNow(b))||((a.status==='upcoming')-(b.status==='upcoming')));
   if(!L.length) return '';
   const CHV2='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1114,7 +1116,8 @@ function dashCard(myL, todo){
       st=`<b class="${dead?'ko':''}">${a}</b> / ${n} en vie`; pct=a*100/Math.max(1,n);
       if(c.status==='upcoming') l=`Début dans ${shortDur(t(c.lg.startAt))}`;
       else { const cur=c.rounds.find(r=>t(r.deadline)>now()); const jn=cur?((c.info[cur.k]||{}).n||(c.rounds.indexOf(cur)+1)):''; l=`${out} éliminé${out>1?'s':''}`; r=dead?'<b class="ko">Tu es éliminé</b>':`Tu es en vie${jn?' · J'+jn:''}`; } }
-    return `<button class="dl-card" data-a="open" data-v="${c.lg.id}"><div class="dl-top">${nm}<div class="dl-st">${st}</div></div><div class="dl-bar"><i style="width:${Math.max(2,Math.min(100,pct))}%"></i></div><div class="dl-lg"><span>${l}</span><span>${r}</span></div></button>`; };
+    const card=`<button class="dl-card" data-a="open" data-v="${c.lg.id}"><div class="dl-top">${nm}<div class="dl-st">${st}</div></div><div class="dl-bar"><i style="width:${Math.max(2,Math.min(100,pct))}%"></i></div><div class="dl-lg"><span>${l}</span><span>${r}</span></div></button>`;
+    return isOutNow(c)?`<div class="dl-w">${card}<button class="dl-x" data-a="dashHide" data-v="${c.lg.id}" title="Retirer de ma liste" aria-label="Retirer de ma liste">${I.x||'✕'}</button></div>`:card; };
   const all=S.open.dashAll, shown=all?L:L.slice(0,3);
   h+=`<div class="dh2"><span>Tes ligues en cours</span>${pill}</div>`+shown.map(card).join('');
   if(L.length>3) h+=`<button class="dl-more" data-a="toggle" data-v="dashAll"><span class="dl-mi ${all?'up':''}">${I.chev}</span>${all?'Voir moins':`Voir plus (${L.length-3})`}</button>`;
@@ -1699,16 +1702,16 @@ function survivorsView(c){
   let list=c.status==='finished'?c.winners:alive;
   // Journée en cours : suivi (qualifiés / éliminés / à jouer) + état de chaque choix, trié par heure du match
   const pkSt={};
-  const PI={won:`<span class="jpi won">${IC.check}</span>`, lost:`<span class="jpi lost">${IC.x}</span>`, todo:`<span class="jpi todo">${IC.clock||CLK}</span>`};
+  const PI={life:`<span class="jpi life">${CI.heart}</span>`, won:`<span class="jpi won">${IC.check}</span>`, lost:`<span class="jpi lost">${IC.x}</span>`, todo:`<span class="jpi todo">${IC.clock||CLK}</span>`};
   if(r && vis && c.status!=='finished'){
     list.forEach(u=>{ const p=pickOf(u,lid,r.k); if(!p){ pkSt[u]={k:'none',d:Infinity}; return; }
       const x=pickSides(p)[0], m=(r.matches||{})[x.m]; if(!m){ pkSt[u]={k:'none',d:Infinity}; return; }
       const res=matchResult(lg,m), d=t(m.d)||Infinity;
-      pkSt[u]= res ? {k:pickOk(lg,res.r,x.p)?'won':'lost',d,sc:res.hs!=null&&res.as!=null?`${res.hs} – ${res.as}`:''} : {k:'todo',d}; });
+      pkSt[u]= res ? {k:pickOk(lg,res.r,x.p)?'won':(c.lives&&(c.lives[u]||0)>0?'life':'lost'),d,sc:res.hs!=null&&res.as!=null?`${res.hs} – ${res.as}`:''} : {k:'todo',d}; });
     list=[...list].sort((a,b)=>{ const o=k=>k==='todo'?1:k==='none'?2:0; return (o(pkSt[a].k)-o(pkSt[b].k))||(pkSt[a].d-pkSt[b].d)||nameOf(a).localeCompare(nameOf(b)); });
-    const nb=k=>list.filter(u=>pkSt[u].k===k).length, W=nb('won'), Lo=nb('lost')+nb('none'), T=nb('todo'), N=Math.max(1,list.length);
+    const nb=k=>list.filter(u=>pkSt[u].k===k).length, W=nb('won'), Lo=nb('lost')+nb('none'), Lf=nb('life'), T=nb('todo'), N=Math.max(1,list.length);
     const ln=(k,lb,v)=>`<div class="js-r">${PI[k]}<div class="js-l"><b>${lb}</b><div class="js-bar"><i class="${k}" style="width:${v?Math.max(3,v*100/N):0}%"></i></div></div><em>${v}</em></div>`;
-    hb=`<div class="js"><div class="js-t">Suivi de la J${n}</div>${ln('won','Qualifiés',W)}${ln('lost','Éliminés',Lo)}${ln('todo','À jouer',T)}</div>`+hb;
+    hb=`<div class="js"><div class="js-t">Suivi de la J${n}</div>${ln('won','Qualifiés',W)}${+lg.lives>0?ln('life','Vie perdue',Lf):''}${ln('lost','Éliminés',Lo)}${ln('todo','À jouer',T)}</div>`+hb;
   }
   const stTag=u=>{ const s=pkSt[u]; if(!s) return '';
     if(s.k==='none') return `<span class="jres"><span class="jsc todo">Pas de pari</span>${PI.lost}</span>`;
