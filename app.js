@@ -1029,6 +1029,12 @@ function prizeRulesHtml(lg){
     <p class="rlot-f">Participation gratuite et sans obligation d'achat. Un seul compte par personne.</p></div>`;
 }
 // Survivants « en direct » : on retire ceux déjà éliminés dans la journée en cours (match perdu ou pas de pari)
+// Joueur éliminé (compte aussi les éliminés de la journée en cours) et moment de l'élimination
+const isOutNow = c => !!c && !c.points && c.status==='live' && isMember(c.lg.id) && !aliveNow(c).includes(S.me);
+function outSince(c){
+  const r=c.elimAt&&c.elimAt[S.me] ? c.rounds.find(x=>x.k===c.elimAt[S.me]) : pendR(c); if(!r) return now();
+  const ds=matchesOf(r).map(m=>t(m.d)).filter(Boolean); return (ds.length?Math.max(...ds):t(r.deadline))+2*3600e3;
+}
 function aliveNow(c){
   if(c.points || c.status!=='live') return c.alive;
   const r=pendR(c); if(!r) return c.alive;
@@ -1068,7 +1074,7 @@ function leagueCardNew(c){ let h='';
       const win=[c.winners.length?`<div class="nc-win w">🏆 ${[...c.winners,...(c.lastRule==='wins'?c.lasts:[])].map(w=>esc(nameOf(w))).join(' & ')}</div>`:'', c.lastRule==='drink'&&c.lasts.length?`<div class="nc-win w">🍺 ${c.lasts.map(w=>esc(nameOf(w))).join(' & ')} ${c.lasts.length>1?'doivent':'doit'} un verre</div>`:''].join('');
       const title=leagueTitle(lg.name).replace(/src="img\/(survivor|race|oneshot|merguez|x)\.png/g,'src="img/$1-white.png');
       h+=`<div class="ncard h"><div class="nci" data-a="open" data-v="${lg.id}" role="button" aria-label="Ouvrir la ligue">${coverHtml(lg)}<div class="nci-sh"></div>
-        <div class="nci-top"><span class="nc-p cat">${esc(cat(lg.category).label)}</span><span class="nc-stk">${st}${mine?`<button class="nc-p ok" data-a="open" data-v="${lg.id}">Inscrit ✓</button>`:''}</span></div>
+        <div class="nci-top"><span class="nc-p cat">${esc(cat(lg.category).label)}</span><span class="nc-stk">${st}${mine?(isOutNow(c)?`<button class="nc-p ko" data-a="open" data-v="${lg.id}">Éliminé</button>`:`<button class="nc-p ok" data-a="open" data-v="${lg.id}">Inscrit ✓</button>`):''}</span></div>
         <div class="nci-b">${title}${win}${meter}</div></div>${pz?`<div class="nc-lot" data-a="open" data-v="${lg.id}" role="button"><span class="nc-lot-v"><svg class="crown" viewBox="0 0 48 34" aria-hidden="true"><path d="M3 9.5c-.6-2.6 2.2-4.4 4.3-2.8l6.2 4.7c1.5 1.1 3.6.9 4.8-.5l4.4-5.2c1.3-1.5 3.6-1.5 4.9 0l4.4 5.2c1.2 1.4 3.3 1.6 4.8.5l6.2-4.7c2.1-1.6 4.9.2 4.3 2.8L39.1 30.6c-.3 1.5-1.6 2.4-3.1 2.4H12c-1.5 0-2.8-.9-3.1-2.4z" fill="#F2B84B"/></svg>${esc(pv||'')}</span><span class="nc-lot-t">à gagner ${esc(pz)}</span></div>`:''}</div>`;
       return h;
     }
@@ -1094,7 +1100,9 @@ function dashCard(myL, todo){
   const CHV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   const pill=todo?`<button class="zp" data-a="tab" data-v="paris"><span class="n">${todo}</span>pari${todo>1?'s':''} à valider${CHV}</button>`:`<button class="zp" data-a="tab" data-v="paris">${IC.thumb}0 pari à valider</button>`;
   let h='';
-  const L=myL.filter(c=>c.status!=='finished').sort((a,b)=>(a.status==='upcoming')-(b.status==='upcoming'));
+  // éliminé : la ligue passe en bas, puis disparaît 2 jours après l'élimination
+  const L=myL.filter(c=>c.status!=='finished' && !(isOutNow(c) && now()-outSince(c)>2*86400e3))
+    .sort((a,b)=>(isOutNow(a)-isOutNow(b))||((a.status==='upcoming')-(b.status==='upcoming')));
   if(!L.length) return '';
   const CHV2='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   const card=c=>{
