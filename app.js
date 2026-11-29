@@ -1950,7 +1950,7 @@ function viewLeague(lid){
     if(c.status==='finished') h+=`<div class="empty"><div class="ico">🏁</div><h3>C'EST FINI</h3><p>Revis la ligue dans l'historique.</p></div>`+rulesCard(lg);
     else {
       if(open.length) h+=open.map(r=>`<div class="jbig">${c.pick?'Journée':'Question'} ${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))}</div><div class="jsub">${I.clock}<span>Choix ouvert jusqu'au ${fmtDT(r.deadline)}</span></div>`+(c.pick?statsCard(c):'')+jokersCard(c,r)+myUsedLine(c,r)+roundCard(c,r,{header:`<h3>${c.pick?'Mon choix':'Mon vote'}</h3>`, noDl:true})).join('');
-      else if(pendR(c)&&c.rounds.some(r=>t(r.deadline)>now())) h+=`<div class="card muted" style="text-align:center;font-size:15px">⏳ ${mine&&(c.points||aliveNow(c).includes(S.me))?(c.points?'La prochaine journée s’ouvrira pour toi dès que ton match de la journée en cours sera terminé.':'La prochaine journée s’ouvrira pour toi dès que ton pari de la journée en cours sera gagné.'):'La prochaine journée s’ouvrira dès que les résultats de la journée en cours seront connus.'}</div>`;
+      else if(pendR(c)&&c.rounds.some(r=>t(r.deadline)>now())) h+=`<div class="card muted" style="text-align:center;font-size:15px">⏳ La prochaine journée s'ouvrira dès que les résultats de la journée en cours seront connus.</div>`;
       else h+=(c.pick?statsCard(c):'')+`<div class="card muted" style="text-align:center;font-size:15px">Pas de journée ouverte pour l'instant.${canManage(lg)?' Importe la prochaine depuis « Gérer la ligue ».':' La prochaine arrive bientôt !'}</div>`;
       if(waiting.length) h+=`<div class="sec2">EN ATTENTE DES RÉSULTATS</div>`+waiting.map(r=>roundCard(c,r)).join('');
       h+=rulesCard(lg);
@@ -2191,7 +2191,7 @@ function viewProfil(){
 const pendR = c => c.rounds.find(r=>(c.info[r.k]||{}).state==='waiting')||null;
 // Prochaine journée à parier : on attend la fin de la journée en cours
 // (sauf si la prochaine date limite arrive dans moins de 12 h, pour ne pas bloquer les joueurs).
-const openR = c => { const r=c.rounds.find(x=>t(x.deadline)>now()); if(!r) return null; if(pendR(c) && t(r.deadline)-now()>12*3600e3 && !myPendDone(c)) return null; return r; };
+const openR = c => { const r=c.rounds.find(x=>t(x.deadline)>now()); if(!r) return null; if(pendR(c) && t(r.deadline)-now()>12*3600e3) return null; return r; };
 // Le pari du joueur sur la journée en cours est déjà « réglé » : Survivor = gagné (toujours en vie) ; Race = son match est terminé
 function myPendDone(c){
   const r=pendR(c); if(!r || !S.me || !isMember(c.lg.id)) return false;
