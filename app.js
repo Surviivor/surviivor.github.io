@@ -1127,7 +1127,7 @@ function dashCard(myL, todo){
       { const rest=c.mem.filter(u=>!an.includes(u)), meIn=isMember(c.lg.id); const order=[...an.filter(u=>u!==S.me), ...(meIn&&!dead?[S.me]:[]), ...(meIn&&dead?[S.me]:[]), ...rest.filter(u=>u!==S.me)];
         dots=order.map(u=>`<i class="${an.includes(u)?'':'x'}${u===S.me?' me':''}"></i>`).join(''); }
       if(c.status==='upcoming') l=`Début dans ${shortDur(t(c.lg.startAt))}`;
-      else { const cur=c.rounds.find(r=>t(r.deadline)>now()); const jn=cur?((c.info[cur.k]||{}).n||(c.rounds.indexOf(cur)+1)):''; l=`${out} éliminé${out>1?'s':''}`; r=dead?'<b class="ko">Tu es éliminé</b>':`Tu es en vie${jn?' · J'+jn:''}`; } }
+      else { const cur=c.rounds.find(r=>t(r.deadline)>now()); const jn=cur?((c.info[cur.k]||{}).n||(c.rounds.indexOf(cur)+1)):''; r=`${out} éliminé${out>1?'s':''}`; l=dead?'<b class="ko">Tu es éliminé</b>':(isMember(c.lg.id)?(a===1?'Tu es le dernier survivant':`Tu fais partie des ${a} survivants`):`${a} survivant${a>1?'s':''}`); } }
     const card=`<button class="dl-card" data-a="open" data-v="${c.lg.id}"><div class="dl-top">${nm}<div class="dl-st">${st}</div></div>${dots?`<div class="dl-dots">${dots}</div>`:`<div class="dl-bar"><i style="width:${Math.max(2,Math.min(100,pct))}%"></i></div>`}<div class="dl-lg"><span>${l}</span><span>${r}</span></div></button>`;
     return isOutNow(c)?`<div class="dl-w">${card}<button class="dl-x" data-a="dashHide" data-v="${c.lg.id}" title="Retirer de ma liste" aria-label="Retirer de ma liste">${I.x||'✕'}</button></div>`:card; };
   const all=S.open.dashAll, shown=all?L:L.slice(0,3);
