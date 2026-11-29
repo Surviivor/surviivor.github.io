@@ -537,7 +537,9 @@ function runAfterLogin(){
     S.view.league=job.v; S.view.tab='ligues'; render();
   }
 }
-function afterData(){ setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
+let pwaMarked=false;
+function markPwa(){ if(pwaMarked || S.guest || !S.me || !isStandalone()) return; const p=S.players[S.me]; if(!p) return; pwaMarked=true; const d=new Date().toISOString().slice(0,10); if(p.pwa && p.pwaLast===d) return; writeMe({pwa:true, pwaLast:d, ...(p.pwaFirst?{}:{pwaFirst:d})}).catch(()=>{}); }
+function afterData(){ setTimeout(markPwa,2500); setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
 
 function startDemo(){
   S.mode='demo'; S.me='moi'; S.isOwner=true; S.email='toi@exemple.fr';
@@ -591,7 +593,8 @@ function installBand(){
 function avatarBand(){
   if(S.guest || !S.me) return '';
   const me=S.players[S.me]||{}; if(me.avatar) return '';
-  try{ if(localStorage.getItem('survivor-avband-hide')) return ''; }catch(e){}
+  // fermé : on le repropose 3 jours plus tard, tant que le joueur n'a pas de photo
+  try{ const h=+localStorage.getItem('survivor-avband-hide')||0; if(h>1 && now()-h<3*86400e3) return ''; }catch(e){}
   return `<div class="avband"><img src="${DEFAULT_AVATAR}" alt=""><div class="ab-tx"><b>Enlève Macron, tu es bien plus beau.</b><button class="ab-go" data-a="uploadAvatar">Changer ma photo ${I.arrow}</button></div><button class="ib-x" data-a="hideAvBand" aria-label="Fermer">✕</button></div>`;
 }
 function installCard(where){
@@ -651,7 +654,7 @@ const A = {
   fmt(v){ S.view.fmt=v; S.view.filter='all'; S.slide=0; const el=document.getElementById('slides'); if(el) el.scrollLeft=0; render(); },
   slide(i){ slideClock=Date.now(); const el=document.getElementById('slides'); if(el) el.scrollTo({left:el.clientWidth*(+i),behavior:'smooth'}); },
   install(){ if(!installEvt) return; installEvt.prompt(); installEvt.userChoice.finally(()=>{ installEvt=null; render(); }); },
-  hideAvBand(){ try{ localStorage.setItem('survivor-avband-hide','1'); }catch(e){} render(); },
+  hideAvBand(){ try{ localStorage.setItem('survivor-avband-hide',String(Date.now())); }catch(e){} render(); },
   hideBand(){ try{ localStorage.setItem('survivor-band-hide','1'); }catch(e){} render(); },
   hideInstall(){ try{ localStorage.setItem('survivor-install-hide','1'); }catch(e){} render(); },
   logout(){ if(window.survivorLogout) window.survivorLogout(); },
@@ -723,6 +726,8 @@ const A = {
       return writeMe({picks:{[lid]:{[rk]:doc}}}).then(()=>toast(nx.length===2?'Joker utilisé : 2 équipes choisies !':'Choisis ta 2e équipe (dans un autre match).'));
     }
     if(cur && cur.m===mk && cur.p===p) return;
+    // il change d'avis → on lui suggère sa Double chance (si dispo)
+    if(cur && jokerOn(c.lg) && !jokerRound(lid,S.me)) S.view.jkHint=lid+'|'+rk;
     writeMe({picks:{[lid]:{[rk]:{m:mk||null,p,m2:null,p2:null,j:false,at}}}}).then(()=>toast(cur?'Choix modifié !':'Choix enregistré !'));
   },
   toggle(v){ S.open[v]=!S.open[v]; render(); },
@@ -753,7 +758,8 @@ const A = {
     const doc={to:sb.to, team:sb.team, tn:sb.tn, rk:sb.rk, at:new Date().toISOString()}; S.view.sab=null;
     writeMe({[xjOf(S.me,sb.lid)==='sabo'?'sabo2':'sabo']:{[sb.lid]:doc}}).then(()=>toast('Sabotage lancé contre '+nameOf(doc.to)+' !')); },
   dashHide(v){ try{ const a=dashHidden(); if(!a.includes(v)) a.push(v); localStorage.setItem('survivor-dash-hide',JSON.stringify(a)); }catch(e){} render(); toast('Ligue retirée de ta liste. Tu la retrouves dans « Mes ligues ».'); },
-  jokerUse(v){ if(guard()) return; S.view.jk=v; render(); toast('Joker activé : choisis 2 équipes de 2 matchs différents.'); },
+  jkHintX(){ S.view.jkHint=null; render(); },
+  jokerUse(v){ if(guard()) return; S.view.jkHint=null; S.view.jk=v; render(); toast('Joker activé : choisis 2 équipes de 2 matchs différents.'); },
   jokerCancel(v){ const [lid,rk]=v.split('|'); S.view.jk=null; const cur=pickOf(S.me,lid,rk); if(cur&&cur.j){ writeMe({picks:{[lid]:{[rk]:{m:cur.m,p:cur.p,m2:null,p2:null,j:false,at:new Date().toISOString()}}}}).then(()=>toast('Joker annulé : tu le gardes pour plus tard.')); } else render(); },
   mpTog(v){ const [lid,d]=v.split('|'), k='mp'+lid; const cur=(k in S.open)?S.open[k]:d==='1'; S.open[k]=!cur; render(); },
   newCat(v){ if(HIDDEN_CATS.includes(v)) return; S.view.newCat=v; render(); },
@@ -1327,7 +1333,13 @@ function roundCard(c, r, o={}){
     const chosen=o.compact && pickSides(my).some(x=>x.m===m.k);
     h+=`<div class="match ${chosen?'chosen':''}">`;
     if(!o.compact || o.mline) h+=`<div class="mline v2 ${sc?'sc':''}"><span class="tm">${logoTag(m.h)}${teamLabel(lg,m,m.h)}</span>${sc?`<span class="vs"><span class="res">${esc(sc)}</span></span>`:''}<span class="tm r">${teamLabel(lg,m,m.a,true)}${logoTag(m.a)}</span></div>`;
-    h+=`<div class="tiles ${allowDraw(lg)?'':'two'}">${tileHtml(c,r,m,'H',{can,used,dist,ban})}${allowDraw(lg)?tileHtml(c,r,m,'D',{can,used,dist,ban}):''}${tileHtml(c,r,m,'A',{can,used,dist,ban})}</div></div>`;
+    h+=`<div class="tiles ${allowDraw(lg)?'':'two'}">${tileHtml(c,r,m,'H',{can,used,dist,ban})}${allowDraw(lg)?tileHtml(c,r,m,'D',{can,used,dist,ban}):''}${tileHtml(c,r,m,'A',{can,used,dist,ban})}</div>`;
+    // « Tu hésites ? » : sous le choix, quand le joueur vient de changer d'avis
+    if(can && my && !my.j && my.m===m.k && S.view.jkHint===lg.id+'|'+r.k && jokerOn(lg) && !jokerRound(lg.id,S.me) && S.view.jk!==lg.id+'|'+r.k){
+      const sd=my.p==='D'?null:(my.p==='H'?m.h:m.a), lb=sd?shortName(lg,m,sd):'ce nul', pos=my.p==='H'?'l':my.p==='A'?'r':'c';
+      h+=`<div class="jkh ${pos}"><span class="jkh-w">${JOKER_ICO}</span><div class="jkh-t"><b>Tu hésites ?</b><span>Garde ${esc(lb)} et ajoute une 2e équipe avec ta ${isPoints(lg)?'Double choix':'Double chance'}.</span></div><button class="jkh-go" data-a="jokerUse" data-v="${lg.id}|${r.k}">Jouer</button><button class="jkh-x" data-a="jkHintX" aria-label="Fermer">✕</button></div>`;
+    }
+    h+=`</div>`;
   });
   return h+roundFoot(c,r)+'</div>';
 }
@@ -2017,6 +2029,8 @@ function viewAdmin(){
       <button class="btn pop full" style="margin-top:18px" data-a="createLeague">CRÉER LA LIGUE</button></div>`;
   }
   if(mineL.length){
+    if(owner){ const PL=Object.values(S.players), n=PL.length, inst=PL.filter(p=>p.pwa).length, ph=PL.filter(p=>p.avatar).length;
+      h+=`<div class="card adst"><b>📊 Joueurs</b><div class="adst-g"><div><em>${n}</em><span>comptes</span></div><div><em>${inst}</em><span>appli installée</span></div><div><em>${ph}</em><span>avec photo</span></div></div><small>« Appli installée » = joueurs qui ont ouvert Survivor depuis l'icône de leur écran d'accueil (comptés depuis le 29/11).</small></div>`; }
     if(owner) h+=`<div class="card exp"><div><b>📧 E-mails des joueurs</b><small>Télécharge la liste des inscrits (pseudo, e-mail, ligues) au format CSV, pour Excel ou Google Sheets.</small></div><button class="btn sm brand" data-a="exportEmails">Exporter</button></div>`;
     h+=`<div class="sec">${owner?'Gérer les ligues':'Ma ligue'}</div>`;
     mineL.map(l=>C(l.id)).filter(Boolean).sort((a,b)=>(+(b.lg.pin||0))-(+(a.lg.pin||0)) || t(b.lg.createdAt)-t(a.lg.createdAt)).forEach(c=>{
@@ -2215,7 +2229,7 @@ function verdictHtml(v){
 const EMO2IC={'🏆':'trophy','☠️':'skull','☠':'skull','🍺':'beer','🎟️':'ticket','🎟':'ticket','👕':'shirt','💚':'heart','❤️':'heart','📊':'chart','🛟':'life','💸':'money','💣':'bomb','⏰':'clock','🎁':'gift','🔥':'flame','👀':'eye','🙈':'eyeOff','🦁':'bolt','🤝':'users','🔴':'lantern'};
 const EMO_RE=new RegExp(Object.keys(EMO2IC).sort((a,b)=>b.length-a.length).join('|'),'g');
 function deEmoji(html){ return html.split(/(<[^>]*>)/).map(x=>x[0]==='<'?x:x.replace(EMO_RE,m=>IC[EMO2IC[m]])).join(''); }
-function render(){
+function render(){ if(!pwaMarked && S.me && !S.guest) setTimeout(markPwa,0);
   const app=document.getElementById('app');
   if(S.mode==='loading'||(S.mode==='live'&&!(S.loaded.leagues&&S.loaded.players))){ app.innerHTML='<div class="spin"></div>'; return; }
   const keep={}; app.querySelectorAll('input,textarea,select').forEach(el=>{ if(el.id) keep[el.id]=el.value; });
