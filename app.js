@@ -1791,7 +1791,14 @@ const rcpSeen=(lid,rk)=>{ try{ return !!localStorage.getItem(rcpKey(lid,rk)); }c
 function rcpDue(lid){ if(S.guest||!isMember(lid)) return null; const c=C(lid); const d=c&&recapData(c); if(!d) return null; const ds=matchesOf(d.r).map(m=>t(m.d)).filter(Boolean); if(ds.length && now()-Math.max(...ds)>7*86400e3) return null; return rcpSeen(lid,d.r.k)?null:d.r.k; }
 function recapHtml(lid){
   const c=C(lid); const d=c&&recapData(c); if(!d) return ''; const lg=c.lg, k=d.out.length;
-  const title=k===0?`Personne n'est <em>tombé</em>`:(k>=3&&k*4>=d.before.length)?`Hécatombe :<br><em>${k} éliminés</em> cette journée`:`<em>${k} éliminé${k>1?'s':''}</em> cette journée`;
+  // titre selon le taux d'éliminés de la journée
+  const rate=k/Math.max(1,d.before.length);
+  const word=d.surv.length===1&&k>0?null:k===0?'Miracle':k===1?null:rate<=.10?'Tri sélectif':rate<=.25?'Dégraissage':rate<=.40?'Coup de balai':rate<=.60?'Hécatombe':rate<=.80?'Carnage':'Apocalypse';
+  const title=d.ri.rescued&&!k?`Sursis :<br><em>personne ne tombe</em>`
+    : d.surv.length===1&&k>0?`Champion :<br><em>${esc(nameOf(d.surv[0]))}</em>`
+    : k===0?`Miracle :<br><em>aucun éliminé</em>`
+    : k===1?`Au revoir :<br><em>${esc(nameOf(d.out[0]))}</em>`
+    : `${word} :<br><em>${k} éliminés</em>`;
   const dead=c.mem.filter(u=>!d.before.includes(u)).length;
   const meter=`<div class="rcp-m">${d.surv.map(()=>'<i></i>').join('')}${d.out.map(()=>'<i class="x"></i>').join('')}${Array(dead).fill('<i class="d"></i>').join('')}</div>`;
   const wm=(leagueTitle(lg.name).match(/<img[^>]*>/)||[''])[0].replace(/src="img\/(survivor|race|oneshot|merguez|x)\.png/,'src="img/$1-white.png');
