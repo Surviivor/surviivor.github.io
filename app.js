@@ -1760,7 +1760,7 @@ function survivorsView(c){
 
 /* ===== Récap de journée, joueur éliminé, chambrage ===== */
 function lastDoneRound(c){ if(!c||!c.pick||c.points) return null; const d=c.rounds.filter(r=>(c.info[r.k]||{}).state==='done'); return d.length?d[d.length-1]:null; }
-function pickSide(r,p){ if(!p||!r.matches) return null; const m=r.matches[p.m]; if(!m) return null; return {m, sd:p.p==='H'?m.h:p.p==='A'?m.a:null, opp:p.p==='H'?m.a:p.p==='A'?m.h:null}; }
+function pickSide(r,p){ if(!p||!r.matches) return null; const m=r.matches[p.m]; if(!m) return null; return {m, p:p.p, sd:p.p==='H'?m.h:p.p==='A'?m.a:null, opp:p.p==='H'?m.a:p.p==='A'?m.h:null}; }
 function scoreNums(lg,m){ const s=matchScore(lg,m); const x=s.match(/(\d+)\s*-\s*(\d+)/); return x?[+x[1],+x[2]]:null; }
 function recapData(c){
   const r=lastDoneRound(c); if(!r) return null; const lg=c.lg, ri=c.info[r.k]||{};
@@ -1792,7 +1792,7 @@ function recapHtml(lid){
   if(k) h+=`<div class="rcp-b"><div class="rcp-t">💀 Les éliminés</div>${d.out.map(u=>{ const x=pickSide(d.r,pickOf(u,lid,d.r.k)); return `<div class="rcp-r">${avatarOf(u)}<b>${esc(nameOf(u))}</b>${x&&x.sd?logoTag(x.sd,'rcp-lg'):''}<span class="rcp-sc">${esc(x?(x.sd?shortName(lg,x.m,x.sd)+' ':'Nul ')+(x.sd?scoreFor(lg,x):(matchScore(lg,x.m).replace(/\s/g,'')||'')):'Pas de pari')}</span></div>`; }).join('')}</div>`;
   if(d.bold){ const b=d.bold; h+=`<div class="rcp-b hl"><div class="rcp-t">🎯 Le pari le plus audacieux</div><div class="rcp-au">${avatarOf(b.u)}${logoTag(b.x.sd,'rcp-al')}</div><p class="rcp-p">${esc(nameOf(b.u))} a misé sur ${isMerguez(lg)?'la défaite de ':''}${esc(shortName(lg,b.x.m,b.x.sd))} (${b.rk}${b.rk===1?'er':'e'}) contre ${esc(shortName(lg,b.x.m,b.x.opp))}. ${b.alone?'Personne d’autre ne l’avait joué… et ça passe !':'Et ça passe !'}</p></div>`; }
   if(d.top&&d.top.n>1) h+=`<div class="rcp-b"><div class="rcp-t">📊 Club le plus joué</div><div class="rcp-r">${logoTag(d.top.sd,'rcp-lg')}<b>${esc(shortName(lg,d.top.m,d.top.sd))}</b><small>${d.top.n} joueurs sur ${d.before.length}</small></div></div>`;
-  if(d.surv.length) h+=`<div class="rcp-b"><div class="rcp-t">💚 Les survivants · ${d.surv.length}</div><div class="rcp-sv">${d.surv.map(u=>avatarOf(u)).join('')}</div></div>`;
+  if(d.surv.length) h+=`<div class="rcp-b"><div class="rcp-t">💚 Les survivants · ${d.surv.length}</div>${d.surv.map(u=>{ const x=pickSide(d.r,pickOf(u,lid,d.r.k)); return `<div class="rcp-r">${avatarOf(u)}<b>${esc(nameOf(u))}</b>${x&&x.sd?logoTag(x.sd,'rcp-lg'):''}<span class="rcp-sc">${esc(x?(x.sd?shortName(lg,x.m,x.sd)+' ':'Nul ')+(x.sd?scoreFor(lg,x):(matchScore(lg,x.m).replace(/\s/g,'')||'')):'')}</span></div>`; }).join('')}</div>`;
   h+=`<div class="rcp-ft"><span>surviivor.github.io</span><span>${d.next?'Prochaine journée : '+fmtDT(d.next.deadline):''}</span></div></div>`;
   return `<div class="modal rcp-ov"><div class="vd-bg" data-a="recapClose"></div><div class="rcp-w">${h}<button class="rcp-x" data-a="recapClose">Fermer</button></div><button class="rcp-xx" data-a="recapClose" aria-label="Fermer">✕</button></div>`;
 }
