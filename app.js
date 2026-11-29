@@ -1463,7 +1463,7 @@ function optionsBlock(lg, pts, act, lid, locked){
 }
 function rulesCard(lg){
   // Nouvelle présentation : 4 règles numérotées + options actives + règles perso
-  const pts=isPoints(lg), draw=allowDraw(lg), pz=prizeOf(lg);
+  const pts=isPoints(lg), draw=allowDraw(lg), pz=prizeOf(lg)?[prizeValOf(lg),prizeOf(lg)].filter(Boolean).join(' '):'';
   const steps=!isPickMode(lg) ? null : pts ? [
     ['Choisis une équipe','À chaque journée, choisis UN match parmi ceux proposés et parie sur l’une des deux équipes.'],
     ['Marque des points','Ton équipe gagne : 3 pts. Match nul : 1 pt. Défaite : 0. Les points se cumulent de journée en journée.'],
