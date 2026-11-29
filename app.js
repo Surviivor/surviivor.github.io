@@ -362,7 +362,9 @@ function compute(lid){
     const A=[...alive];
     if(pick){
       const ms=matchesOf(r); const res={}; let all=true;
-      ms.forEach(m=>{ const x=matchResult(lg,m); if(x) res[m.k]=x.r; else all=false; });
+      // la journée est terminée dès que tous les matchs CHOISIS par les joueurs sont joués (les autres peuvent attendre)
+      const picked=new Set(); A.forEach(u=>{ const p=effPick(u,lid,r); if(p) pickSides(p).forEach(x=>picked.add(x.m)); });
+      ms.forEach(m=>{ const x=matchResult(lg,m); if(x) res[m.k]=x.r; else if(picked.has(m.k)) all=false; });
       ri.res=res;
       if(!ms.length || !all){ ri.state='waiting'; blocked=true; continue; }
       let correct=A.filter(u=>{ const p=effPick(u,lid,r); return p && pickSides(p).some(x=>pickOk(lg,res[x.m],x.p)); });
@@ -405,7 +407,8 @@ function computePoints(lg, mem, rounds){
     if(finished){ ri.state='after'; return; }
     if(t(r.deadline)>now()) return;
     const ms=matchesOf(r), res={}, sco={}; let all=!!ms.length;
-    ms.forEach(m=>{ const x=matchResult(lg,m); if(x){ res[m.k]=x.r; if(x.hs!=null) sco[m.k]=[+x.hs,+x.as]; } else all=false; });
+    const picked=new Set(); mem.forEach(u=>{ const p=effPick(u,lid,r); if(p) pickSides(p).forEach(x=>picked.add(x.m)); });
+    ms.forEach(m=>{ const x=matchResult(lg,m); if(x){ res[m.k]=x.r; if(x.hs!=null) sco[m.k]=[+x.hs,+x.as]; } else if(picked.has(m.k)) all=false; });
     ri.res=res; ri.state=all?'done':'waiting'; if(all) played++;
     mem.forEach(u=>{ const p=effPick(u,lid,r);
       if(!p){ if(all) ri.pts[u]=0; return; }
