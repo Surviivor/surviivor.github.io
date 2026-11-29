@@ -1481,3 +1481,9 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .nc-lot-v .crown{margin-right:0!important;width:20px;height:14px;vertical-align:0}
 .nc-lot .crown path{fill:var(--yel)!important}
 .nc-lot-t{color:#3d2e00;font-weight:600;vertical-align:middle}
+/* Tes ligues en cours : pastilles (une par joueur / par point) au lieu de la barre */
+.dl-dots{display:flex;gap:2px;margin-top:10px}
+.dl-dots i{flex:1;height:8px;border-radius:4px;background:var(--yel);min-width:2px}
+.dl-dots i.x{background:#E5484D}.dl-dots i.e{background:#33363D}.dl-dots i.me{background:#fff}
+.nc-lot-v{color:#fff!important;font-family:var(--bold)!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+.nc-lot .crown path{fill:#fff!important}
