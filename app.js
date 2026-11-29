@@ -1716,7 +1716,8 @@ function survivorsView(c){
   const pkSt={};
   const PI={life:`<span class="jpi life">${CI.heart}</span>`, won:`<span class="jpi won">${IC.check}</span>`, lost:`<span class="jpi lost">${IC.x}</span>`, todo:`<span class="jpi todo">${IC.clock||CLK}</span>`};
   if(r && vis && c.status!=='finished'){
-    list.forEach(u=>{ const p=pickOf(u,lid,r.k); if(!p){ pkSt[u]={k:'none',d:Infinity}; return; }
+    const dlPast=t(r.deadline)<=now();
+    list.forEach(u=>{ const p=pickOf(u,lid,r.k); if(!p){ pkSt[u]={k:dlPast?'none':'todo',d:Infinity,nop:!dlPast}; return; }
       const x=pickSides(p)[0], m=(r.matches||{})[x.m]; if(!m){ pkSt[u]={k:'none',d:Infinity}; return; }
       const res=matchResult(lg,m), d=t(m.d)||Infinity;
       pkSt[u]= res ? {k:pickOk(lg,res.r,x.p)?'won':(c.lives&&(c.lives[u]||0)>0?'life':'lost'),d,sc:res.hs!=null&&res.as!=null?`${res.hs} – ${res.as}`:''} : {k:'todo',d}; });
@@ -1727,7 +1728,7 @@ function survivorsView(c){
   }
   const stTag=u=>{ const s=pkSt[u]; if(!s) return '';
     if(s.k==='none') return `<span class="jres"><span class="jsc todo">Pas de pari</span>${PI.lost}</span>`;
-    if(s.k==='todo') return `<span class="jres" title="À jouer">${PI.todo}</span>`;
+    if(s.k==='todo') return `<span class="jres" title="${s.nop?'Pas encore parié':'À jouer'}">${s.nop?'<span class="jsc todo">Pas encore parié</span>':''}${PI.todo}</span>`;
     return `<span class="jres"><span class="jsc">${s.sc||(s.k==='won'?'Gagné':'Perdu')}</span>${PI[s.k]}</span>`; };
   const showPk=r && c.status!=='finished';
   const nPk=r?((c.info[r.k]||{}).n||(c.rounds.indexOf(r)+1)):'';
@@ -1801,7 +1802,7 @@ function elimCard(c){
   const rk=c.elimAt[S.me]; const r=c.rounds.find(x=>x.k===rk); if(!r) return ''; const n=(c.info[rk]||{}).n||'?';
   const open=Object.keys(S.leagues).filter(l=>shownL(l)&&!isMember(l)&&!(S.leagues[l]||{}).private).map(C).filter(x=>x&&x.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt));
   const op=!!S.open['elj'+lg.id];
-  let h=`<div class="elc"><div class="elc-h"><div class="elc-ic">💀</div><div><b>Éliminé à la J${n}</b><small>${esc(elimLine(c,r,S.me))}. Ça arrive aux meilleurs.</small></div></div>`;
+  let h=`<div class="elc"><div class="elc-h"><div class="elc-ic">💀</div><div><b>Éliminé à la J${n}</b><small>${pickOf(S.me,lg.id,rk)?'Tu t’es trompé… ça arrive aux meilleurs.':'Tu n’as pas parié… ça arrive aux meilleurs.'}</small></div></div>`;
   h+=`<button class="btn elc-b" data-a="toggle" data-v="elj${lg.id}">Rejoindre une autre ligue <em>${op?'⌃':'›'}</em></button></div>`;
   if(op){ h+=`<div class="elc-lt">Ligues ouvertes</div>`;
     h+=open.length?open.map(x=>{ const sb=splitBrand(x.lg.name); return `<div class="elc-o"><div class="elc-tx"><div class="mp-nm">${sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:`<span>${esc(x.lg.name)}</span>`}</div><small>Début ${until(x.lg.startAt)?'dans '+until(x.lg.startAt):fmtD(x.lg.startAt)} · ${x.mem.length} inscrit${x.mem.length>1?'s':''}</small></div><button class="elc-j" data-a="join" data-v="${x.lg.id}">Rejoindre</button></div>`; }).join(''):`<div class="card muted" style="text-align:center;font-size:14px">Aucune ligue ouverte pour l'instant. Reviens bientôt !</div>`;
