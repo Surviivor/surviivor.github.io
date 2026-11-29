@@ -325,7 +325,7 @@ function matchResult(lg, m){
   if(e && e.st==='post' && e.hs!=null && e.as!=null){ const hs=+e.hs, as=+e.as; return {r: hs>as?'H':hs<as?'A':'D', auto:true, hs, as}; }
   return null;
 }
-function matchScore(lg,m){ const e=feedEvent(lg,m); if(e && (e.st==='post'||e.st==='in') && e.hs!=null) return `${e.hs} - ${e.as}`; return ''; }
+function matchScore(lg,m){ if(m.result && m.hs!=null && m.as!=null) return `${m.hs} - ${m.as}`; const e=feedEvent(lg,m); if(e && (e.st==='post'||e.st==='in') && e.hs!=null) return `${e.hs} - ${e.as}`; return ''; }
 
 function rankMap(comp){
   const f=S.feeds[comp]; if(!f||!f.standings) return null;
@@ -662,12 +662,12 @@ const A = {
   filter(v){ S.view.filter=v; render(); },
   ltype(v){ S.view.ltype=S.view.ltype===v?null:v; render(); },
   lsport(v){ S.view.lsport=S.view.lsport===v?null:v; render(); },
-  open(v){ S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; render(); scrollTo(0,0); celebrate(v); },
+  open(v){ S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; if(rcpDue(v)) S.recap=v; render(); scrollTo(0,0); celebrate(v); },
   openSurv(v){ A.open(v); S.view.ltab='surv'; render(); scrollTo(0,0); },
   back(){ S.view.league=null; render(); scrollTo(0,0); },
   ltab(v){ S.view.ltab=v; S.view.hv='days'; render(); if(v==='surv'){ const e=document.querySelector('.seg'); if(e&&e.getBoundingClientRect().top<0) e.scrollIntoView({behavior:'smooth',block:'start'}); } },
   recap(lid){ S.recap=lid; render(); },
-  recapClose(){ S.recap=null; render(); },
+  recapClose(){ const lid=S.recap; if(lid){ const c=C(lid), d=c&&recapData(c); if(d) try{ localStorage.setItem(rcpKey(lid,d.r.k),'1'); }catch(e){} } S.recap=null; render(); scrollTo(0,0); },
   rxOpen(k){ S.view.rx=S.view.rx===k?null:k; render(); },
   react(v){ if(S.guest) return window.survivorLogin&&window.survivorLogin('Connecte-toi pour réagir.');
     const [lid,rk,to,kind,...rest]=v.split('|'); const val=rest.join('|'); if(to===S.me) return;
@@ -1777,6 +1777,11 @@ function recapData(c){
 function elimLine(c,r,u){ const lg=c.lg, x=pickSide(r,pickOf(u,lg.id,r.k)); if(!x) return 'Pas de pari'; const sc=matchScore(lg,x.m).replace(/\s/g,''); return `${shortName(lg,x.m,x.m.h)} ${sc||'–'} ${shortName(lg,x.m,x.m.a)}`; }
 function recapTeaser(c){ const d=recapData(c); if(!d) return ''; const k=d.out.length;
   return `<div class="rcp-tz" data-a="recap" data-v="${c.lg.id}"><div class="rcp-tzl"><span>Récap de la J${d.n}</span><b>${k?`${k} éliminé${k>1?'s':''}`:'Aucun éliminé'}</b></div><span class="rcp-go">Voir</span></div>`; }
+const scoreFor=(lg,x)=>{ const sc=scoreNums(lg,x.m); if(!sc) return ''; return x.p==='A'?`${sc[1]}-${sc[0]}`:`${sc[0]}-${sc[1]}`; };
+const rcpKey=(lid,rk)=>'survivor-rcp-'+lid+'-'+rk;
+const rcpSeen=(lid,rk)=>{ try{ return !!localStorage.getItem(rcpKey(lid,rk)); }catch(e){ return true; } };
+// Résumé plein écran à montrer à l'ouverture de la ligue (journée terminée depuis moins de 7 jours, pas encore vu)
+function rcpDue(lid){ if(S.guest||!isMember(lid)) return null; const c=C(lid); const d=c&&recapData(c); if(!d) return null; const ds=matchesOf(d.r).map(m=>t(m.d)).filter(Boolean); if(ds.length && now()-Math.max(...ds)>7*86400e3) return null; return rcpSeen(lid,d.r.k)?null:d.r.k; }
 function recapHtml(lid){
   const c=C(lid); const d=c&&recapData(c); if(!d) return ''; const lg=c.lg, k=d.out.length;
   const title=k===0?`Personne n'est <em>tombé</em>`:(k>=3&&k*4>=d.before.length)?`Hécatombe :<br><em>${k} éliminés</em> cette journée`:`<em>${k} éliminé${k>1?'s':''}</em> cette journée`;
@@ -1784,12 +1789,12 @@ function recapHtml(lid){
   const meter=`<div class="rcp-m">${d.surv.map(()=>'<i></i>').join('')}${d.out.map(()=>'<i class="x"></i>').join('')}${Array(dead).fill('<i class="d"></i>').join('')}</div>`;
   const wm=(leagueTitle(lg.name).match(/<img[^>]*>/)||[''])[0].replace(/src="img\/(survivor|race|oneshot|merguez|x)\.png/,'src="img/$1-white.png');
   let h=`<div class="rcp"><div class="rcp-top">${wm||''}<span>${esc(((splitBrand(lg.name)||{}).rest||lg.name).replace(/^\s*X\s+/i,''))} · Journée ${d.n}</span></div><h3>${title}</h3><p class="rcp-k">${c.mem.length} joueurs au départ · ${d.surv.length} encore en vie</p>${meter}`;
-  if(k) h+=`<div class="rcp-b"><div class="rcp-t">💀 Les éliminés</div>${d.out.map(u=>{ const x=pickSide(d.r,pickOf(u,lid,d.r.k)); return `<div class="rcp-r">${avatarOf(u)}<b>${esc(nameOf(u))}</b>${x&&x.sd?logoTag(x.sd,'rcp-lg'):''}<span class="rcp-sc">${esc(x?(x.sd?shortName(lg,x.m,x.sd)+' ':'Nul ')+(matchScore(lg,x.m).replace(/\s/g,'')||''):'Pas de pari')}</span></div>`; }).join('')}</div>`;
+  if(k) h+=`<div class="rcp-b"><div class="rcp-t">💀 Les éliminés</div>${d.out.map(u=>{ const x=pickSide(d.r,pickOf(u,lid,d.r.k)); return `<div class="rcp-r">${avatarOf(u)}<b>${esc(nameOf(u))}</b>${x&&x.sd?logoTag(x.sd,'rcp-lg'):''}<span class="rcp-sc">${esc(x?(x.sd?shortName(lg,x.m,x.sd)+' ':'Nul ')+(x.sd?scoreFor(lg,x):(matchScore(lg,x.m).replace(/\s/g,'')||'')):'Pas de pari')}</span></div>`; }).join('')}</div>`;
   if(d.bold){ const b=d.bold; h+=`<div class="rcp-b hl"><div class="rcp-t">🎯 Le pari le plus audacieux</div><div class="rcp-au">${avatarOf(b.u)}${logoTag(b.x.sd,'rcp-al')}</div><p class="rcp-p">${esc(nameOf(b.u))} a misé sur ${isMerguez(lg)?'la défaite de ':''}${esc(shortName(lg,b.x.m,b.x.sd))} (${b.rk}${b.rk===1?'er':'e'}) contre ${esc(shortName(lg,b.x.m,b.x.opp))}. ${b.alone?'Personne d’autre ne l’avait joué… et ça passe !':'Et ça passe !'}</p></div>`; }
   if(d.top&&d.top.n>1) h+=`<div class="rcp-b"><div class="rcp-t">📊 Club le plus joué</div><div class="rcp-r">${logoTag(d.top.sd,'rcp-lg')}<b>${esc(shortName(lg,d.top.m,d.top.sd))}</b><small>${d.top.n} joueurs sur ${d.before.length}</small></div></div>`;
-  if(d.surv.length) h+=`<div class="rcp-b"><div class="rcp-t">💚 Les survivants</div>${d.surv.map(u=>{ const x=pickSide(d.r,pickOf(u,lid,d.r.k)); return `<div class="rcp-r">${avatarOf(u)}<b>${esc(nameOf(u))}</b>${x&&x.sd?logoTag(x.sd,'rcp-lg'):''}<span class="rcp-sc">${esc(x?(x.sd?shortName(lg,x.m,x.sd)+' ':'Nul ')+(matchScore(lg,x.m).replace(/\s/g,'')||''):'Pas de pari')}</span></div>`; }).join('')}</div>`;
+  if(d.surv.length) h+=`<div class="rcp-b"><div class="rcp-t">💚 Les survivants · ${d.surv.length}</div><div class="rcp-sv">${d.surv.map(u=>avatarOf(u)).join('')}</div></div>`;
   h+=`<div class="rcp-ft"><span>surviivor.github.io</span><span>${d.next?'Prochaine journée : '+fmtDT(d.next.deadline):''}</span></div></div>`;
-  return `<div class="modal rcp-ov"><div class="vd-bg" data-a="recapClose"></div><div class="rcp-w">${h}<button class="btn line rcp-x" data-a="recapClose">Fermer</button></div></div>`;
+  return `<div class="modal rcp-ov"><div class="vd-bg" data-a="recapClose"></div><div class="rcp-w">${h}<button class="rcp-x" data-a="recapClose">Fermer</button></div><button class="rcp-xx" data-a="recapClose" aria-label="Fermer">✕</button></div>`;
 }
 function elimCard(c){
   const lg=c.lg; if(c.points||!c.pick||!isMember(lg.id)||c.alive.includes(S.me)||c.winners.includes(S.me)||c.status!=='live') return '';

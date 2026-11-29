@@ -1467,3 +1467,11 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .adst-g em{display:block;font-style:normal;font-family:var(--bold);font-weight:800;font-size:22px}
 .adst-g span{font-size:11.5px;color:var(--muted);font-weight:600}
 .adst small{font-size:11.5px;color:var(--muted)}
+/* Résumé de journée plein écran (à l'ouverture de la ligue) */
+.modal.rcp-ov{background:#16181D!important;opacity:1!important;z-index:1000!important;backdrop-filter:none}
+.rcp-sv{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.rcp-sv .av,.rcp-sv img{width:30px!important;height:30px!important;border-radius:50%;margin:0}
+
+.rcp-w .rcp-x{display:block;margin:16px auto 0;background:#ffffff1a;color:#fff;border:0;border-radius:999px;padding:9px 26px;font-family:var(--bold);font-weight:700;font-size:14px;cursor:pointer;width:auto}
+.rcp-xx{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 4px);right:14px;width:38px;height:38px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1001}
+.rcp-ov .rcp-w{padding-top:calc(max(16px,env(safe-area-inset-top)) + 60px)}
