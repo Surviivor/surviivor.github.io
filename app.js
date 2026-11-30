@@ -675,7 +675,8 @@ const A = {
     svdLock=Date.now(); document.querySelectorAll('.svd button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
     scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:'smooth'}); },
   invX(){ try{ localStorage.setItem('survivor-inv-x',String(Date.now())); }catch(e){} render(); },
-  howGrill(){ S.view.fmt='grill'; S.open.howX=false; S.slide=0; render(); setTimeout(()=>{ const s_=document.getElementById('slides'); if(s_) s_.scrollLeft=0; const e=document.querySelector('.how-card'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); },30); },
+  howGrill(){ const g=Object.values(S.leagues).filter(l=>isGrill(l)&&shownL(l.id)&&/^\s*grill\s*x\s*ligue\s*1\b/i.test(l.name||'')).sort((a,b)=>(!!a.private-!!b.private)||t(b.createdAt)-t(a.createdAt))[0]; if(g) return A.open(g.id);
+    S.view.fmt='grill'; S.open.howX=false; S.slide=0; render(); setTimeout(()=>{ const s_=document.getElementById('slides'); if(s_) s_.scrollLeft=0; const e=document.querySelector('.how-card'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); },30); },
   ltype(v){ S.view.ltype=S.view.ltype===v?null:v; render(); },
   lsport(v){ S.view.lsport=S.view.lsport===v?null:v; render(); },
   open(v){ S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; if(rcpDue(v)) S.recap=v; render(); scrollTo(0,0); celebrate(v); },
