@@ -1617,3 +1617,4 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .nc-lot .crown path{fill:var(--on)!important}
 .svd{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -18px 10px;padding:calc(10px + var(--safe-t,0px)) 18px 8px}
 .svd button{box-shadow:0 1px 3px #0000000d}
+.lft em.gr{background:#17834A;color:#fff}

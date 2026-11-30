@@ -1159,7 +1159,7 @@ function viewHome(){
   const f=['all','mine','up','live'].includes(S.view.filter)?S.view.filter:'all', ty=S.view.ltype||null, sp=S.view.lsport||null;
   const list=all.filter(c=> (f==='all'||(f==='mine'?isMember(c.lg.id):f==='up'?c.status==='upcoming':c.status==='live'))
     && (!ty||(ty==='grill'?c.grill:ty==='oneshot'?(c.points&&!c.grill):!c.points)) && (!sp||(c.lg.category||'football')===sp));
-  const nMine=all.filter(c=>isMember(c.lg.id)).length;
+  const nMine=all.filter(c=>isMember(c.lg.id)).length; const nUp=all.filter(c=>c.status==='upcoming').length;
   const myL=Object.keys(S.leagues).filter(lid=>isMember(lid)&&shownL(lid)).map(C).filter(Boolean);
   const aliveIn=myL.filter(c=>c.status==='live'&&c.alive.includes(S.me)).length, inGame=myL.filter(c=>c.status==='upcoming'||(c.status==='live'&&c.alive.includes(S.me))).length, soon=myL.filter(c=>c.status==='upcoming').length, todo=countTodo();
   const me=S.players[S.me]||{}, nm=nameOf(S.me);
@@ -1207,7 +1207,7 @@ ${fmt==='grill'?`    <div class="sl slide "><div class="sl-ph"><div class="il il
 `}  </div><div class="sdots">${[0,1,2,3].map(i=>`<button data-a="slide" data-v="${i}" aria-label="Écran ${i+1}"></button>`).join('')}</div></div>`:`</div>`}</div>
   <div class="nh-sec" id="ligues"><span>Les ligues</span><small>${list.length} ligue${list.length>1?'s':''}</small></div>`;
   const ft=[['all','Toutes'],...(S.guest?[]:[['mine','Mes ligues']]),['up','À venir'],['live','En cours']];
-  h+=`<div class="lft" role="tablist">`+ft.map(([k,l])=>`<button role="tab" class="${f===k?'on':''}" data-a="filter" data-v="${k}">${l}${k==='mine'&&nMine?`<em>${nMine}</em>`:''}</button>`).join('')+`</div>`;
+  h+=`<div class="lft" role="tablist">`+ft.map(([k,l])=>`<button role="tab" class="${f===k?'on':''}" data-a="filter" data-v="${k}">${l}${k==='mine'&&nMine?`<em>${nMine}</em>`:''}${k==='up'&&nUp?`<em class="gr">${nUp}</em>`:''}</button>`).join('')+`</div>`;
   h+=`<div class="lfc"><button class="lch wmc ${ty==='survivor'?'on':''}" data-a="ltype" data-v="survivor" aria-label="Survivor">${WM('survivor',ty==='survivor')}</button><button class="lch wmc ${ty==='oneshot'?'on':''}" data-a="ltype" data-v="oneshot" aria-label="Race">${WM('oneshot',ty==='oneshot')}</button><button class="lch wmc ${ty==='grill'?'on':''}" data-a="ltype" data-v="grill" aria-label="Grill">${WM('grill',ty==='grill')}</button><span class="ldv"></span>`+cats.map(k=>`<button class="lch ${sp===k?'on':''}" data-a="lsport" data-v="${k}">${cat(k).emo} ${esc(k==='basket'?'Basket':k==='football'?'Foot':cat(k).label)}</button>`).join('')+`</div>`;
   if(!list.length){
     h+=`<div class="empty"><div class="ico">${f==='mine'?'🎟️':'🏟️'}</div><h3>${f==='mine'?'AUCUNE LIGUE':'PAS ENCORE DE LIGUE'}</h3>${f==='mine'?'<p>Inscris-toi à une ligue ou entre un code privé.</p></div>':'</div>'}`;
