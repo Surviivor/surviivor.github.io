@@ -2438,7 +2438,7 @@ _obs.observe(document.body,{childList:true});
 // ---------- Bandeau « Nouveau mode GRILL » (accueil, au-dessus des ligues)
 function grillPromo(){
   const L=[[5,160],[4,174],[3,175],[2,166],[1,167]];
-  return `<div class="gpro"><div><span class="gpro-new">NOUVEAU TEST</span>${WM('grill',true)}<p>Parie sur 5 équipes, classe-les du plus sûr au moins sûr. Chaque bon pari rapporte ses points.</p><button class="gpro-b" data-a="howGrill">Allez ! Je teste</button></div>
+  return `<div class="gpro"><div><div class="gpro-hd">${WM('grill',true)}<span class="gpro-new">NOUVEAU TEST</span></div><p>Parie sur 5 équipes, classe-les du plus sûr au moins sûr. Chaque bon pari rapporte ses points.</p><button class="gpro-b" data-a="howGrill">Allez ! Je teste</button></div>
   <div class="gpro-lad">${L.map(([v,l])=>`<div><span class="gx gx${v}">${v} pt${v>1?'s':''}</span><img src="data/logos/soccer_${l}.png" alt=""></div>`).join('')}</div></div>`;
 }
 // ---------- Inciter à créer sa ligue (accueil + après un pari)

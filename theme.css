@@ -1645,3 +1645,4 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .inv2-av.me i{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-style:normal;font-size:17px}
 .inv2.p2 h3{padding:0;margin-bottom:6px}.inv2.p2 p{max-width:300px;margin:0 auto 14px}
 .inv2.p2 .inv2-b{background:var(--yel);color:var(--on);padding:11px 26px}
+.gpro-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.gpro-hd .wm{margin:0!important}.gpro-hd .gpro-new{margin:0}
