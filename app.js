@@ -526,7 +526,7 @@ async function boot(){
 }
 
 /* ---------- Visiteurs non connectés ---------- */
-const GUEST_OK=new Set(['svDay','gView','gSheet','hideBand','openSurv','reload','fmt','lfmt','hview','toLeagues','slide','install','hideInstall','filter','ltype','lsport','open','back','ltab','toggle','comp','peek']);
+const GUEST_OK=new Set(['howGrill','svDay','gView','gSheet','hideBand','openSurv','reload','fmt','lfmt','hview','toLeagues','slide','install','hideInstall','filter','ltype','lsport','open','back','ltab','toggle','comp','peek']);
 function askLogin(a,v){
   const lg=v&&S.leagues[String(v).split('|')[0]];
   if(a==='join' && lg){ try{ sessionStorage.setItem('survivor-after-login',JSON.stringify({a:'join',v:lg.id})); }catch(e){} }
@@ -675,6 +675,7 @@ const A = {
     svdLock=Date.now(); document.querySelectorAll('.svd button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
     scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:'smooth'}); },
   invX(){ try{ localStorage.setItem('survivor-inv-x',String(Date.now())); }catch(e){} render(); },
+  howGrill(){ S.view.fmt='grill'; S.open.howX=false; S.slide=0; render(); setTimeout(()=>{ const s_=document.getElementById('slides'); if(s_) s_.scrollLeft=0; const e=document.querySelector('.how-card'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); },30); },
   ltype(v){ S.view.ltype=S.view.ltype===v?null:v; render(); },
   lsport(v){ S.view.lsport=S.view.lsport===v?null:v; render(); },
   open(v){ S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; if(rcpDue(v)) S.recap=v; render(); scrollTo(0,0); celebrate(v); },
@@ -1208,6 +1209,7 @@ ${fmt==='grill'?`    <div class="sl slide "><div class="sl-ph"><div class="il il
     <div class="sl slide yel"><div class="sl-ph"><div class="il il3"><div class="il3-big"><img src="data/logos/soccer_160.png" alt=""><span>Déjà joué</span></div><div class="il3-row"><b><img src="data/logos/soccer_176.png" alt=""></b><b><img src="data/logos/soccer_175.png" alt=""></b><b><img src="data/logos/soccer_167.png" alt=""></b><b><img src="data/logos/soccer_174.png" alt=""></b><b><img src="data/logos/soccer_166.png" alt=""></b></div></div><span class="sl-k">3<small>/4</small></span></div><div class="sl-tx nobtn"><div class="sl-h"><span class="sl-bub" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.2c5.6 0 9.8 3.7 9.8 8.9s-4.2 8.9-9.8 8.9c-1 0-2-.1-2.9-.4l-4.3 2.6c-.6.4-1.4-.1-1.3-.8l.5-3.6C2.6 16.2 2.2 13.8 2.2 11.1 2.2 5.9 6.4 2.2 12 2.2z"/><rect x="10.7" y="6" width="2.6" height="7" rx="1.3" fill="#fff"/><circle cx="12" cy="15.9" r="1.45" fill="#fff"/></svg></span>Une équipe ne peut pas être sélectionnée 2&nbsp;fois&nbsp;!</div></div></div>
     <div class="sl slide dark mid full"><img class="sl-bgimg" src="img/slide-supporter.jpg" alt=""><div class="sl-ph"><div class="il il4p"></div><span class="sl-k">4<small>/4</small></span></div><div class="sl-tx nobtn"><div class="sl-h">Le dernier en vie <mark>gagne</mark>.</div></div></div>
 `}  </div><div class="sdots">${[0,1,2,3].map(i=>`<button data-a="slide" data-v="${i}" aria-label="Écran ${i+1}"></button>`).join('')}</div></div>`:`</div>`}</div>
+  ${grillPromo()}
   <div class="nh-sec" id="ligues"><span>Les ligues</span><small>${list.length} ligue${list.length>1?'s':''}</small></div>`;
   const ft=[['all','Toutes'],...(S.guest?[]:[['mine','Mes ligues']]),['up','À venir'],['live','En cours']];
   h+=`<div class="lft" role="tablist">`+ft.map(([k,l])=>`<button role="tab" class="${f===k?'on':''}" data-a="filter" data-v="${k}">${l}${k==='mine'&&nMine?`<em>${nMine}</em>`:''}${k==='up'&&nUp?`<em class="gr">${nUp}</em>`:''}</button>`).join('')+`</div>`;
@@ -2430,6 +2432,12 @@ document.addEventListener('click',e=>{
   if(A[a]) A[a](v);
 });
 _obs.observe(document.body,{childList:true});
+// ---------- Bandeau « Nouveau mode GRILL » (accueil, au-dessus des ligues)
+function grillPromo(){
+  const L=[[5,160],[4,174],[3,175],[2,166],[1,167]];
+  return `<div class="gpro"><div><span class="gpro-new">NOUVEAU</span>${WM('grill',true)}<p>Parie sur 5 équipes, classe-les du plus sûr au moins sûr. Chaque bon pari rapporte ses points.</p><button class="gpro-b" data-a="howGrill">Découvrir</button></div>
+  <div class="gpro-lad">${L.map(([v,l])=>`<div><span class="gx gx${v}">${v} pt${v>1?'s':''}</span><img src="data/logos/soccer_${l}.png" alt=""></div>`).join('')}</div></div>`;
+}
 // ---------- Inciter à créer sa ligue (accueil + après un pari)
 const canInvite = () => !S.guest && !!S.me && !S.leagues[S.me];
 function invCard(){

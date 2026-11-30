@@ -1629,3 +1629,11 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .inv3{margin-top:10px;background:#FBF3DA;border-radius:16px;padding:11px 14px;display:flex;align-items:center;gap:10px}
 .inv3 div{flex:1;font-size:12.5px;line-height:1.35;color:#5a4a1a}.inv3 b{display:block;font-size:13.5px;color:var(--on);font-weight:600}
 .inv3 button{border:0;border-radius:999px;padding:10px 16px;font:600 13.5px var(--bold);background:var(--on);color:#fff;cursor:pointer;flex:none}
+/* Bandeau nouveau mode GRILL */
+.gpro{background:#16181D;border-radius:22px;padding:16px;color:#fff;display:grid;grid-template-columns:1fr 124px;gap:12px;align-items:center;margin:6px 0 18px}
+.gpro-new{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.8px;border-radius:999px;padding:3px 9px;background:var(--yel);color:var(--on);margin-bottom:10px}
+.gpro .wm{height:20px;width:auto;display:block;margin-bottom:8px}
+.gpro p{font-size:13px;line-height:1.4;color:#ffffffbb;margin:0 0 12px}
+.gpro-b{border:1.5px solid #ffffff55;background:transparent;color:#fff;border-radius:999px;padding:7px 14px;font:600 12.5px var(--bold);cursor:pointer}
+.gpro-lad{display:flex;flex-direction:column;gap:4px}.gpro-lad div{display:flex;align-items:center;gap:6px;background:#23262D;border-radius:9px;padding:3px 6px}
+.gpro-lad .gx{min-width:44px}.gpro-lad img{width:18px;height:18px;object-fit:contain}.gpro-lad div:nth-child(n+4){opacity:.55}
