@@ -1576,7 +1576,24 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .rcp-r.jk>b{display:flex;flex-direction:column;align-items:flex-start;gap:3px;overflow:visible;flex:none;max-width:45%}.rcp-r.jk .rcp-sc{margin-left:auto;white-space:normal;text-align:right}.rcp-r.jk>b span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .rcp-jk{font-style:normal;font-size:10.5px;font-weight:600;color:#16181D;background:var(--yel);border-radius:999px;padding:1px 7px;white-space:nowrap}
 .rcp-r.jk .rcp-lg+.rcp-lg{margin-left:-4px}
+/* Comment on joue : GRILL */
+.how-card .how-sw{grid-template-columns:repeat(3,1fr)}
+.ilg1 .m1{gap:5px}.ilg1 .m1 .gx{flex:none;min-width:28px;height:22px;font-size:11.5px}
+.ilg1 .m1 em.on{background:var(--on);color:#fff}
+.il.ilg2{flex-direction:column;gap:3px;padding:8px 16px!important;align-items:center;justify-content:center}.ilg2 .g2r{width:190px}
+.g2r{display:flex;align-items:center;gap:7px;background:#fff;border-radius:10px;padding:2px 8px 2px 3px;font-size:12px;max-width:240px;height:27px}
+.g2r img{width:20px;height:20px}.g2r b{font-weight:700}.g2r small{margin-left:auto;font-size:10.5px;color:var(--muted);font-weight:600}
+.g2r .gx{min-width:28px;height:20px;font-size:11px}.g2n{display:flex;gap:1px}.g2n img{width:15px;height:15px}
+.il-os2 .os-r .sc .gx{min-width:26px;height:20px;font-size:11px}
 
+.how-card .how-sw{grid-template-columns:1.45fr 1fr 1fr}
+.how-card .how-sw button .wm{height:16px!important;max-width:none!important;width:auto}
+.il.ilg1{padding:12px 16px!important;align-items:center}.ilg1 .m1{max-width:200px;width:200px}.ilg1 .m1.sel{transform:none}
+.ilg1 .m1 b{height:32px}.ilg1 .m1 em{height:32px;width:26px}
+.il.ilg3{gap:2px}.ilg3 .g2r{height:22px;font-size:11.5px;border-radius:8px}.ilg3 .g2r img{width:16px;height:16px}.ilg3 .g2r .gx{height:17px;min-width:25px;font-size:10.5px}
+.ilg3 .g2r em{margin-left:auto;font-style:normal;font-weight:700;font-size:11.5px}.ilg3 .g2r.ok em{color:var(--ok)}.ilg3 .g2r.ko{opacity:.55}.ilg3 .g2r.ko em{color:var(--brand)}
+.g3t{width:190px;display:flex;justify-content:space-between;align-items:center;background:var(--on);color:#fff;border-radius:9px;padding:3px 10px;margin-top:2px;font-size:11.5px}.g3t b{color:var(--yel);font-family:var(--title);font-weight:700;font-size:13px}
+.il.ilg4{padding:12px 16px!important;align-items:center}.ilg4 .os-t{max-width:200px}
 .avis .avr{display:grid;grid-template-columns:92px 1fr 34px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}
 .avis .avr span{color:var(--muted)}.avis .avr i{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.avis .avr s{display:block;height:100%;background:var(--yel);border-radius:4px}
 .avis .avr em{font-style:normal;text-align:right;font-family:var(--title);font-weight:700}
