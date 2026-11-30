@@ -1573,3 +1573,6 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .gopt{display:grid;grid-template-columns:1fr 42px;gap:10px;align-items:center;padding:8px 0;width:100%;text-align:left;background:none;border:0;cursor:pointer;color:inherit;font:inherit}
 .gopt b{font-size:13.5px;font-weight:600;display:block}.gopt small{font-size:12px;color:var(--muted)}
 .gtg{width:40px;height:24px;border-radius:999px;background:#DAD5CA;position:relative}.gtg:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}.gopt.on .gtg{background:var(--on)}.gopt.on .gtg:after{left:19px}
+.rcp-r.jk>b{display:flex;flex-direction:column;align-items:flex-start;gap:3px;overflow:visible;flex:none;max-width:45%}.rcp-r.jk .rcp-sc{margin-left:auto;white-space:normal;text-align:right}.rcp-r.jk>b span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rcp-jk{font-style:normal;font-size:10.5px;font-weight:600;color:#16181D;background:var(--yel);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.rcp-r.jk .rcp-lg+.rcp-lg{margin-left:-4px}
