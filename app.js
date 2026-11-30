@@ -674,6 +674,7 @@ const A = {
   svDay(v){ const [l,k]=v.split('|'); const el=document.getElementById('svd-'+l+'-'+k); if(!el) return; const bar=document.querySelector('.svd'), off=(bar?bar.offsetHeight:0)+16;
     svdLock=Date.now(); document.querySelectorAll('.svd button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
     scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:'smooth'}); },
+  invX(){ try{ localStorage.setItem('survivor-inv-x',String(Date.now())); }catch(e){} render(); },
   ltype(v){ S.view.ltype=S.view.ltype===v?null:v; render(); },
   lsport(v){ S.view.lsport=S.view.lsport===v?null:v; render(); },
   open(v){ S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; if(rcpDue(v)) S.recap=v; render(); scrollTo(0,0); celebrate(v); },
@@ -741,6 +742,7 @@ const A = {
       return writeMe({picks:{[lid]:{[rk]:doc}}}).then(()=>toast(nx.length===2?'Joker utilisé : 2 équipes choisies !':'Choisis ta 2e équipe (dans un autre match).'));
     }
     if(cur && cur.m===mk && cur.p===p) return;
+    S.view.invHint=lid+'|'+rk;
     // il change d'avis → on lui suggère sa Double chance (si dispo)
     if(cur && jokerOn(c.lg) && !jokerRound(lid,S.me)) S.view.jkHint=lid+'|'+rk;
     writeMe({picks:{[lid]:{[rk]:{m:mk||null,p,m2:null,p2:null,j:false,at}}}}).then(()=>toast(cur?'Choix modifié !':'Choix enregistré !'));
@@ -1175,7 +1177,7 @@ function viewHome(){
     if(!nextDl || (nextDl.done && !done) || (nextDl.done===done && cand.t<nextDl.t)) nextDl=cand; });
   const avImg=`<img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(nm))}" alt="">`;
   let h=(S.guest?`<div class="nh-top"><div class="nh-hi"><small>Bienvenue sur</small><span class="nh-logo">${WM()}</span></div><button class="btn sm brand" data-a="tab" data-v="profil">Se connecter</button></div>`:`<div class="nh-top"><button class="nh-av" data-a="tab" data-v="profil" aria-label="Profil">${avImg}</button><div class="nh-hi"><small>Salut,</small><b>${esc(nm)}</b></div><span class="nh-logo">${WM()}</span></div>`)+installBand()+avatarBand()+`
-  ${dashCard(myL,todo)}
+  ${dashCard(myL,todo)}${invCard()}
   <div class="how-card ${howOpen?'open':''}"><div class="how"><button class="how-t how-tg" data-a="toggle" data-v="howX" aria-expanded="${howOpen}"><span>Comment on joue&nbsp;?</span>${I.chev}</button>${howOpen?`
     <div class="how-sw" role="tablist"><button role="tab" class="${fmt==='survivor'?'on':''}" data-a="fmt" data-v="survivor" aria-label="Survivor">${WM('survivor', false)}</button><button role="tab" class="${fmt==='oneshot'?'on':''}" data-a="fmt" data-v="oneshot" aria-label="Race">${WM('oneshot', false)}</button><button role="tab" class="${fmt==='grill'?'on':''}" data-a="fmt" data-v="grill" aria-label="Grill">${WM('grill', false)}</button></div></div>
   <div class="how-d">${fmt==='grill'?'– Range tes pronos –':fmt==='oneshot'?'– Cumule des points –':'– Le dernier en vie gagne –'}</div>
@@ -1371,7 +1373,8 @@ function roundCard(c, r, o={}){
   });
   return h+roundFoot(c,r)+'</div>';
 }
-function roundFoot(c,r){
+function roundFoot(c,r){ return roundFoot0(c,r)+invHint(c,r); }
+function roundFoot0(c,r){
   const lg=c.lg, ri=c.info[r.k]||{}, my=pickOf(S.me,lg.id,r.k), alive=ri.aliveBefore&&ri.aliveBefore.includes(S.me), closed=t(r.deadline)<=now();
   let f='';
   if(c.points){
@@ -2427,6 +2430,16 @@ document.addEventListener('click',e=>{
   if(A[a]) A[a](v);
 });
 _obs.observe(document.body,{childList:true});
+// ---------- Inciter à créer sa ligue (accueil + après un pari)
+const canInvite = () => !S.guest && !!S.me && !S.leagues[S.me];
+function invCard(){
+  if(!canInvite()) return ''; try{ const x=+localStorage.getItem('survivor-inv-x')||0; if(now()-x<7*864e5) return ''; }catch(e){}
+  return `<div class="inv2"><button class="inv2-x" data-a="invX" aria-label="Fermer">✕</button><div class="inv2-top"><span class="inv2-ic">🍻</span><h3>Joue avec ceux que tu aimes chambrer</h3></div><p>Collègues, famille, amis… Crée ta ligue, partage ton code, mets-leur une leçon.</p><button class="inv2-b" data-a="tab" data-v="admin">Créer ma ligue</button></div>`;
+}
+function invHint(c,r){
+  if(S.view.invHint!==c.lg.id+'|'+r.k || !canInvite() || t(r.deadline)<=now() || !pickOf(S.me,c.lg.id,r.k)) return '';
+  return `<div class="inv3"><div><b>Et tes potes, ils auraient pris qui ?</b>Lance une ligue : on saura enfin qui s'y connaît.</div><button data-a="tab" data-v="admin">Lancer</button></div>`;
+}
 let svdLock=0;
 addEventListener('scroll',()=>{ if(Date.now()-svdLock<900) return; const bar=document.querySelector('.svd'); if(!bar) return; const lim=bar.getBoundingClientRect().bottom+40; let cur=null;
   document.querySelectorAll('.svd-a').forEach(el=>{ if(el.getBoundingClientRect().top<=lim) cur=el.dataset.rk; }); if(!cur) cur=(document.querySelector('.svd-a')||{dataset:{}}).dataset.rk;
