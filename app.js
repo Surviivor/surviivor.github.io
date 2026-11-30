@@ -1179,7 +1179,7 @@ function viewHome(){
     if(!nextDl || (nextDl.done && !done) || (nextDl.done===done && cand.t<nextDl.t)) nextDl=cand; });
   const avImg=`<img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(nm))}" alt="">`;
   let h=(S.guest?`<div class="nh-top"><div class="nh-hi"><small>Bienvenue sur</small><span class="nh-logo">${WM()}</span></div><button class="btn sm brand" data-a="tab" data-v="profil">Se connecter</button></div>`:`<div class="nh-top"><button class="nh-av" data-a="tab" data-v="profil" aria-label="Profil">${avImg}</button><div class="nh-hi"><small>Salut,</small><b>${esc(nm)}</b></div><span class="nh-logo">${WM()}</span></div>`)+installBand()+avatarBand()+`
-  ${grillPromo()}${dashCard(myL,todo)}${invCard()}
+  ${grillPromo()}${racePromo()}${dashCard(myL,todo)}${invCard()}
   <div class="how-card ${howOpen?'open':''}"><div class="how"><button class="how-t how-tg" data-a="toggle" data-v="howX" aria-expanded="${howOpen}"><span>Comment on joue&nbsp;?</span>${I.chev}</button>${howOpen?`
     <div class="how-sw" role="tablist"><button role="tab" class="${fmt==='survivor'?'on':''}" data-a="fmt" data-v="survivor" aria-label="Survivor">${WM('survivor', false)}</button><button role="tab" class="${fmt==='oneshot'?'on':''}" data-a="fmt" data-v="oneshot" aria-label="Race">${WM('oneshot', false)}</button><button role="tab" class="${fmt==='grill'?'on':''}" data-a="fmt" data-v="grill" aria-label="Grill">${WM('grill', false)}</button></div></div>
   <div class="how-d">${fmt==='grill'?'– Range tes pronos –':fmt==='oneshot'?'– Cumule des points –':'– Le dernier en vie gagne –'}</div>
@@ -2435,6 +2435,16 @@ document.addEventListener('click',e=>{
   if(A[a]) A[a](v);
 });
 _obs.observe(document.body,{childList:true});
+// ---------- Bandeau ligue RACE X PREMIER LEAGUE (à venir, joueur pas encore inscrit)
+function racePromo(){
+  const lg=Object.values(S.leagues).find(l=>!l.private&&shownL(l.id)&&/^\s*race\s*x\s*premier\s*league\b/i.test(l.name||'')); if(!lg) return '';
+  const c=C(lg.id); if(!c||c.status!=='upcoming'||isMember(lg.id)) return '';
+  const st=new Date(lg.startAt), d0=new Date(); d0.setHours(0,0,0,0); const dd=Math.round((new Date(st).setHours(0,0,0,0)-d0)/864e5);
+  const when=dd<=0?'COUP D’ENVOI : AUJOURD’HUI !':dd===1?'COUP D’ENVOI : DEMAIN !':`COUP D’ENVOI : DANS ${dd} JOURS`;
+  const hh=`${pad(st.getHours())}:${pad(st.getMinutes())}`, val=prizeValOf(lg)||'50€', pz='bon d’achat Decathlon';
+  return `<div class="gpro rpro"><div><span class="gpro-new rpro-when">${when}</span><div class="gpro-hd">${WM('oneshot',true)}</div><div class="rpro-cmp">X Premier League</div><p>Pronostique chaque journée et cumule des points. Le meilleur repart avec ${esc(val)} en ${esc(pz.replace(/^en\s+/i,''))}.</p><button class="gpro-b" data-a="open" data-v="${lg.id}">Allez, je teste !</button></div>
+  <div class="rpro-prz"><span class="rpro-tk"><svg class="crown" viewBox="0 0 48 34" aria-hidden="true"><path d="M3 9.5c-.6-2.6 2.2-4.4 4.3-2.8l6.2 4.7c1.5 1.1 3.6.9 4.8-.5l4.4-5.2c1.3-1.5 3.6-1.5 4.9 0l4.4 5.2c1.2 1.4 3.3 1.6 4.8.5l6.2-4.7c2.1-1.6 4.9.2 4.3 2.8L39.1 30.6c-.3 1.5-1.6 2.4-3.1 2.4H12c-1.5 0-2.8-.9-3.1-2.4z" fill="#F2B84B"/></svg><b>${esc(val)}</b></span><small>${esc(pz.replace(/^en\s+/i,''))}</small><em>${dd===1?'Demain':dd<=0?'Aujourd’hui':'Le '+fmtDT(lg.startAt).replace(/ à.*$/,'').replace(/\/\d{4}/,'')} à ${hh}</em></div></div>`;
+}
 // ---------- Bandeau « Nouveau mode GRILL » (accueil, au-dessus des ligues)
 function grillPromo(){
   const L=[[5,160],[4,174],[3,175],[2,166],[1,167]];
