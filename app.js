@@ -2292,7 +2292,9 @@ const myVote=pid=>{ const v=S.votes[pid+'__'+S.me]; return v?v.a:null; };
 const pollTodo=()=>S.guest||!S.me?0:POLLS.filter(p=>myVote(p.id)===null).length;
 function pollCard(p){
   const mine=myVote(p.id), done=mine!==null;
-  const votes=Object.values(S.votes).filter(v=>v.poll===p.id), n=votes.length;
+  // les votes de l'organisateur (créateur des ligues publiques) ne comptent pas
+  const own=new Set(Object.values(S.leagues).filter(l=>!l.private&&l.createdBy).map(l=>l.createdBy)); if(S.isOwner&&S.me) own.add(S.me);
+  const votes=Object.values(S.votes).filter(v=>v.poll===p.id&&!own.has(v.uid)), n=votes.length;
   const cnt=p.a.map((_,i)=>votes.filter(v=>v.a===i).length), max=Math.max(...cnt);
   const ic=k=>IC[k]||'';
   let body;
