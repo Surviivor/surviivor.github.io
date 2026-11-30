@@ -722,6 +722,7 @@ const A = {
     });
   },
   pick(lid, rk, mk, p){
+    if(isGrill(S.leagues[lid])) return GA.gPick([lid,rk,mk,p].join('|'));
     const c=C(lid); const r=c&&c.lg.rounds[rk]; if(!r) return;
     if(!canPick(c,r)) return toast(t(r.deadline)<=now()?'Les choix sont clos pour cette journée.':'Tu ne peux pas jouer cette journée.',true);
     if(guard()) return;
@@ -2124,15 +2125,17 @@ function viewParis(){
   next.forEach(([c,r])=>{
     const my=pickOf(S.me,c.lg.id,r.k); const nm=c.pick?matchesOf(r).length:0;
     const info=`<div class="dl open mdl" style="font-size:15px">Modifiable jusqu'au ${fmtDT(r.deadline)}</div>`;
-    let card=roundCard(c,r,{header:`<h3>${c.pick?'Mon choix':'Mon vote'}</h3>`+info, compact:true, mline:true, hint:false});
+    let card=c.grill?grillPlay(c,r):roundCard(c,r,{header:`<h3>${c.pick?'Mon choix':'Mon vote'}</h3>`+info, compact:true, mline:true, hint:false});
     card=card.replace(/<div class="dl open">[\s\S]*?<\/div>/,''); // header already shows deadline
     // Encart déroulant par ligue : ouvert par défaut tant que le choix n'est pas fait
-    const k='mp'+c.lg.id, todo=!my, op=(k in S.open)?S.open[k]:todo;
-    const pkLogos=(!todo&&c.pick)?pickSides(my).map(x=>{ const m=(r.matches||{})[x.m]; if(!m) return ''; return x.p==='D'?logoTag(m.h,'mp-lg')+logoTag(m.a,'mp-lg'):logoTag(x.p==='H'?m.h:m.a,'mp-lg'); }).join(''):'';
-    const pill=todo?`<span class="mp-st todo">À valider · ${until(r.deadline)||"1 min"}</span>`:`<span class="mp-st ok">✓ Choix fait${pkLogos?`<span class="mp-lgs">${pkLogos}</span>`:''}</span>`;
-    h+=`<details class="mpl" ${op?'open':''}><summary class="mp-sum" data-a="mpTog" data-v="${c.lg.id}|${todo?1:0}"><div class="mp-nm">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:`<span>${esc(c.lg.name)}</span>`})()}</div><div class="mp-row">${pill}${(()=>{ const n=(jokerOn(c.lg)&&!jokerRound(c.lg.id,S.me)?1:0)+(saboOn(c.lg)&&!mySabo(c.lg.id)?1:0); return n?'<span class="mp-st jk" title="Jokers disponibles">'+JOKER_ICO+n+' joker'+(n>1?'s':'')+'</span>':''; })()}<span class="mp-d">${c.pick?'J':'Q'}${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))} · ${fmtD(r.deadline).slice(0,5)}</span>${I.chev}</div></summary><div class="mp-body">${c.pick?statsCard(c):''}${jokersCard(c,r)}${card}</div></details>`;
+    const gN=c.grill?grillN(c.lg,r):0, gK=c.grill?grillPicks(my).length:0;
+    const k='mp'+c.lg.id, todo=c.grill?gK<gN:!my, op=(k in S.open)?S.open[k]:todo;
+    const pkLogos=c.grill?'':(!todo&&c.pick)?pickSides(my).map(x=>{ const m=(r.matches||{})[x.m]; if(!m) return ''; return x.p==='D'?logoTag(m.h,'mp-lg')+logoTag(m.a,'mp-lg'):logoTag(x.p==='H'?m.h:m.a,'mp-lg'); }).join(''):'';
+    const pill=c.grill?(todo?`<span class="mp-st todo">${gK} / ${gN} pronos · ${until(r.deadline)||"1 min"}</span>`:`<span class="mp-st ok">✓ Grille faite</span>`):todo?`<span class="mp-st todo">À valider · ${until(r.deadline)||"1 min"}</span>`:`<span class="mp-st ok">✓ Choix fait${pkLogos?`<span class="mp-lgs">${pkLogos}</span>`:''}</span>`;
+    h+=`<details class="mpl" ${op?'open':''}><summary class="mp-sum" data-a="mpTog" data-v="${c.lg.id}|${todo?1:0}"><div class="mp-nm">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:`<span>${esc(c.lg.name)}</span>`})()}</div><div class="mp-row">${pill}${(()=>{ const n=(jokerOn(c.lg)&&!jokerRound(c.lg.id,S.me)?1:0)+(saboOn(c.lg)&&!mySabo(c.lg.id)?1:0); return n?'<span class="mp-st jk" title="Jokers disponibles">'+JOKER_ICO+n+' joker'+(n>1?'s':'')+'</span>':''; })()}<span class="mp-d">${c.pick?'J':'Q'}${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))} · ${fmtD(r.deadline).slice(0,5)}</span>${I.chev}</div></summary><div class="mp-body">${c.pick&&!c.grill?statsCard(c):''}${c.grill?'':jokersCard(c,r)}${card}</div></details>`;
   });
-  if(wait.length){ h+=`<div class="sec2">EN ATTENTE DES RÉSULTATS</div>`; wait.forEach(([c,r])=>{ h+=`<div class="card"><div class="mp-nm wt">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:esc(c.lg.name);})()}</div><div style="font-family:var(--bold);font-weight:700;font-size:14px;margin-top:6px">Journée ${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))}</div><div class="muted" style="margin-top:4px">Ton choix : <b style="color:var(--on)">${esc(pickLabel(c.lg,r,pickOf(S.me,c.lg.id,r.k)))}</b></div></div>`; }); }
+  if(wait.length){ h+=`<div class="sec2">EN ATTENTE DES RÉSULTATS</div>`; wait.forEach(([c,r])=>{ h+=`<div class="card"><div class="mp-nm wt">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:esc(c.lg.name);})()}</div><div style="font-family:var(--bold);font-weight:700;font-size:14px;margin-top:6px">Journée ${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))}</div>${c.grill?`<div style="margin-top:8px">${grillTiles(c,r,S.me)}</div>`:`<div class="muted" style="margin-top:4px">Ton choix : <b style="color:var(--on)">${esc(pickLabel(c.lg,r,pickOf(S.me,c.lg.id,r.k)))}</b></div>`}</div>`; }); }
+  h+=grillSheet();
   return h;
 }
 
@@ -2337,7 +2340,7 @@ function myPendDone(c){
   if(c.points) return rs.every(Boolean);
   return sd.some((o,i)=>rs[i] && pickOk(c.lg,rs[i].r,o.x.p)) && aliveNow(c).includes(S.me);
 }
-function countTodo(){ let n=0; Object.keys(S.leagues).filter(lid=>isMember(lid)&&shownL(lid)).forEach(lid=>{ const c=C(lid); if(!c||c.status==='finished'||!c.alive.includes(S.me)) return; const r=openR(c); if(r && !pickOf(S.me,lid,r.k)) n++; }); return n; }
+function countTodo(){ let n=0; Object.keys(S.leagues).filter(lid=>isMember(lid)&&shownL(lid)).forEach(lid=>{ const c=C(lid); if(!c||c.status==='finished'||!c.alive.includes(S.me)) return; const r=openR(c); if(r && (c.grill?grillPicks(pickOf(S.me,lid,r.k)).length<grillN(c.lg,r):!pickOf(S.me,lid,r.k))) n++; }); return n; }
 // ---------- Écran « verdict » : résultat de la dernière journée, montré une seule fois
 const vKey=(lid,rk)=>'survivor-verdict-'+lid+'-'+rk;
 const vSeen=(lid,rk)=>{ try{ return !!localStorage.getItem(vKey(lid,rk)); }catch(e){ return true; } };
@@ -2434,7 +2437,7 @@ addEventListener('scroll',()=>{ if(Date.now()-svdLock<900) return; const bar=doc
 const GRILL_T = 100;
 const grillT = lg => +lg.target>0 ? +lg.target : GRILL_T;
 const grillN = (lg, r) => { const nm=r?matchesOf(r).length:0, n=lg.gN===0?nm:(+lg.gN||5); return nm?Math.min(n,nm):n; };
-const grillPicks = p => p && Array.isArray(p.g) ? p.g.filter(x=>x&&x.m&&x.p) : [];
+const grillPicks = p => !p ? [] : Array.isArray(p.g) ? p.g.filter(x=>x&&x.m&&x.p) : (p.m&&p.p ? [{m:p.m,p:p.p}] : []);
 const gxCls = (v, n) => 'gx'+Math.max(1, Math.min(5, Math.round(1+(v-1)*4/Math.max(1,n-1))));
 const gxTag = (v, n, cls='') => `<span class="gx ${gxCls(v,n)} ${cls}">×${v}</span>`;
 function computeGrill(lg, mem, rounds){
