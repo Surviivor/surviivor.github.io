@@ -235,7 +235,7 @@ const defaultRules = lg => isGrill(lg) ? '' : isPoints(lg) ? pointsRules(nRounds
 const isMerguez = lg => !!(lg && lg.merguez && !isPoints(lg) && !isGrill(lg));
 // Merguez : on survit si l'équipe choisie PERD
 const pickOk = (lg, res, side) => isMerguez(lg) ? ((side==='H'&&res==='A')||(side==='A'&&res==='H')) : res===side;
-const allowDraw = lg => isGrill(lg) ? (lg.gDraw!==false && !!cat(lg.category).draw) : isPoints(lg) ? false : isMerguez(lg) ? false : lg.allowDraw!==undefined ? lg.allowDraw : cat(lg.category).draw;
+const allowDraw = lg => isGrill(lg) ? false : isPoints(lg) ? false : isMerguez(lg) ? false : lg.allowDraw!==undefined ? lg.allowDraw : cat(lg.category).draw;
 const roundsOf = lg => Object.entries(lg.rounds||{}).map(([k,r])=>({...r,k})).sort((a,b)=>t(a.deadline)-t(b.deadline)||a.k.localeCompare(b.k));
 const matchesOf = r => Object.entries(r.matches||{}).map(([k,m])=>({...m,k})).sort((a,b)=>t(a.d)-t(b.d)||a.k.localeCompare(b.k));
 const teamKey = side => side ? String(side.id || side.n || '').toLowerCase() : '';
@@ -1186,11 +1186,11 @@ function viewHome(){
   <div class="slider"><div class="slides" id="slides">
 ${fmt==='grill'?`    <div class="sl slide "><div class="sl-ph"><div class="il il1b ilg1">
 <div class="m1 sel"><span class="gx gx5">×5</span><b class="on"><img src="data/logos/soccer_160.png" alt=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i></b><em>N</em><b><img src="data/logos/soccer_273.png" alt=""></b></div>
-<div class="m1 sel"><span class="gx gx4">×4</span><b><img src="data/logos/soccer_166.png" alt=""></b><em class="on">N</em><b><img src="data/logos/soccer_172.png" alt=""></b></div>
+<div class="m1 sel"><span class="gx gx4">×4</span><b class="on"><img src="data/logos/soccer_166.png" alt=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i></b><em>N</em><b><img src="data/logos/soccer_172.png" alt=""></b></div>
 <div class="m1 sel"><span class="gx gx3">×3</span><b><img src="data/logos/soccer_170.png" alt=""></b><em>N</em><b class="on"><img src="data/logos/soccer_167.png" alt=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i></b></div>
 </div><span class="sl-k">1<small>/4</small></span></div><div class="sl-tx nobtn"><div class="sl-h">Parie sur <mark>5 équipes</mark>.</div></div></div>
-    <div class="sl slide "><div class="sl-ph"><div class="il ilg2"><div class="g2r"><span class="gx gx5">×5</span><img src="data/logos/soccer_160.png" alt=""><b>PSG</b></div><div class="g2r"><span class="gx gx4">×4</span><img src="data/logos/soccer_174.png" alt=""><b>Monaco</b></div><div class="g2r"><span class="gx gx3">×3</span><img src="data/logos/soccer_175.png" alt=""><b>Lens</b></div><div class="g2r"><span class="gx gx2">×2</span><span class="g2n"><img src="data/logos/soccer_166.png" alt=""><img src="data/logos/soccer_172.png" alt=""></span><b>Nul</b></div><div class="g2r"><span class="gx gx1">×1</span><img src="data/logos/soccer_167.png" alt=""><b>Lyon</b></div></div><span class="sl-k">2<small>/4</small></span></div><div class="sl-tx nobtn"><div class="sl-h">Classe tes paris du <mark>plus sûr</mark> au moins sûr.</div></div></div>
-    <div class="sl slide yel"><div class="sl-ph"><div class="il ilg2 ilg3"><div class="g2r ok"><span class="gx gx5">×5</span><img src="data/logos/soccer_160.png" alt=""><b>PSG</b><em>+5</em></div><div class="g2r ok"><span class="gx gx4">×4</span><img src="data/logos/soccer_174.png" alt=""><b>Monaco</b><em>+4</em></div><div class="g2r ko"><span class="gx gx3">×3</span><img src="data/logos/soccer_175.png" alt=""><b>Lens</b><em>0</em></div><div class="g2r ok"><span class="gx gx2">×2</span><span class="g2n"><img src="data/logos/soccer_166.png" alt=""><img src="data/logos/soccer_172.png" alt=""></span><b>Nul</b><em>+2</em></div><div class="g2r ko"><span class="gx gx1">×1</span><img src="data/logos/soccer_167.png" alt=""><b>Lyon</b><em>0</em></div><div class="g3t"><span>Ta journée</span><b>+11 pts</b></div></div><span class="sl-k">3<small>/4</small></span></div><div class="sl-tx nobtn"><div class="sl-h">Chaque pari correct te rapporte <mark class="g">les points associés</mark>.</div></div></div>
+    <div class="sl slide "><div class="sl-ph"><div class="il ilg2"><div class="g2r"><span class="gx gx5">×5</span><img src="data/logos/soccer_160.png" alt=""><b>PSG</b></div><div class="g2r"><span class="gx gx4">×4</span><img src="data/logos/soccer_174.png" alt=""><b>Monaco</b></div><div class="g2r"><span class="gx gx3">×3</span><img src="data/logos/soccer_175.png" alt=""><b>Lens</b></div><div class="g2r"><span class="gx gx2">×2</span><img src="data/logos/soccer_166.png" alt=""><b>Lille</b></div><div class="g2r"><span class="gx gx1">×1</span><img src="data/logos/soccer_167.png" alt=""><b>Lyon</b></div></div><span class="sl-k">2<small>/4</small></span></div><div class="sl-tx nobtn"><div class="sl-h">Classe tes paris du <mark>plus sûr</mark> au moins sûr.</div></div></div>
+    <div class="sl slide yel"><div class="sl-ph"><div class="il ilg2 ilg3"><div class="g2r ok"><span class="gx gx5">×5</span><img src="data/logos/soccer_160.png" alt=""><b>PSG</b><em>+5</em></div><div class="g2r ok"><span class="gx gx4">×4</span><img src="data/logos/soccer_174.png" alt=""><b>Monaco</b><em>+4</em></div><div class="g2r ko"><span class="gx gx3">×3</span><img src="data/logos/soccer_175.png" alt=""><b>Lens</b><em>0</em></div><div class="g2r ok"><span class="gx gx2">×2</span><img src="data/logos/soccer_166.png" alt=""><b>Lille</b><em>+2</em></div><div class="g2r ko"><span class="gx gx1">×1</span><img src="data/logos/soccer_167.png" alt=""><b>Lyon</b><em>0</em></div><div class="g3t"><span>Ta journée</span><b>+11 pts</b></div></div><span class="sl-k">3<small>/4</small></span></div><div class="sl-tx nobtn"><div class="sl-h">Chaque pari correct te rapporte <mark class="g">les points associés</mark>.</div></div></div>
     <div class="sl slide "><div class="sl-ph"><div class="il il-os4 ilg4"><div class="os-t"><i>1</i><span>Karim</span><b>100 pts 🏁</b></div><div class="os-t me"><i>2</i><span>Toi</span><b>92 pts</b></div><div class="os-t"><i>3</i><span>Léa</span><b>87 pts</b></div></div><span class="sl-k">4<small>/4</small></span></div><div class="sl-tx nobtn"><div class="sl-h">Le premier à <mark>l'objectif</mark> gagne la ligue.</div></div></div>
 `:fmt==='oneshot'?`    <div class="sl slide "><div class="sl-ph"><div class="il il1b">
 <div class="m1"><b><img src="data/logos/soccer_2502.png" alt=""></b><em>N</em><b><img src="data/logos/soccer_179.png" alt=""></b></div>
@@ -1268,7 +1268,7 @@ function tileHtml(c, r, m, side, opts){
   const name = side==='D' ? 'Nul' : isMerguez(lg) ? 'Défaite' : 'Victoire';
   let pct=''; if(opts.dist){ const tot=opts.dist.tot; const k=m.k+'|'+side; const v=tot?Math.round((opts.dist.c[k]||0)*100/tot):0; pct=`<span class="vlab">${v} %</span>`; }
   const act = can && !used ? `data-a="pick" data-v="${lg.id}|${r.k}|${m.k}|${side}"` : 'disabled';
-  return `<button class="${cls}" ${act} aria-label="${side==='D'?'Match nul':'Victoire '+esc(sd.n)}">${sel?`<span class="ck">${I.check}</span>`:''}${ban?'<span class="bomb" title="Sabotée">'+IC.bomb+'</span>':''}<span class="nm">${name}</span>${lant?`<span class="lnt">${isMerguez(lg)?'👑':CI.lantern} ${c.points?'+2 pts':'+1 vie'}</span>`:''}${pct}</button>`;
+  return `<button class="${cls}" ${act} aria-label="${side==='D'?'Match nul':'Victoire '+esc(sd.n)}">${sel?`<span class="ck">${I.check}</span>`:''}${''}<span class="nm">${name}</span>${lant?`<span class="lnt">${isMerguez(lg)?'👑':CI.lantern} ${c.points?'+2 pts':'+1 vie'}</span>`:''}${pct}</button>`;
 }
 function roundDist(c, r){
   const voters=(c.info[r.k]&&c.info[r.k].aliveBefore)||c.mem; const cnt={}; let tot=0;
@@ -1338,7 +1338,7 @@ function jokersCard(c, r){
 }
 // sabotage reçu : reste toujours visible dans « Mon choix »
 function saboAlert(c, r){
-  const lg=c.lg; if(!saboOn(lg) || !isMember(lg.id)) return '';
+  const lg=c.lg; if(!SABO_NEW || !saboOn(lg) || !isMember(lg.id)) return '';
   const closed=t(r.deadline)<=now();
   return sabosOn(lg.id,S.me,r.k).map(x=>{ const my=pickOf(S.me,lg.id,r.k), hit=my&&effPick(S.me,lg.id,r)!==my;
     return `<div class="sbox hit"><div><b>${IC.bomb} Sabotage !</b><small><b>${esc(nameOf(x.from))}</b> t'interdit <b>${esc(x.tn||'une équipe')}</b> pour cette journée.${hit&&!closed?' Ton choix ne compte plus : change-le !':''}</small></div></div>`; }).join('');
@@ -1513,11 +1513,12 @@ function rulesCard(lg){
   // Nouvelle présentation : 4 règles numérotées + options actives + règles perso
   const pts=isPoints(lg)||isGrill(lg), draw=allowDraw(lg), pz=prizeOf(lg)?[prizeValOf(lg),prizeOf(lg)].filter(Boolean).join(' '):'';
   const gn=lg.gN===0?0:(+lg.gN||5);
+  const gT=grillT(lg), gList=gn?Array.from({length:gn},(_,k)=>gn-k).join(', ').replace(/, (\d+)$/,' et $1'):'';
   const steps=!isPickMode(lg) ? null : isGrill(lg) ? [
-    ['Choisis tes matchs',`À chaque journée, choisis ${gn?gn+' matchs':'tous les matchs'} et donne ton prono : victoire de l’une des deux équipes${draw?' ou match nul':''}.`],
-    ['Range-les par confiance',`Ton prono le plus sûr en haut : il vaut ×${gn||'N'}. Le suivant ×${gn?gn-1:'N-1'}… et le dernier ×1.`],
-    ['Marque des points','Un bon prono rapporte les points de son étiquette, un mauvais 0.'+(lg.gRep!==false?` Ton ×${gn||'N'} ne peut pas viser la même équipe 2 journées de suite.`:'')],
-    [`Premier à ${grillT(lg)} points`, 'Il gagne la ligue. En cas d’égalité : le plus de bons pronos.'+(pz?` À gagner : ${esc(pz)}.`:'')],
+    [gn?`Choisis ${gn} équipes`:'Choisis une équipe par match',`À chaque journée, choisis ${gn?gn+' équipes':'une équipe dans chaque match'} qui vont gagner leur match, une seule par match. Le match nul ne se joue pas.`],
+    ['Classe-les de la plus sûre à la moins sûre',gn?`L’équipe classée 1re vaut ${gn} points, la 2e ${gn-1} points… et la dernière 1 point (${gList}).`:'L’équipe classée 1re vaut autant de points qu’il y a de matchs, puis 1 point de moins à chaque place, jusqu’à 1 point.'],
+    ['Marque des points',`Si ton équipe gagne son match, tu marques les points de sa place. Nul ou défaite : 0 point. Exemple : ton équipe classée 1re gagne, +${gn||'N'} pts.`+(lg.gRep!==false?' Ton équipe n°1 ne peut pas être la même 2 journées de suite.':'')],
+    [`Premier à ${gT} points`, `Les points s’additionnent de journée en journée. Le premier à atteindre ${gT} points gagne la ligue. Si plusieurs joueurs passent ${gT} points la même journée, celui qui a le plus de points gagne. En cas d’égalité de points, c’est celui qui a trouvé le plus d’équipes gagnantes depuis le début.`+(pz?` À gagner : ${esc(pz)}.`:'')],
   ] : pts ? [
     ['Choisis une équipe','À chaque journée, choisis UN match parmi ceux proposés et parie sur l’une des deux équipes.'],
     ['Marque des points','Ton équipe gagne : 3 pts. Match nul : 1 pt. Défaite : 0. Les points se cumulent de journée en journée.'],
@@ -1530,7 +1531,7 @@ function rulesCard(lg){
     ['Le dernier en vie gagne', pz?`Il remporte ${esc(pz)}.`:'Il remporte la ligue.'],
   ];
   const stepsH=steps?`<ol class="rsteps">${steps.map(([tt,d],i)=>`<li><span class="rn">${i+1}</span><div><b>${tt}</b><small>${d}</small></div></li>`).join('')}</ol>`:'';
-  const warn=isPickMode(lg)?`<div class="rwarn">${IC.alert} Pas de choix avant l’heure limite = ${pts?'0 point':'éliminé'}.</div>
+  const warn=isPickMode(lg)?`<div class="rwarn">${IC.alert} ${isGrill(lg)?'Pas d’équipe choisie avant l’heure limite = 0 point. Grille incomplète : seules les équipes choisies comptent.':`Pas de choix avant l’heure limite = ${pts?'0 point':'éliminé'}.`}</div>
   <div class="rinfo"><div>${IC.clock} L’heure limite, c’est le coup d’envoi du 1er match de la journée. Tu peux modifier ton choix jusque-là.</div>${pts?'':`<div>${IC.life} Si tous les survivants perdent la même journée, personne n’est éliminé : la journée est annulée pour eux et ils continuent à la suivante.</div>`}</div>`:'';
   const row=(i,tt,d)=>`<div class="rrow"><span class="ri">${i}</span><div><b>${tt}</b><small>${d}</small></div></div>`;
   // gagner des vies / points bonus
@@ -1959,7 +1960,7 @@ function refStock(u=S.me){ const earned=refsOf(u).filter(([,p])=>hasAnyPick(p)).
 const xjOf = (u,lid) => (((S.players[u]||{}).xj)||{})[lid]||null;
 const CARD_ICO='<svg class="jcard" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3" width="18" height="26" rx="4" fill="#fff" stroke="#5B4BC4" stroke-width="2.2"/><path d="M16 9.5l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="#F2C94C" stroke="#5B4BC4" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 const CHEV_RND=up=>`<span class="cvr ${up?'up':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>`;
-const REF_RULES=`<div class="rfr"><p><span>1</span><span><b>Invite un pote</b> avec le bouton « Inviter » : ton code parrainage est inclus dans le message.</span></p><p><span>2</span><span><b>Il s'inscrit avec ton code</b> &amp; <b>participe à une ligue</b> : tu gagnes <b>1 joker</b>.</span></p><p><span>3</span><span><b>Ton joker</b> (Sabotage ou Double chance) s'utilise dans une ligue qui accepte les jokers.</span></p><p><span>4</span><span><b>1 joker par ligue</b> au maximum, et <b>3 jokers</b> maximum en stock.</span></p><small>Ton code ne marche que pour les nouveaux inscrits, et tu ne peux pas l'utiliser toi-même.</small></div>`;
+const REF_RULES=`<div class="rfr"><p><span>1</span><span><b>Invite un pote</b> avec le bouton « Inviter » : ton code parrainage est inclus dans le message.</span></p><p><span>2</span><span><b>Il s'inscrit avec ton code</b> &amp; <b>participe à une ligue</b> : tu gagnes <b>1 joker</b>.</span></p><p><span>3</span><span><b>Ton joker</b> Double chance s'utilise dans une ligue qui accepte les jokers.</span></p><p><span>4</span><span><b>1 joker par ligue</b> au maximum, et <b>3 jokers</b> maximum en stock.</span></p><small>Ton code ne marche que pour les nouveaux inscrits, et tu ne peux pas l'utiliser toi-même.</small></div>`;
 function inviteCard(c){
   if(c.status!=='upcoming') return ''; const lg=c.lg, k='ivh'+lg.id, op=!!S.open[k];
   const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
@@ -2137,7 +2138,7 @@ function viewParis(){
     const k='mp'+c.lg.id, todo=c.grill?gK<gN:!my, op=(k in S.open)?S.open[k]:todo;
     const pkLogos=c.grill?'':(!todo&&c.pick)?pickSides(my).map(x=>{ const m=(r.matches||{})[x.m]; if(!m) return ''; return x.p==='D'?logoTag(m.h,'mp-lg')+logoTag(m.a,'mp-lg'):logoTag(x.p==='H'?m.h:m.a,'mp-lg'); }).join(''):'';
     const pill=c.grill?(todo?`<span class="mp-st todo">${gK} / ${gN} pronos · ${until(r.deadline)||"1 min"}</span>`:`<span class="mp-st ok">✓ Grille faite</span>`):todo?`<span class="mp-st todo">À valider · ${until(r.deadline)||"1 min"}</span>`:`<span class="mp-st ok">✓ Choix fait${pkLogos?`<span class="mp-lgs">${pkLogos}</span>`:''}</span>`;
-    h+=`<details class="mpl" ${op?'open':''}><summary class="mp-sum" data-a="mpTog" data-v="${c.lg.id}|${todo?1:0}"><div class="mp-nm">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:`<span>${esc(c.lg.name)}</span>`})()}</div><div class="mp-row">${pill}${(()=>{ const n=(jokerOn(c.lg)&&!jokerRound(c.lg.id,S.me)?1:0)+(saboOn(c.lg)&&!mySabo(c.lg.id)?1:0); return n?'<span class="mp-st jk" title="Jokers disponibles">'+JOKER_ICO+n+' joker'+(n>1?'s':'')+'</span>':''; })()}<span class="mp-d">${c.pick?'J':'Q'}${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))} · ${fmtD(r.deadline).slice(0,5)}</span>${I.chev}</div></summary><div class="mp-body">${c.pick&&!c.grill?statsCard(c):''}${c.grill?'':jokersCard(c,r)}${card}</div></details>`;
+    h+=`<details class="mpl" ${op?'open':''}><summary class="mp-sum" data-a="mpTog" data-v="${c.lg.id}|${todo?1:0}"><div class="mp-nm">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:`<span>${esc(c.lg.name)}</span>`})()}</div><div class="mp-row">${pill}${(()=>{ const n=(jokerOn(c.lg)&&!jokerRound(c.lg.id,S.me)?1:0)+0; return n?'<span class="mp-st jk" title="Jokers disponibles">'+JOKER_ICO+n+' joker'+(n>1?'s':'')+'</span>':''; })()}<span class="mp-d">${c.pick?'J':'Q'}${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))} · ${fmtD(r.deadline).slice(0,5)}</span>${I.chev}</div></summary><div class="mp-body">${c.pick&&!c.grill?statsCard(c):''}${c.grill?'':jokersCard(c,r)}${card}</div></details>`;
   });
   if(wait.length){ h+=`<div class="sec2">EN ATTENTE DES RÉSULTATS</div>`; wait.forEach(([c,r])=>{ h+=`<div class="card"><div class="mp-nm wt">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:esc(c.lg.name);})()}</div><div style="font-family:var(--bold);font-weight:700;font-size:14px;margin-top:6px">Journée ${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))}</div>${c.grill?`<div style="margin-top:8px">${grillTiles(c,r,S.me)}</div>`:`<div class="muted" style="margin-top:4px">Ton choix : <b style="color:var(--on)">${esc(pickLabel(c.lg,r,pickOf(S.me,c.lg.id,r.k)))}</b></div>`}</div>`; }); }
   h+=grillSheet();
@@ -2501,7 +2502,7 @@ function grillSave(c, r, g){
 }
 function grillCheckTop(c, r, g){
   const ban=grillPrevTop(c,S.me,r.k), f=g[0]; if(!ban||!f||f.p==='D') return true;
-  const m=(r.matches||{})[f.m]; if(m && teamKey(f.p==='H'?m.h:m.a)===ban.k){ toast(`Tu as mis ${ban.n} en ×${grillN(c.lg,r)} la journée dernière : pas 2 fois de suite.`,true); return false; }
+  const m=(r.matches||{})[f.m]; if(m && teamKey(f.p==='H'?m.h:m.a)===ban.k){ toast(`${ban.n} était ton équipe n°1 la journée dernière : choisis-en une autre en 1re position.`,true); return false; }
   return true;
 }
 const GA = {
@@ -2540,8 +2541,8 @@ function grillPlay(c, r){
   const ms=matchesOf(r), order=[...my.map(x=>ms.find(m=>m.k===x.m)).filter(Boolean), ...ms.filter(m=>!my.some(x=>x.m===m.k))];
   const ban=grillPrevTop(c,S.me,r.k);
   let h=`<div class="card gcard"><div class="g-hd"><b>Ma grille</b><small>${my.length} / ${n} pronos</small></div>
-    <div class="gcons">Choisis <b>${n} matchs</b> et range-les du plus sûr au moins sûr.${grillExample(c,r,n)}</div>`;
-  if(ban) h+=`<div class="gnote">${IC.alert} ${esc(ban.n)} était ton ×${n} la journée dernière : interdit en tête cette fois.</div>`;
+    <div class="gcons">Choisis <b>${n} équipes</b> qui vont gagner et classe-les de la plus sûre à la moins sûre.${grillExample(c,r,n)}</div>`;
+  if(ban) h+=`<div class="gnote">${IC.alert} ${esc(ban.n)} était ton équipe n°1 la journée dernière : elle ne peut pas être 1re cette fois.</div>`;
   h+=order.map(m=>{ const i=my.findIndex(x=>x.m===m.k), sel=i>=0, p=sel?my[i].p:null, v=sel?n-i:0, full=!sel&&my.length>=n;
     const btn=(s,sd)=>{ const on=sel&&p===s; return `<button class="${on?'on':''}" ${can?`data-a="gPick" data-v="${lid}|${r.k}|${m.k}|${s}"`:'disabled'}>${sd?logoTag(sd,'gb-im'):''}<span>${sd?esc(shortName(lg,m,sd)):'Nul'}</span></button>`; };
     const rk=s=>{ const n_=sideRank(lg,m,s); return n_?`${n_}${n_===1?'er':'e'}`:''; };
@@ -2612,14 +2613,13 @@ function grillOpts(src, lid, locked){
   const nn=n||9, max=nn*(nn+1)/2, est=Math.max(1,Math.round(T/(Math.min(max,15)*.6)));
   const seg=(k,vals,cur,lab)=>`<div class="gseg">${vals.map(x=>`<button class="${cur===x?'on':''}" ${dis} data-a="gSet" data-v="${v}|${k}|${x}">${lab?lab(x):x}</button>`).join('')}</div>`;
   const tg=(k,on,tt,d)=>`<button class="gopt ${on?'on':''}" ${dis} data-a="gSet" data-v="${v}|${k}|${on?0:1}"><div><b>${tt}</b><small>${d}</small></div><span class="gtg"></span></button>`;
-  return `<div class="help" style="margin:-4px 0 10px">Chaque journée, choisis <b>${n?n+' matchs':'tous les matchs'}</b> et range-les du plus sûr au moins sûr. Un bon prono rapporte les points de son étiquette. Le premier à <b>${T} pts</b> gagne.</div>
+  return `<div class="help" style="margin:-4px 0 10px">Chaque journée, chacun choisit <b>${n?n+' équipes':'une équipe par match'}</b> qui vont gagner et les classe de la plus sûre à la moins sûre. Chaque équipe gagnante rapporte les points de sa place. Le premier à <b>${T} pts</b> gagne.</div>
     <label class="f">Pronos par journée</label>${seg('gN',[3,4,5,6,7,0],n,x=>x||'Tous')}
     ${n?`<div class="gscale">${Array.from({length:n},(_,i)=>gxTag(n-i,n)).join('')}</div><div class="g-hint">Jusqu'à <b>${max} pts</b> par journée</div>`:'<div class="g-hint">Étiquettes de ×N (N = nombre de matchs de la journée) à ×1.</div>'}
     <label class="f">Points pour gagner</label>${seg('target',[50,75,100,150,200],T)}
     <div class="g-hint">≈ <b>${est} journées</b> pour finir</div>
     <label class="f">Règles</label>
-    ${tg('gDraw',src.gDraw!==false,'Pronos « Nul » autorisés','Sinon, on choisit forcément un vainqueur.')}
-    ${tg('gRep',src.gRep!==false,`Pas 2 fois de suite le même ×${n||'N'}`,'Ton plus gros prono ne peut pas viser la même équipe 2 journées d’affilée.')}
+    ${tg('gRep',src.gRep!==false,'Ton équipe n°1 change à chaque journée','L’équipe classée 1re (celle qui vaut le plus de points) ne peut pas être la même 2 journées de suite.')}
     ${locked?'<div class="help" style="margin:6px 0 10px">Réglages figés une fois la ligue commencée.</div>':''}`;
 }
 
