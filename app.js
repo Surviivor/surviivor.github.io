@@ -1837,16 +1837,17 @@ function chambrageCard(c){
   const who=ri.aliveBefore||[]; if(!who.length) return '';
   const rows=who.map(u=>{ const out=(ri.out||[]).includes(u), x=pickSide(r,pickOf(u,lid,r.k)), rx=reactsOf(lid,r.k,u);
     const cnt={}; rx.forEach(a=>{ if(a.e) cnt[a.e]=(cnt[a.e]||0)+1; }); const mine=rx.find(a=>a.uid===S.me)||{};
-    const chips=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([e,k])=>`<button class="rx ${mine.e===e?'me':''}" data-a="react" data-v="${lid}|${r.k}|${u}|e|${e}">${e} ${k}</button>`).join('');
-    const self=u===S.me, key=`${lid}|${r.k}|${u}`, open=S.view.rx===key;
-    const add=self||S.guest?'':`<button class="rx add ${chips?'':'sm'}" data-a="rxOpen" data-v="${key}">＋${chips?'':' Réagir'}</button>`;
+    const chips=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([e,k])=>`<span class="rx ${mine.e===e?'me':''}">${e} ${k}</span>`).join('');
+    const self=u===S.me, key=`${lid}|${r.k}|${u}`, open=false;
+    // journée passée : lecture seule, on ne peut plus réagir
+    const add='';
     const logo=x?(x.sd?logoTag(x.sd,'rx-lg'):`<span class="rx-nul">Nul</span>`):'';
     let h=`<div class="rx-r"><div class="rx-t">${avatarOf(u)}<b>${esc(nameOf(u))}</b>${logo}<span class="rx-st ${out?'ko':'ok'}">${out?'ÉLIMINÉ':'EN VIE'}</span>${chips?'':add}</div>`;
     if(chips) h+=`<div class="rx-c">${chips}${add}</div>`;
     if(open){ const qs=RX_Q[out?'ko':'ok']; h+=`<div class="rx-bar">${RX_E.map(e=>`<span data-a="react" data-v="${key}|e|${e}">${e}</span>`).join('')}</div><div class="rx-q">${qs.map((q,i)=>`<span class="${mine.q===q?'me':''}" data-a="react" data-v="${key}|q|${q}">${esc(q)}</span>`).join('')}</div>`; }
     h+=rx.filter(a=>a.q).map(a=>`<div class="rx-m"><b>${esc(nameOf(a.uid))}</b>${esc(a.q)}</div>`).join('');
     return h+'</div>'; }).join('');
-  return svCard('svR'+lid,true,`<div class="sv-h"><span>${IC.chat||''}Paris de la J${n}</span><small>Réagis aux paris</small></div>`,rows);
+  return svCard('svR'+lid,true,`<div class="sv-h"><span>${IC.chat||''}Paris de la J${n}</span></div>`,rows);
 }
 
 const refCode = u => String(u||'').replace(/[^a-z0-9]/gi,'').slice(0,6).toUpperCase();
