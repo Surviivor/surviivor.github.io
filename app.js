@@ -285,6 +285,8 @@ const jokerOn = lg => !!lg && !!lg.joker && isPickMode(lg);
 const pickSides = p => !p ? [] : [{m:p.m,p:p.p}, ...(p.j && p.m2 && p.p2 ? [{m:p.m2,p:p.p2}] : [])];
 // Sabotage 💣 : un joueur interdit une équipe à un adversaire pour une journée (1 fois par ligue). Stocké chez le saboteur : players[u].sabo[lid]={to,team,tn,rk,at}
 const saboOn = lg => !!lg && !!lg.sabotage && isPickMode(lg);
+// Sabotage retiré du jeu (30/11) : plus d'utilisation ni d'option ; les sabotages déjà joués restent pris en compte
+const SABO_NEW=false;
 function sabosOn(lid, uid, rk){ const out=[]; Object.entries(S.players).forEach(([u,p])=>{ [p&&p.sabo&&p.sabo[lid], p&&p.sabo2&&p.sabo2[lid]].forEach(x=>{ if(x && x.to===uid && x.rk===rk) out.push({from:u, team:x.team, tn:x.tn}); }); }); return out; }
 const mySabo = lid => { const p=S.players[S.me]; if(xjOf(S.me,lid)==='sabo') return (p&&p.sabo2&&p.sabo2[lid])||null; return (p&&p.sabo&&p.sabo[lid])||null; };
 // pari « effectif » : on retire les équipes sabotées
@@ -1271,7 +1273,7 @@ function jokerItems(c, r){
     else if(can) it.btn=`<button class="jbtn" data-a="jokerUse" data-v="${lg.id}|${r.k}">Utiliser</button>`;
     out.push(it);
   }
-  if(saboOn(lg)){
+  if(SABO_NEW && saboOn(lg)){
     const sb=mySabo(lg.id), it={k:'sabo', ico:TI('bomb'), t:'Sabotage', d:"Interdis une équipe à un adversaire pour la journée. Il découvre qui l'a saboté au moment de parier.", avail:!sb};
     const foes=(c.status==='upcoming'?c.mem:c.alive).filter(u=>u!==S.me);
     if(sb){ it.state='used'; it.note=`Utilisé${jn(sb.rk)?' ('+jn(sb.rk)+')':''} : ${esc(sb.tn)} interdit à ${esc(nameOf(sb.to))}.`; if(canXj(lg)) it.react=`<button class="jre" data-a="xjUse" data-v="${lg.id}|sabo">${CARD_ICO}Réactiver ce joker</button>`; }
@@ -1292,7 +1294,7 @@ function jokerItems(c, r){
   return out;
 }
 function jokersCard(c, r){
-  const lg=c.lg; if(!isMember(lg.id) || (!jokerOn(lg)&&!saboOn(lg))) return '';
+  const lg=c.lg; if(!isMember(lg.id) || (!jokerOn(lg)&&!(SABO_NEW&&saboOn(lg)))) return '';
   const items=jokerItems(c,r); if(!items.length) return '';
   const n=items.filter(x=>x.avail && x.state!=='used').length, k='jkc'+lg.id;
   const op=S.open[k] || (S.view.jk&&S.view.jk.startsWith(lg.id+'|')) || (S.view.sab&&S.view.sab.lid===lg.id);
@@ -1449,7 +1451,7 @@ function rulesPics(lg){
 function livesRulesHtml(lg){
   if(!isPickMode(lg)) return '';
   let h='';
-  if(lg.sabotage) h+=`<p class="lrule">${CI.bomb} <b>Sabotage :</b> une fois par ligue, un joueur peut interdire une équipe à un adversaire pour une journée. La victime découvre qui l'a saboté au moment de parier.</p>`;
+  if(SABO_NEW && lg.sabotage) h+=`<p class="lrule">${CI.bomb} <b>Sabotage :</b> une fois par ligue, un joueur peut interdire une équipe à un adversaire pour une journée. La victime découvre qui l'a saboté au moment de parier.</p>`;
   if(lg.redLantern&&isMerguez(lg)) h+=`<p class="lrule">${CI.trophy||''} <b>Leader :</b> si un joueur parie sur la défaite du leader du championnat et que le leader perd, il gagne <b>1 vie bonus</b>.</p>`;
   else if(lg.redLantern) h+=`<p class="lrule">${CI.lantern} <b>Lanterne rouge :</b> si un joueur gagne avec la dernière équipe du classement, il ${isPoints(lg)?'marque <b>2 points bonus</b>':'gagne <b>1 vie supplémentaire</b>'}.</p>`;
   h+=`<p class="lrule">${picksVisible(lg)?IC.eye+' <b>Paris visibles :</b> tu peux voir les choix des autres avant l\'heure limite.':IC.eyeOff+' <b>Paris cachés :</b> les choix des autres sont dévoilés à l\'heure limite.'}</p>`;
@@ -1473,7 +1475,7 @@ function optionsBlock(lg, pts, act, lid, locked){
   if(!pts&&lg.merguez) o+=opt('lantern', !!lg.redLantern, `${TI('trophy')}Leader`, 'Si un joueur parie sur la défaite du leader du championnat et que le leader perd, il gagne 1 vie bonus.');
   else o+=opt('lantern', !!lg.redLantern, `${TI('lantern')}Lanterne rouge`, pts?'Si un joueur gagne avec la dernière équipe du classement, il marque 2 points bonus.':'Si un joueur gagne avec la dernière équipe du classement, il gagne 1 vie supplémentaire.');
   j+=opt('joker', !!lg.joker, `${TI('joker')}${pts?'Double choix':'Double chance'}`, pts?'Une fois par ligue, un joueur peut choisir 2 équipes sur une journée : il marque les points et le goal-average de la meilleure des 2.':'Une fois par ligue, un joueur peut choisir 2 équipes sur une journée : il survit si au moins une des 2 équipes gagne.');
-  j+=opt('sabotage', !!lg.sabotage, `${TI('bomb')}Sabotage`, 'Une fois par ligue, un joueur peut interdire une équipe à un adversaire pour une journée. La victime découvre qui l’a saboté au moment de parier.');
+  if(SABO_NEW) j+=opt('sabotage', !!lg.sabotage, `${TI('bomb')}Sabotage`, 'Une fois par ligue, un joueur peut interdire une équipe à un adversaire pour une journée. La victime découvre qui l’a saboté au moment de parier.');
   const VIS=lg.picksVis==='visible';
   return `<label class="f fbig">Options</label><div class="lopt">${o}</div>
   <label class="f fbig">Jokers</label><div class="lopt">${j}</div>
@@ -1509,7 +1511,7 @@ function rulesCard(lg){
   // jokers
   const jk=[];
   if(jokerOn(lg)) jk.push(row(TI('joker'),isPoints(lg)?'Double choix':'Double chance',isPoints(lg)?'Un joueur choisit 2 équipes sur une journée : il marque les points et le goal-average de la meilleure des 2.':'Un joueur choisit 2 équipes sur une journée : il survit si au moins une des 2 équipes gagne. Les 2 équipes comptent ensuite comme jouées.'));
-  if(saboOn(lg)) jk.push(row(TI('bomb'),'Sabotage','Un joueur interdit une équipe à un adversaire pour une journée. La victime découvre qui l’a saboté au moment de parier. Un joueur ne peut être saboté qu’une fois par journée.'));
+  if(SABO_NEW && saboOn(lg)) jk.push(row(TI('bomb'),'Sabotage','Un joueur interdit une équipe à un adversaire pour une journée. La victime découvre qui l’a saboté au moment de parier. Un joueur ne peut être saboté qu’une fois par journée.'));
   const jkH=jk.length?`<div class="rsec">Les jokers</div>${jk.join('')}<div class="rnote">Chaque joker s’utilise une seule fois par ligue, depuis l’encart « Jokers » au-dessus de « Mon choix ». Il ne se récupère pas.</div>`:'';
   // options
   const o=[];
