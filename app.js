@@ -2166,10 +2166,10 @@ function viewAdmin(){
   if(mineL.length){
     if(owner){ const PL=Object.values(S.players), n=PL.length, inst=PL.filter(p=>p.pwa).length, ph=PL.filter(p=>p.avatar).length;
       h+=`<div class="card adst"><b>📊 Joueurs</b><div class="adst-g"><div><em>${n}</em><span>comptes</span></div><div><em>${inst}</em><span>appli installée</span></div><div><em>${ph}</em><span>avec photo</span></div></div><small>« Appli installée » = joueurs qui ont ouvert Survivor depuis l'icône de leur écran d'accueil (comptés depuis le 29/11).</small></div>`;
-      { const days=Array.from({length:14},(_,i)=>{ const d=new Date(); d.setDate(d.getDate()-i); return d; }), P=Object.values(S.players);
+      { const days=Array.from({length:14},(_,i)=>{ const d=new Date(); d.setDate(d.getDate()-i); return d; }).filter(d=>dayKey(d)>='2026-11-30'), P=Object.values(S.players);
         const rows=days.map(d=>{ const k=dayKey(d); return {d, n:P.filter(p=>p&&p.seen&&p.seen[k]).length}; }), mx=Math.max(1,...rows.map(r=>r.n));
         const wk=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-        h+=`<div class="card adst avis"><b>👀 Visiteurs uniques par jour</b>${rows.map((r,i)=>`<div class="avr"><span>${i===0?'Aujourd’hui':i===1?'Hier':wk[r.d.getDay()]+' '+r.d.getDate()+'/'+(r.d.getMonth()+1)}</span><i><s style="width:${r.n*100/mx}%"></s></i><em>${r.n}</em></div>`).join('')}<small>Joueurs connectés ayant ouvert le site ce jour-là (comptés à partir du 30/11). Les visiteurs non connectés ne sont pas comptés.</small></div>`; } }
+        h+=`<div class="card adst avis"><b>👀 Visiteurs uniques par jour</b>${rows.map((r,i)=>`<div class="avr"><span>${i===0?'Aujourd’hui':i===1?'Hier':wk[r.d.getDay()]+' '+r.d.getDate()+'/'+(r.d.getMonth()+1)}</span><i><s style="width:${r.n*100/mx}%"></s></i><em>${r.n}</em></div>`).join('')}<small>Joueurs connectés ayant ouvert le site ce jour-là. Les visiteurs non connectés ne sont pas comptés.</small></div>`; } }
     if(owner) h+=`<div class="card exp"><div><b>📧 E-mails des joueurs</b><small>Télécharge la liste des inscrits (pseudo, e-mail, ligues) au format CSV, pour Excel ou Google Sheets.</small></div><button class="btn sm brand" data-a="exportEmails">Exporter</button></div>`;
     h+=`<div class="sec">${owner?'Gérer les ligues':'Ma ligue'}</div>`;
     mineL.map(l=>C(l.id)).filter(Boolean).sort((a,b)=>(+(b.lg.pin||0))-(+(a.lg.pin||0)) || t(b.lg.createdAt)-t(a.lg.createdAt)).forEach(c=>{
