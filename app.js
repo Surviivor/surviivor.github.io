@@ -546,7 +546,11 @@ function runAfterLogin(){
 }
 let pwaMarked=false;
 function markPwa(){ if(pwaMarked || S.guest || !S.me || !isStandalone()) return; const p=S.players[S.me]; if(!p) return; pwaMarked=true; const d=new Date().toISOString().slice(0,10); if(p.pwa && p.pwaLast===d) return; writeMe({pwa:true, pwaLast:d, ...(p.pwaFirst?{}:{pwaFirst:d})}).catch(()=>{}); }
-function afterData(){ setTimeout(markPwa,2500); setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
+// Visites : on note chaque jour (heure locale) où le joueur connecté ouvre le site → players[u].seen['AAAA-MM-JJ']=1
+const dayKey = (d=new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+let seenMarked=false;
+function markSeen(){ if(seenMarked || S.guest || !S.me || S.mode==='demo') return; const p=S.players[S.me]; if(!p) return; seenMarked=true; const d=dayKey(); if(p.seen&&p.seen[d]) return; writeMe({seen:{[d]:1}}).catch(()=>{}); }
+function afterData(){ setTimeout(markPwa,2500); setTimeout(markSeen,2000); setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
 
 function startDemo(){
   S.mode='demo'; S.me='moi'; S.isOwner=true; S.email='toi@exemple.fr';
@@ -2123,7 +2127,11 @@ function viewAdmin(){
   }
   if(mineL.length){
     if(owner){ const PL=Object.values(S.players), n=PL.length, inst=PL.filter(p=>p.pwa).length, ph=PL.filter(p=>p.avatar).length;
-      h+=`<div class="card adst"><b>📊 Joueurs</b><div class="adst-g"><div><em>${n}</em><span>comptes</span></div><div><em>${inst}</em><span>appli installée</span></div><div><em>${ph}</em><span>avec photo</span></div></div><small>« Appli installée » = joueurs qui ont ouvert Survivor depuis l'icône de leur écran d'accueil (comptés depuis le 29/11).</small></div>`; }
+      h+=`<div class="card adst"><b>📊 Joueurs</b><div class="adst-g"><div><em>${n}</em><span>comptes</span></div><div><em>${inst}</em><span>appli installée</span></div><div><em>${ph}</em><span>avec photo</span></div></div><small>« Appli installée » = joueurs qui ont ouvert Survivor depuis l'icône de leur écran d'accueil (comptés depuis le 29/11).</small></div>`; 
+      { const days=Array.from({length:14},(_,i)=>{ const d=new Date(); d.setDate(d.getDate()-i); return d; }), P=Object.values(S.players);
+        const rows=days.map(d=>{ const k=dayKey(d); return {d, n:P.filter(p=>p&&p.seen&&p.seen[k]).length}; }), mx=Math.max(1,...rows.map(r=>r.n));
+        const wk=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+        h+=`<div class="card adst avis"><b>👀 Visiteurs uniques par jour</b>${rows.map((r,i)=>`<div class="avr"><span>${i===0?'Aujourd’hui':i===1?'Hier':wk[r.d.getDay()]+' '+r.d.getDate()+'/'+(r.d.getMonth()+1)}</span><i><s style="width:${r.n*100/mx}%"></s></i><em>${r.n}</em></div>`).join('')}<small>Joueurs connectés ayant ouvert le site ce jour-là (comptés à partir du 30/11). Les visiteurs non connectés ne sont pas comptés.</small></div>`; } }
     if(owner) h+=`<div class="card exp"><div><b>📧 E-mails des joueurs</b><small>Télécharge la liste des inscrits (pseudo, e-mail, ligues) au format CSV, pour Excel ou Google Sheets.</small></div><button class="btn sm brand" data-a="exportEmails">Exporter</button></div>`;
     h+=`<div class="sec">${owner?'Gérer les ligues':'Ma ligue'}</div>`;
     mineL.map(l=>C(l.id)).filter(Boolean).sort((a,b)=>(+(b.lg.pin||0))-(+(a.lg.pin||0)) || t(b.lg.createdAt)-t(a.lg.createdAt)).forEach(c=>{
