@@ -1774,9 +1774,10 @@ function recapData(c){
   const before=ri.aliveBefore||[], out=ri.out||[], surv=before.filter(u=>!out.includes(u));
   const cnt={}, keyOf=x=>x.sd?String(x.sd.id||x.sd.n):null;
   before.forEach(u=>{ const x=pickSide(r,pickOf(u,lg.id,r.k)); const k=x&&keyOf(x); if(k) cnt[k]=(cnt[k]||{n:0,sd:x.sd,m:x.m}), cnt[k].n++; });
-  let bold=null; surv.forEach(u=>{ const p=pickOf(u,lg.id,r.k), x=pickSide(r,p); if(!x||!x.sd) return; const rk=pickRank(lg,r,p)||0; if(!rk) return; if(!bold||(isMerguez(lg)?rk<bold.rk:rk>bold.rk)) bold={u,rk,x,alone:(cnt[keyOf(x)]||{}).n===1}; });
+  const okS=surv.filter(u=>!(ri.saved||[]).includes(u));
+  let bold=null; okS.forEach(u=>{ const p=pickOf(u,lg.id,r.k), x=pickSide(r,p); if(!x||!x.sd) return; const rk=pickRank(lg,r,p)||0; if(!rk) return; if(!bold||(isMerguez(lg)?rk<bold.rk:rk>bold.rk)) bold={u,rk,x,alone:(cnt[keyOf(x)]||{}).n===1}; });
   if(bold&&!bold.rk) bold=null;
-  let mir=null; surv.forEach(u=>{ if(bold&&u===bold.u) return; const x=pickSide(r,pickOf(u,lg.id,r.k)); if(!x||!x.sd) return; const sc=scoreNums(lg,x.m); if(!sc) return; if(Math.abs(sc[0]-sc[1])===1&&!mir) mir={u,x,sc}; });
+  let mir=null; okS.forEach(u=>{ if(bold&&u===bold.u) return; const x=pickSide(r,pickOf(u,lg.id,r.k)); if(!x||!x.sd) return; const sc=scoreNums(lg,x.m); if(!sc) return; if(Math.abs(sc[0]-sc[1])===1&&!mir) mir={u,x,sc}; });
   const top=Object.values(cnt).sort((a,b)=>b.n-a.n)[0]||null;
   const next=c.rounds.find(x=>t(x.deadline)>now());
   return {r,ri,n:ri.n||(c.rounds.findIndex(x=>x.k===r.k)+1),before,out,surv,bold,mir,top,next};
@@ -1803,10 +1804,15 @@ function recapHtml(lid){
   const meter=`<div class="rcp-m">${d.surv.map(()=>'<i></i>').join('')}${d.out.map(()=>'<i class="x"></i>').join('')}${Array(dead).fill('<i class="d"></i>').join('')}</div>`;
   const wm=(leagueTitle(lg.name).match(/<img[^>]*>/)||[''])[0].replace(/src="img\/(survivor|race|oneshot|merguez|x)\.png/,'src="img/$1-white.png');
   let h=`<div class="rcp"><div class="rcp-top">${wm||''}<span>${esc(((splitBrand(lg.name)||{}).rest||lg.name).replace(/^\s*X\s+/i,''))} · Journée ${d.n}</span></div><h3>${title}</h3><p class="rcp-k">${c.mem.length} joueurs au départ · ${d.surv.length} encore en vie</p>${meter}`;
+  const rrow=u=>{ const x=pickSide(d.r,pickOf(u,lid,d.r.k)); return `<div class="rcp-r">${avatarOf(u)}<b>${esc(nameOf(u))}</b>${x&&x.sd?logoTag(x.sd,'rcp-lg'):''}<span class="rcp-sc">${esc(x?(x.sd?shortName(lg,x.m,x.sd)+' ':'Nul ')+(x.sd?scoreFor(lg,x):(matchScore(lg,x.m).replace(/\s/g,'')||'')):'Pas de pari')}</span></div>`; };
   if(k) h+=`<div class="rcp-b"><div class="rcp-t">💀 Les éliminés</div>${d.out.map(u=>{ const x=pickSide(d.r,pickOf(u,lid,d.r.k)); return `<div class="rcp-r">${avatarOf(u)}<b>${esc(nameOf(u))}</b>${x&&x.sd?logoTag(x.sd,'rcp-lg'):''}<span class="rcp-sc">${esc(x?(x.sd?shortName(lg,x.m,x.sd)+' ':'Nul ')+(x.sd?scoreFor(lg,x):(matchScore(lg,x.m).replace(/\s/g,'')||'')):'Pas de pari')}</span></div>`; }).join('')}</div>`;
+  // joueurs qui ont perdu leur vie (ligues avec vies) : encore en jeu, mais sans filet
+  const sv=(d.ri.saved||[]).filter(u=>d.surv.includes(u));
+  if(sv.length) h+=`<div class="rcp-b"><div class="rcp-t">💔 ${sv.length>1?sv.length+' joueurs perdent leur vie':'Perd sa vie'}</div>${sv.map(rrow).join('')}<p class="rcp-note">Toujours en jeu, mais plus le droit à l’erreur.</p></div>`;
   if(d.bold){ const b=d.bold; h+=`<div class="rcp-b hl"><div class="rcp-t">🎯 Le pari le plus audacieux</div><div class="rcp-au">${avatarOf(b.u)}${logoTag(b.x.sd,'rcp-al')}</div><p class="rcp-p">${esc(nameOf(b.u))} a misé sur ${isMerguez(lg)?'la défaite de ':''}${esc(shortName(lg,b.x.m,b.x.sd))} (${b.rk}${b.rk===1?'er':'e'}) contre ${esc(shortName(lg,b.x.m,b.x.opp))}. ${b.alone?'Personne d’autre ne l’avait joué… et ça passe !':'Et ça passe !'}</p></div>`; }
   if(d.top&&d.top.n>1) h+=`<div class="rcp-b"><div class="rcp-t">📊 Club le plus joué</div><div class="rcp-r">${logoTag(d.top.sd,'rcp-lg')}<b>${esc(shortName(lg,d.top.m,d.top.sd))}</b><small>${d.top.n} joueurs sur ${d.before.length}</small></div></div>`;
-  if(d.surv.length) h+=`<div class="rcp-b"><div class="rcp-t">💚 Les survivants · ${d.surv.length}</div>${d.surv.map(u=>{ const x=pickSide(d.r,pickOf(u,lid,d.r.k)); return `<div class="rcp-r">${avatarOf(u)}<b>${esc(nameOf(u))}</b>${x&&x.sd?logoTag(x.sd,'rcp-lg'):''}<span class="rcp-sc">${esc(x?(x.sd?shortName(lg,x.m,x.sd)+' ':'Nul ')+(x.sd?scoreFor(lg,x):(matchScore(lg,x.m).replace(/\s/g,'')||'')):'')}</span></div>`; }).join('')}</div>`;
+  const sOk=d.surv.filter(u=>!(d.ri.saved||[]).includes(u));
+  if(sOk.length) h+=`<div class="rcp-b"><div class="rcp-t">💚 Les survivants · ${sOk.length}</div>${sOk.map(u=>{ const x=pickSide(d.r,pickOf(u,lid,d.r.k)); return `<div class="rcp-r">${avatarOf(u)}<b>${esc(nameOf(u))}</b>${x&&x.sd?logoTag(x.sd,'rcp-lg'):''}<span class="rcp-sc">${esc(x?(x.sd?shortName(lg,x.m,x.sd)+' ':'Nul ')+(x.sd?scoreFor(lg,x):(matchScore(lg,x.m).replace(/\s/g,'')||'')):'')}</span></div>`; }).join('')}</div>`;
   h+=`<div class="rcp-ft"><span>surviivor.github.io</span><span>${d.next?'Prochaine journée : '+fmtDT(d.next.deadline):''}</span></div></div>`;
   return `<div class="modal rcp-ov"><div class="vd-bg" data-a="recapClose"></div><div class="rcp-w">${h}<button class="rcp-x" data-a="recapClose">Fermer</button></div><button class="rcp-xx" data-a="recapClose" aria-label="Fermer">✕</button></div>`;
 }
