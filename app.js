@@ -63,7 +63,7 @@ const S = {
   mode:'loading', me:null, isOwner:false, email:'', readOnly:false, stale:false,
   leagues:{}, players:{}, names:{}, feeds:{}, feedIndex:null,
   loaded:{leagues:false,players:false},
-  view:{tab:'ligues', league:null, ltab:'paris', manage:null, filter:'all', comp:null, newCat:'football'},
+  view:{tab:'ligues', league:null, ltab:'paris', manage:null, filter:null, comp:null, newCat:'football'},
   open:{}
 };
 // « Comment on joue ? » : déroulé lors des 3 premières visites, puis replié par défaut
@@ -661,8 +661,8 @@ const A = {
   hview(v){ S.view.hview=v; S.view.hv=v; render(); },
   toLeagues(){ const el=document.getElementById('ligues'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },
   reload(){ location.reload(); },
-  lfmt(v){ S.view.lfmt=v; S.view.filter='all'; render(); },
-  fmt(v){ S.view.fmt=v; S.view.filter='all'; S.slide=0; const el=document.getElementById('slides'); if(el) el.scrollLeft=0; render(); },
+  lfmt(v){ S.view.lfmt=v; S.view.filter=null; render(); },
+  fmt(v){ S.view.fmt=v; S.view.filter=null; S.slide=0; const el=document.getElementById('slides'); if(el) el.scrollLeft=0; render(); },
   slide(i){ slideClock=Date.now(); const el=document.getElementById('slides'); if(el) el.scrollTo({left:el.clientWidth*(+i),behavior:'smooth'}); },
   install(){ if(!installEvt) return; installEvt.prompt(); installEvt.userChoice.finally(()=>{ installEvt=null; render(); }); },
   hideAvBand(){ try{ localStorage.setItem('survivor-avband-hide',String(Date.now())); }catch(e){} render(); },
@@ -1080,6 +1080,9 @@ function survMeter(c, small){
   const done=c.rounds.filter(r=>['done','cancelled'].includes((c.info[r.k]||{}).state)).length;
   return `<div class="smeter ${small?'sm':''}"><div class="sm-top"><b>${a}</b><span>survivant${a>1?'s':''} sur ${n}</span>${(small||!done)?'':`<em>après ${done} journée${done>1?'s':''}</em>`}</div><div class="sm-bar"><i style="width:${pct}%"></i></div></div>`;
 }
+// « Commence dans 4 jours » / « Commence demain » / « Commence dans 5 h »
+function startsIn(iso){ const d=t(iso)-now(); if(d<=0) return 'Commence bientôt'; const s=new Date(t(iso)), a=new Date(); s.setHours(0,0,0,0); a.setHours(0,0,0,0); const dd=Math.round((s-a)/864e5);
+  if(dd>=2) return `Commence dans ${dd} jours`; if(dd===1) return 'Commence demain'; const h=Math.floor(d/36e5); return h>=1?`Commence dans ${h} h`:`Commence dans ${Math.max(1,Math.floor(d/6e4))} min`; }
 function cardDur(iso){ const d=t(iso)-now(); if(d<=0) return ''; const m=Math.floor(d/60000), h=Math.floor(m/60), j=Math.floor(h/24); return j>=1?`${j}j`:h>=1?`${h}h`:`${Math.max(1,m)} min`; }
 function leagueCardNew(c){ let h='';
     const lg=c.lg, mine=isMember(lg.id), pz=prizeOf(lg), pv=prizeValOf(lg);
@@ -1088,7 +1091,7 @@ function leagueCardNew(c){ let h='';
     else if(c.status==='live' && mine && c.alive.includes(S.me)) act=`<button class="nc-p dark" data-a="open" data-v="${lg.id}">Parier</button>`;
     else act=`<button class="nc-p" data-a="open" data-v="${lg.id}">Voir</button>`;
     const dur=c.status==='upcoming'?cardDur(lg.startAt):'';
-    const st=c.status==='upcoming'?`<span class="nc-p up">À venir${dur?' · '+dur:''}</span>`:c.status==='finished'?`<span class="nc-p end">Terminée</span>`:`<span class="nc-p live">En cours</span>`;
+    const st=c.status==='upcoming'?`<span class="nc-p up">${startsIn(lg.startAt)}</span>`:c.status==='finished'?`<span class="nc-p end">Terminée</span>`:`<span class="nc-p live">En cours</span>`;
     const faces=c.mem.slice(0,3).map(u=>`<span class="nc-face">${(S.players[u]||{}).avatar?`<img src="${blobUrl(S.players[u].avatar)}" alt="">`:`<img src="${DEFAULT_AVATAR}" alt="">`}</span>`).join('');
     const band=pz?`<span class="nc-band">${pv?`<span class="nc-tk">${esc(pv)}</span>`:''}<span>à gagner ${esc(pz)}</span></span>`:'';
     const extra=[
@@ -1161,7 +1164,7 @@ function viewHome(){
   const DESC={survivor:'Un mauvais pari et tu es éliminé. Le dernier en vie gagne.', oneshot:'Pas d’élimination : cumule des points pour gagner la ligue.'};
   const nOs=all.filter(c=>c.points).length, nSv=all.length-nOs;
   const cats=Object.keys(CATS).filter(k=>!HIDDEN_CATS.includes(k));
-  const f=['all','mine','up','live'].includes(S.view.filter)?S.view.filter:'all', ty=S.view.ltype||null, sp=S.view.lsport||null;
+  const f=['all','mine','up','live'].includes(S.view.filter)?S.view.filter:(Object.keys(S.leagues).some(id=>shownL(id)&&(C(id)||{}).status==='upcoming')?'up':'all'), ty=S.view.ltype||null, sp=S.view.lsport||null;
   const list=all.filter(c=> (f==='all'||(f==='mine'?isMember(c.lg.id):f==='up'?c.status==='upcoming':c.status==='live'))
     && (!ty||(ty==='grill'?c.grill:ty==='oneshot'?(c.points&&!c.grill):!c.points)) && (!sp||(c.lg.category||'football')===sp));
   const nMine=all.filter(c=>isMember(c.lg.id)).length; const nUp=all.filter(c=>c.status==='upcoming').length;
