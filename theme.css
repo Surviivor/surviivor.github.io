@@ -1598,3 +1598,6 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .avis .avr span{color:var(--muted)}.avis .avr i{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.avis .avr s{display:block;height:100%;background:var(--yel);border-radius:4px}
 .avis .avr em{font-style:normal;text-align:right;font-family:var(--title);font-weight:700}
 .avis small{display:block;margin-top:8px}
+/* Lot à gagner : ticket blanc, chiffre noir medium (variante B) */
+.nc-lot-v{background:#fff!important;color:var(--on)!important;font-family:var(--title)!important;font-weight:600!important;font-size:16px!important;letter-spacing:.2px;padding:2px 9px!important}
+.nc-lot .crown path{fill:var(--on)!important}
