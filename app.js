@@ -1705,6 +1705,8 @@ function myUsedLine(c, r){
 const CLK='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 function survivorsView(c){
   const lg=c.lg, lid=lg.id; let h='';
+  { const closed=c.rounds.filter(r=>t(r.deadline)<=now() && ['waiting','done','cancelled'].includes((c.info[r.k]||{}).state)).slice(-2).reverse();
+    if(c.status==='live' && closed.length) return closed.map(r=>svRoundCard(c,r)).join(''); }
   const r=pendR(c)||c.rounds.find(r=>t(r.deadline)>now());
   const n=r?((c.info[r.k]||{}).n||(c.rounds.indexOf(r)+1)):0;
   const alive=c.status==='upcoming'?c.mem:c.alive, vis=picksVisible(lg)||(!!r&&t(r.deadline)<=now());
@@ -1765,6 +1767,41 @@ function survivorsView(c){
       return `<div class="sv-r2 dead">${avatarOf(u,'dead')}<div class="sv-n">${esc(nameOf(u))}${u===S.me?'<span class="toi">TOI</span>':''}</div><div class="sv-c"><span class="sv-j">J${jn}</span></div></div>`; }).join(''));
   }
   return h;
+}
+
+// ===== Onglet Survivants : un encart par journée (en cours puis précédente) =====
+function svRoundStatus(c,r){
+  const lg=c.lg, lid=lg.id, ri=c.info[r.k]||{}, before=ri.aliveBefore||[], done=ri.state==='done'||ri.state==='cancelled';
+  return before.map(u=>{
+    const p=effPick(u,lid,r), raw=pickOf(u,lid,r.k), sds=p?pickSides(p).map(x=>({x,m:(r.matches||{})[x.m]})).filter(o=>o.m):[];
+    const rs=sds.map(o=>matchResult(lg,o.m)); const wi=sds.findIndex((o,i)=>rs[i]&&pickOk(lg,rs[i].r,o.x.p));
+    const sh=sds[wi>=0?wi:0]; const ps=sh?pickSide(r,{m:sh.x.m,p:sh.x.p}):null;
+    const sc=ps?(ps.sd?scoreFor(lg,ps):(matchScore(lg,ps.m).replace(/\s/g,'')||'')):'';
+    const logo=ps?(ps.sd?logoTag(ps.sd,'svx-lg'):`<span class="svx-nul">Nul</span>`):'';
+    let k;
+    if(done){ k=(ri.out||[]).includes(u)?'out':(ri.saved||[]).includes(u)?'life':'ok'; }
+    else if(!sds.length) k=(c.lives&&(c.lives[u]||0)>0)?'life':'out';
+    else if(wi>=0) k='ok';
+    else if(rs.every(Boolean)) k=(c.lives&&(c.lives[u]||0)>0)?'life':'out';
+    else k='wt';
+    return {u,k,sc:raw?sc:'Pas de pari',logo:raw?logo:'',d:sh?t(sh.m.d):Infinity};
+  });
+}
+function svRoundCard(c,r){
+  const lid=c.lg.id, ri=c.info[r.k]||{}, n=ri.n||(c.rounds.indexOf(r)+1), L=svRoundStatus(c,r);
+  const ICK=`<span class="svx-pi ok">${IC.check}</span>`, IX=`<span class="svx-pi out">${IC.x}</span>`, IW=`<span class="svx-pi wt">${IC.clock||CLK}</span>`, IL=`<span class="svx-pi life">${CI.heart}</span>`;
+  const PIC={ok:ICK,out:IX,wt:IW,life:IL};
+  const G=[['ok','Qualifiés'],['life','Vie perdue'],['out','Éliminés'],['wt','À jouer']];
+  const cnt=k=>L.filter(x=>x.k===k).length;
+  const meter=`<div class="svx-m">${['ok','life','out','wt'].map(k=>L.filter(x=>x.k===k).map(()=>`<i class="${k}"></i>`).join('')).join('')}</div>`;
+  let h=`<div class="svx"><div class="svx-hd"><b>Journée ${n}</b><small>${L.length} joueur${L.length>1?'s':''} au départ</small></div>${meter}`;
+  G.forEach(([k,t])=>{ const rows=L.filter(x=>x.k===k).sort((a,b)=>(b.u===S.me)-(a.u===S.me)||(a.d-b.d)||nameOf(a.u).localeCompare(nameOf(b.u))); if(!rows.length) return;
+    const key='svx'+lid+r.k+k, all=!!S.open[key], shown=all?rows:rows.slice(0,5);
+    h+=`<div class="svx-g"><span class="svx-gi">${PIC[k]}</span><b>${t}</b><em>${rows.length}</em></div>`;
+    h+=shown.map(x=>`<div class="svx-r ${k}">${avatarOf(x.u)}<b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b><span class="svx-l">${x.logo}</span>${PIC[k]}<span class="svx-sc">${k==='wt'?'':esc(x.sc)}</span></div>`).join('');
+    if(rows.length>5) h+=`<button class="svx-more" data-a="toggle" data-v="${key}">${all?'Voir moins':'+ '+(rows.length-5)+' autre'+(rows.length-5>1?'s':'')}</button>`;
+  });
+  return h+`</div>`;
 }
 
 /* ===== Récap de journée, joueur éliminé, chambrage ===== */

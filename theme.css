@@ -1488,3 +1488,19 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .nc-lot-v{color:#fff!important;font-family:var(--bold)!important;-webkit-text-stroke:0!important;text-shadow:none!important}
 .nc-lot .crown path{fill:#fff!important}
 .rcp-note{font-size:12px;color:#ffffff80;margin-top:6px}
+/* Onglet Survivants : encart par journée */
+.svx{background:#fff;border-radius:22px;padding:16px 14px;margin-bottom:12px}
+.svx-hd{display:flex;justify-content:space-between;align-items:center}.svx-hd b{font-family:var(--title);font-weight:700;font-size:17px;letter-spacing:.8px;text-transform:uppercase}.svx-hd small{color:var(--muted);font-size:13px;font-weight:600}
+.svx-m{display:flex;gap:2px;margin:10px 0 4px}.svx-m i{flex:1;height:7px;border-radius:4px;background:var(--yel)}.svx-m i.out{background:#D9432F}.svx-m i.wt{background:#D9D4C9}.svx-m i.life{background:#F0A39A}
+.svx-g{display:flex;align-items:center;gap:8px;margin:16px 0 4px}.svx-g b{font-family:var(--bold);font-weight:800;font-size:14.5px}.svx-g em{font-style:normal;margin-left:auto;font-family:var(--bold);font-weight:800;font-size:17px}
+.svx-pi{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.svx-pi svg,.svx-pi .ic{width:12px;height:12px;stroke-width:3.2}
+.svx-pi.ok{background:#DDF3E5;color:#17834A}.svx-pi.out{background:#FBE3DF;color:#D9432F}.svx-pi.wt{background:var(--bg);color:var(--muted)}.svx-pi.life{background:#FBE3DF;color:#D9432F}
+.svx-r{display:grid;grid-template-columns:34px minmax(0,1fr) 26px 22px 60px;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.svx-r .av,.svx-r img.av{width:34px!important;height:34px!important;border-radius:50%;object-fit:cover;margin:0}
+.svx-r b{font-family:var(--bold);font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svx-l{display:flex;justify-content:center}.svx-lg{width:24px;height:24px;object-fit:contain}.svx-nul{font-size:11px;font-weight:700;color:var(--muted)}
+.svx-sc{font-family:var(--bold);font-weight:800;font-size:13.5px;white-space:nowrap;text-align:right}
+.svx-r.out .av,.svx-r.out img.av{filter:grayscale(1);opacity:.55}.svx-r.out b{color:#9A9DA3}.svx-r.out .svx-sc{color:#9A9DA3;font-size:12px}.svx-r.out .svx-lg{filter:grayscale(1);opacity:.5}
+.svx-more{display:block;border:0;background:none;padding:8px 0 0;font-family:var(--bold);font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer}
+.svx-r{grid-template-columns:34px minmax(0,1fr) 26px 22px minmax(44px,auto)}
