@@ -2460,7 +2460,7 @@ function invCard(){
   if(!canInvite()) return ''; try{ const x=+localStorage.getItem('survivor-inv-x')||0; if(now()-x<7*864e5) return ''; }catch(e){}
   const me=S.players[S.me]||{}, img=`<img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" alt="">`;
   const f=(t,c)=>`<span class="inv2-av out" style="background:${c}">${t}</span>`;
-  return `<div class="inv2 p2"><button class="inv2-x" data-a="invX" aria-label="Fermer">✕</button><div class="inv2-avs">${f('MA','#3B6FD8')}${f('LÉ','#D9432F')}<span class="inv2-av me"><i>👑</i>${img}</span>${f('NI','#17834A')}${f('JU','#8E5BD6')}</div><h3>Joue avec ceux que tu aimes chambrer</h3><p>Ta mère, ton père, tes potes… Crée ta ligue, partage ton code, mets-leur une leçon.</p><button class="inv2-b" data-a="tab" data-v="admin">Créer ma ligue</button></div>`;
+  return `<div class="inv2 p2"><button class="inv2-x" data-a="invX" aria-label="Fermer">✕</button><div class="inv2-avs">${f('MA','#3B6FD8')}${f('LÉ','#D9432F')}<span class="inv2-av me"><i>👑</i>${img}</span>${f('NI','#17834A')}${f('JU','#8E5BD6')}</div><h3>Joue avec ceux que tu aimes chambrer</h3><p>Ta mère, ton père, tes potes… Crée ta ligue, partage ton code, fous-leur une leçon.</p><button class="inv2-b" data-a="tab" data-v="admin">Créer ma ligue</button></div>`;
 }
 function invHint(c,r){
   if(S.view.invHint!==c.lg.id+'|'+r.k || !canInvite() || t(r.deadline)<=now() || !pickOf(S.me,c.lg.id,r.k)) return '';
