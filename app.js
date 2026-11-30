@@ -526,7 +526,7 @@ async function boot(){
 }
 
 /* ---------- Visiteurs non connectés ---------- */
-const GUEST_OK=new Set(['gView','gSheet','hideBand','openSurv','reload','fmt','lfmt','hview','toLeagues','slide','install','hideInstall','filter','ltype','lsport','open','back','ltab','toggle','comp','peek']);
+const GUEST_OK=new Set(['svDay','gView','gSheet','hideBand','openSurv','reload','fmt','lfmt','hview','toLeagues','slide','install','hideInstall','filter','ltype','lsport','open','back','ltab','toggle','comp','peek']);
 function askLogin(a,v){
   const lg=v&&S.leagues[String(v).split('|')[0]];
   if(a==='join' && lg){ try{ sessionStorage.setItem('survivor-after-login',JSON.stringify({a:'join',v:lg.id})); }catch(e){} }
@@ -671,6 +671,9 @@ const A = {
   logout(){ if(window.survivorLogout) window.survivorLogout(); },
   tab(v){ S.view.tab=v; S.view.league=null; S.view.manage=null; render(); scrollTo(0,0); },
   filter(v){ S.view.filter=v; render(); },
+  svDay(v){ const [l,k]=v.split('|'); const el=document.getElementById('svd-'+l+'-'+k); if(!el) return; const bar=document.querySelector('.svd'), off=(bar?bar.offsetHeight:0)+16;
+    svdLock=Date.now(); document.querySelectorAll('.svd button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+    scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:'smooth'}); },
   ltype(v){ S.view.ltype=S.view.ltype===v?null:v; render(); },
   lsport(v){ S.view.lsport=S.view.lsport===v?null:v; render(); },
   open(v){ S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; if(rcpDue(v)) S.recap=v; render(); scrollTo(0,0); celebrate(v); },
@@ -1727,8 +1730,14 @@ function myUsedLine(c, r){
 const CLK='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 function survivorsView(c){
   const lg=c.lg, lid=lg.id; let h='';
-  { const closed=c.rounds.filter(r=>t(r.deadline)<=now() && ['waiting','done','cancelled'].includes((c.info[r.k]||{}).state)).slice(-2).reverse();
-    if(c.status==='live' && closed.length) return closed.map(r=>svRoundCard(c,r)).join(''); }
+  { const closed=c.rounds.filter(r=>t(r.deadline)<=now() && ['waiting','done','cancelled'].includes((c.info[r.k]||{}).state));
+    const op=c.status==='live'?openR(c):null;
+    if(c.status==='live' && (closed.length||op)){
+      // sélecteur de journée : la journée ouverte (paris en cours) par défaut, puis les journées closes
+      // toutes les journées empilées (la plus récente en haut) ; les boutons servent d'ancres
+      const days=[...(op?[op]:[]), ...[...closed].reverse()];
+      const tabs=days.length>1?`<div class="svd">${days.map((r,i)=>{ const n=(c.info[r.k]||{}).n||(c.rounds.indexOf(r)+1), isOp=op&&r.k===op.k; return `<button class="${i===0?'on':''}" data-a="svDay" data-v="${lid}|${r.k}">J${n}${isOp?'<i></i>':''}</button>`; }).join('')}</div>`:'';
+      return tabs+days.map(r=>`<div class="svd-a" id="svd-${lid}-${r.k}" data-rk="${r.k}">${op&&r.k===op.k?svOpenCard(c,op):svRoundCard(c,r)}</div>`).join(''); } }
   const r=pendR(c)||c.rounds.find(r=>t(r.deadline)>now());
   const n=r?((c.info[r.k]||{}).n||(c.rounds.indexOf(r)+1)):0;
   const alive=c.status==='upcoming'?c.mem:c.alive, vis=picksVisible(lg)||(!!r&&t(r.deadline)<=now());
@@ -1808,6 +1817,24 @@ function svRoundStatus(c,r){
     else k='wt';
     return {u,k,sc:raw?sc:'Pas de pari',logo:raw?logo:'',d:sh?t(sh.m.d):Infinity};
   });
+}
+// journée ouverte : qui a déjà parié (choix cachés jusqu'à l'heure limite)
+function svOpenCard(c,r){
+  const lg=c.lg, lid=lg.id, ri=c.info[r.k]||{}, n=ri.n||(c.rounds.indexOf(r)+1), vis=picksVisible(lg);
+  const us=(ri.aliveBefore&&ri.aliveBefore.length?ri.aliveBefore:aliveNow(c)).filter(u=>c.mem.includes(u));
+  const L=us.map(u=>{ const p=pickOf(u,lid,r.k); return {u, ok:!!p, p}; });
+  const done=L.filter(x=>x.ok), todo=L.filter(x=>!x.ok);
+  const lock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const logoOfP=x=>{ const xs=pickSides(x.p).map(y=>pickSide(r,y)).filter(Boolean); return xs.map(y=>y.sd?logoTag(y.sd,'svx-lg'):'<b class="svo-n">N</b>').join(''); };
+  const row=(x,k)=>`<div class="svx-r svo ${k}">${avatarOf(x.u)}<b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b><span class="svx-l">${x.ok&&(vis||x.u===S.me)?logoOfP(x):''}</span><span class="svx-pi ${k}">${k==='ok'?(vis||x.u===S.me?IC.check:lock):IC.clock}</span><span class="svx-sc">${k==='ok'?(vis||x.u===S.me?'':'caché'):''}</span></div>`;
+  const grp=(rows,k,t,ic)=>{ if(!rows.length) return ''; rows.sort((a,b)=>(b.u===S.me)-(a.u===S.me)||nameOf(a.u).localeCompare(nameOf(b.u)));
+    const key='svo'+lid+r.k+k, all=!!S.open[key], shown=all?rows:rows.slice(0,5);
+    return `<div class="svx-g"><span class="svx-gi"><span class="svx-pi ${k}">${ic}</span></span><b>${t}</b><em>${rows.length}</em></div>`+shown.map(x=>row(x,k)).join('')+(rows.length>5?`<button class="svx-more" data-a="toggle" data-v="${key}">${all?'Voir moins':'+ '+(rows.length-5)+' autre'+(rows.length-5>1?'s':'')}</button>`:''); };
+  const meter=`<div class="svx-m">${done.map(()=>'<i class="pk"></i>').join('')}${todo.map(()=>'<i class="wt"></i>').join('')}</div>`;
+  return `<div class="svx svo-c"><div class="svx-hd"><b>Journée ${n}</b><small class="svo-live"><i></i>Paris ouverts</small></div>
+    <div class="svo-dl">${IC.clock}<span>${vis?'Paris':'Paris cachés'} jusqu'au ${fmtDT(r.deadline).replace(/\/\d{4}/,'')}</span></div>${meter}
+    <div class="svo-sum"><b>${done.length}</b> / ${L.length} survivant${L.length>1?'s':''} ${done.length>1?'ont':'a'} parié</div>
+    ${grp(done,'ok','Ont parié',IC.check)}${grp(todo,'wt','Pas encore parié',IC.clock)}</div>`;
 }
 function svRoundCard(c,r){
   const lid=c.lg.id, ri=c.info[r.k]||{}, n=ri.n||(c.rounds.indexOf(r)+1), L=svRoundStatus(c,r);
@@ -2397,6 +2424,10 @@ document.addEventListener('click',e=>{
   if(A[a]) A[a](v);
 });
 _obs.observe(document.body,{childList:true});
+let svdLock=0;
+addEventListener('scroll',()=>{ if(Date.now()-svdLock<900) return; const bar=document.querySelector('.svd'); if(!bar) return; const lim=bar.getBoundingClientRect().bottom+40; let cur=null;
+  document.querySelectorAll('.svd-a').forEach(el=>{ if(el.getBoundingClientRect().top<=lim) cur=el.dataset.rk; }); if(!cur) cur=(document.querySelector('.svd-a')||{dataset:{}}).dataset.rk;
+  bar.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v.endsWith('|'+cur); if(on!==b.classList.contains('on')){ b.classList.toggle('on',on); if(on) b.scrollIntoView({block:'nearest',inline:'nearest'}); } }); },{passive:true});
 /* ================================================================ GRILL : pronos rangés par confiance */
 // lg.scoring='grill' · lg.target = points pour gagner · lg.gN = pronos par journée (0 = tous les matchs) · lg.gDraw = nul autorisé · lg.gRep = pas 2 fois de suite la même équipe en tête
 // pari stocké : picks[lid][rk] = {g:[{m,p},…] (du plus sûr au moins sûr), m, p (= 1er prono, compatibilité)}

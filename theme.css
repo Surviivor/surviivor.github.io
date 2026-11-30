@@ -1598,6 +1598,22 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .avis .avr span{color:var(--muted)}.avis .avr i{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.avis .avr s{display:block;height:100%;background:var(--yel);border-radius:4px}
 .avis .avr em{font-style:normal;text-align:right;font-family:var(--title);font-weight:700}
 .avis small{display:block;margin-top:8px}
+/* Survivants : sélecteur de journée + journée ouverte */
+.svd{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding:2px 2px 4px;scrollbar-width:none}.svd::-webkit-scrollbar{display:none}
+.svd button{flex:none;border:0;border-radius:999px;background:#fff;color:var(--muted);font:700 13px var(--title);padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;letter-spacing:.3px}
+.svd button.on{background:var(--on);color:#fff}
+.svd button i{width:7px;height:7px;border-radius:50%;background:#17834A;box-shadow:0 0 0 3px #DDF3E5}
+.svd button.on i{box-shadow:0 0 0 3px #ffffff30}
+.svo-live{display:inline-flex;align-items:center;gap:6px;color:#17834A!important}.svo-live i{width:7px;height:7px;border-radius:50%;background:#17834A;animation:svoP 1.6s infinite}
+@keyframes svoP{50%{opacity:.3}}
+.svo-dl{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:4px}.svo-dl svg,.svo-dl .ic{width:14px;height:14px;flex:none}
+.svx-m i.pk{background:var(--on)}
+.svo-sum{font-size:13px;color:var(--muted);margin:4px 0 2px}.svo-sum b{color:var(--on);font-family:var(--title);font-weight:700}
+.svx-r.svo .svx-sc{font-size:12px;color:#9A9DA3;font-weight:600}
+.svx-r.svo .svx-pi.ok svg{width:12px;height:12px}
+.svo-n{font-size:12px}
 /* Lot à gagner : ticket blanc, chiffre noir medium (variante B) */
 .nc-lot-v{background:#fff!important;color:var(--on)!important;font-family:var(--title)!important;font-weight:600!important;font-size:16px!important;letter-spacing:.2px;padding:2px 9px!important}
 .nc-lot .crown path{fill:var(--on)!important}
+.svd{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -18px 10px;padding:calc(10px + var(--safe-t,0px)) 18px 8px}
+.svd button{box-shadow:0 1px 3px #0000000d}
