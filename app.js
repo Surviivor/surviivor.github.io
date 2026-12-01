@@ -2547,9 +2547,9 @@ function grillTile(c, r, x, j, n){
 }
 function grillTiles(c, r, uid){ const n=grillN(c.lg,r), g=grillPicks(pickOf(uid,c.lg.id,r.k)); return `<div class="gtl" style="--gc:${Math.min(5,Math.max(3,n))}">${g.map((x,j)=>grillTile(c,r,x,j,n)).join('')}</div>`; }
 function grillExample(c, r, n){
-  let best=null; matchesOf(r).forEach(m=>[m.h,m.a].forEach(sd=>{ const rk=sideRank(c.lg,m,sd)||99; if(!best||rk<best.rk) best={sd,rk}; }));
+  let best=null; matchesOf(r).forEach(m=>[m.h,m.a].forEach(sd=>{ const rk=sideRank(c.lg,m,sd)||99; if(!best||rk<best.rk) best={sd,rk,m}; }));
   if(!best) return '';
-  return `<div class="gex"><span class="gex-lb">Exemple</span>${logoTag(best.sd,'gex-im')}<b>${esc(best.sd.n)}</b>${gxTag(n,n)}<span class="gex-ar">→</span><span>s'il gagne : <b>+${n} pts</b></span></div>`;
+  return `<div class="gex"><span class="gex-lb">Ex.</span>${logoTag(best.sd,'gex-im')}<b>${esc(shortName(c.lg,best.m,best.sd).replace(/^Paris Saint[- ]Germain$/i,'PSG'))}</b>${gxTag(n,n)}<span class="gex-ar">→</span><span>s'il gagne : <b>+${n} pts</b></span></div>`;
 }
 function grillPlay(c, r){
   const lg=c.lg, lid=lg.id, n=grillN(lg,r), my=grillPicks(pickOf(S.me,lid,r.k)), can=canPick(c,r), draw=allowDraw(lg);
