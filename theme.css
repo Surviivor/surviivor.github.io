@@ -1659,3 +1659,7 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .rpro-when{display:inline-block;margin-bottom:10px}
 .gpro.rpro{background:#2A1F45}.rpro .rpro-prz{background:#ffffff14}
 .gex{flex-wrap:nowrap;white-space:nowrap;gap:6px;overflow:hidden}.gex b{overflow:hidden;text-overflow:ellipsis;min-width:0}.gex .gx{flex:none}
+/* Encart « Éliminé » dans la ligue : rouge */
+.elc{background:var(--brand);color:#fff}
+.elc .elc-ic{background:#ffffff26}
+.elc-h small{color:#ffffffcc!important}

@@ -1928,10 +1928,7 @@ function elimCard(c){
   const open=Object.keys(S.leagues).filter(l=>shownL(l)&&!isMember(l)&&!(S.leagues[l]||{}).private).map(C).filter(x=>x&&x.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt));
   const op=!!S.open['elj'+lg.id];
   let h=`<div class="elc"><div class="elc-h"><div class="elc-ic">💀</div><div><b>Éliminé à la J${n}</b><small>${pickOf(S.me,lg.id,rk)?'Tu t’es trompé… ça arrive aux meilleurs.':'Tu n’as pas parié… ça arrive aux meilleurs.'}</small></div></div>`;
-  h+=`<button class="btn elc-b" data-a="toggle" data-v="elj${lg.id}">Rejoindre une autre ligue <em>${op?'⌃':'›'}</em></button></div>`;
-  if(op){ h+=`<div class="elc-lt">Ligues ouvertes</div>`;
-    h+=open.length?open.map(x=>{ const sb=splitBrand(x.lg.name); return `<div class="elc-o"><div class="elc-tx"><div class="mp-nm">${sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:`<span>${esc(x.lg.name)}</span>`}</div><small>Début ${until(x.lg.startAt)?'dans '+until(x.lg.startAt):fmtD(x.lg.startAt)} · ${x.mem.length} inscrit${x.mem.length>1?'s':''}</small></div><button class="elc-j" data-a="join" data-v="${x.lg.id}">Rejoindre</button></div>`; }).join(''):`<div class="card muted" style="text-align:center;font-size:14px">Aucune ligue ouverte pour l'instant. Reviens bientôt !</div>`;
-  }
+  h+=`</div>`;
   return h;
 }
 const RX_E=['😂','🔥','💀','🍀','🤡','🐐','😱'];
@@ -2073,7 +2070,7 @@ function viewLeague(lid){
   else if(c.status==='finished') h+= c.winners.includes(S.me)?`<div class="banner win"><span class="ico">🏆</span>${c.winners.length>1?'Tu fais partie des 2 derniers survivants !':'Tu es le grand gagnant !'}</div>`:`<div class="banner dead"><span class="ico">🏁</span>Ligue terminée · ${c.winners.map(w=>esc(nameOf(w))).join(' & ')} ${c.winners.length>1?'gagnent':'gagne'}</div>`;
   else if(!mine) h+= c.status==='upcoming'?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">Inscriptions ouvertes jusqu'au ${fmtDT(lg.startAt)}</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:`<div class="banner info"><span class="ico">🔒</span>Inscriptions closes. Tu suis la ligue en spectateur.</div>`;
   h+=lastBanner(c);
-  h+=prizeTicket(lg)+inviteCard(c)+elimCard(c)+recapTeaser(c);
+  h+=prizeTicket(lg)+inviteCard(c)+elimCard(c);
   const tab=S.view.ltab==='hist'?'surv':S.view.ltab;
   h+=`<div class="seg"><button class="${tab==='paris'?'on':''}" data-a="ltab" data-v="paris">${c.pick?'Paris':'Vote'}</button><button class="${tab==='surv'?'on':''}" data-a="ltab" data-v="surv">${c.points?'Classement':'Survivants'}</button></div>`;
   if(tab==='paris' && c.grill){
