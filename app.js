@@ -1335,7 +1335,7 @@ function jokersCard(c, r){
   else if(lg.redLantern) how.push([TI('lantern'),'Lanterne rouge',c.points?'Une victoire avec la dernière équipe du classement : +2 points bonus.':'Une victoire avec la dernière équipe du classement : +1 vie.']);
   const myL=!c.points&&c.lives?c.lives[S.me]||0:0, st=0;
   const howH=!how.length?'':c.points
-    ? `<div class="jhow"><div class="jhow-t">Comment gagner des points bonus</div>${how.map(([i,tt,d])=>`<div class="jhow-r"><span>${i}</span><div><b>${tt}</b><small>${d}</small></div></div>`).join('')}</div>`
+    ? ''
     : `<div class="jhow"><div class="jhow-t">Tes vies : ${myL}</div><div class="jhow-why">Pari perdu ? Une vie t’évite l’élimination : tu la perds mais tu restes en jeu.</div>${+lg.lives>0?`<div class="jhow-r"><span>${TI('heart')}</span><div><b>1 vie au départ</b><small>Chaque joueur commence la ligue avec une vie.</small></div></div>`:''}${lg.redLantern?`<div class="jhow-r"><span>${TI('lantern')}</span><div class="jhow-l">Pour gagner 1 vie, gagne avec la dernière équipe du classement.</div></div>`:''}</div>`;
   return `<details class="card coll jkc" ${op?'open':''}><summary data-a="toggle" data-v="${k}"><span class="ctitle">${JOKER_ICO}Jokers (${n})${!c.points&&how.length?` / Vies (${myL})`:''}</span>${I.chev}</summary><div class="jlist">${body}</div>${regain}${howH}</details>`;
 }
