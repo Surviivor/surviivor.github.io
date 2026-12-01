@@ -294,7 +294,7 @@ const mySabo = lid => { const p=S.players[S.me]; if(xjOf(S.me,lid)==='sabo') ret
 function effPick(u, lid, r){
   const p=pickOf(u,lid,r.k); if(!p) return null; const lg=S.leagues[lid]; if(isGrill(lg)) return p;
   // une équipe déjà jouée lors d'une journée précédente ne compte pas (règle « une seule fois par équipe », vérifiée aussi au calcul)
-  const ban=new Set(saboOn(lg)?sabosOn(lid,u,r.k).map(x=>x.team):[]);
+  const ban=new Set(SABO_NEW&&saboOn(lg)?sabosOn(lid,u,r.k).map(x=>x.team):[]); // sabotages annulés (01/12)
   const r0t=t(r.deadline); roundsOf(lg).forEach(q=>{ if(q.k===r.k || t(q.deadline)>=r0t) return; pickSides(pickOf(u,lid,q.k)).forEach(x=>{ if(x.p==='D') return; const m=(q.matches||{})[x.m]; if(m) ban.add(teamKey(x.p==='H'?m.h:m.a)); }); });
   if(!ban.size) return p;
   const ok=pickSides(p).filter(x=>{ if(x.p==='D') return true; const m=(r.matches||{})[x.m]; return !m || !ban.has(teamKey(x.p==='H'?m.h:m.a)); });
@@ -729,7 +729,7 @@ const A = {
     const c=C(lid); const r=c&&c.lg.rounds[rk]; if(!r) return;
     if(!canPick(c,r)) return toast(t(r.deadline)<=now()?'Les choix sont clos pour cette journée.':'Tu ne peux pas jouer cette journée.',true);
     if(guard()) return;
-    if(c.pick && p!=='D'){ const m=r.matches[mk], tk=teamKey(p==='H'?m.h:m.a); if(usedTeams(c,S.me,rk).has(tk)) return toast('Tu as déjà joué cette équipe.',true); const sb=saboOn(c.lg)&&sabosOn(lid,S.me,rk).find(x=>x.team===tk); if(sb) return toast('💣 '+nameOf(sb.from)+' t\'a interdit cette équipe pour cette journée.',true); }
+    if(c.pick && p!=='D'){ const m=r.matches[mk], tk=teamKey(p==='H'?m.h:m.a); if(usedTeams(c,S.me,rk).has(tk)) return toast('Tu as déjà joué cette équipe.',true); const sb=SABO_NEW&&saboOn(c.lg)&&sabosOn(lid,S.me,rk).find(x=>x.team===tk); if(sb) return toast('💣 '+nameOf(sb.from)+' t\'a interdit cette équipe pour cette journée.',true); }
     const cur=pickOf(S.me,lid,rk), at=new Date().toISOString();
     if(jokerOn(c.lg) && (S.view.jk===lid+'|'+rk || (cur&&cur.j))){
       // mode joker : 2 équipes de 2 matchs différents
@@ -1356,7 +1356,7 @@ function roundCard(c, r, o={}){
   if(!c.pick) return h+duelHtml(c,r,{can,closed})+roundFoot(c,r)+'</div>';
   if(!closed && o.hint!==false) h+=`<div class="hint">${isMerguez(lg)?'Choisis UNE équipe qui va <b>perdre</b>.':'Choisis UN seul match et parie dessus.'}${allowDraw(lg)?'':' Pas de match nul.'} Les équipes déjà jouées sont grisées.</div>`;
   h+=saboAlert(c,r);
-  const used=usedTeams(c,S.me,r.k), ban=saboOn(lg)?new Set(sabosOn(lg.id,S.me,r.k).map(x=>x.team)):null; const dist=(closed||picksVisible(lg))?roundDist(c,r):null;
+  const used=usedTeams(c,S.me,r.k), ban=SABO_NEW&&saboOn(lg)?new Set(sabosOn(lg.id,S.me,r.k).map(x=>x.team)):null; const dist=(closed||picksVisible(lg))?roundDist(c,r):null;
   if(dist&&dist.tot) h+=`<div class="pct-note">% = part des joueurs ayant fait ce choix.</div>`;
   if(dist&&dist.tot&&closed&&!['done','cancelled'].includes(ri.state)&&!o.compact){
     const rows=Object.entries(dist.c).map(([k,v])=>{ const [mk,pp]=k.split('|'), m=(r.matches||{})[mk]; if(!m) return null;
