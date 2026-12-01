@@ -1372,7 +1372,7 @@ function roundCard(c, r, o={}){
     // « Tu hésites ? » : sous le choix, quand le joueur vient de changer d'avis
     if(can && my && !my.j && my.m===m.k && S.view.jkHint===lg.id+'|'+r.k && jokerOn(lg) && !jokerRound(lg.id,S.me) && S.view.jk!==lg.id+'|'+r.k){
       const sd=my.p==='D'?null:(my.p==='H'?m.h:m.a), lb=sd?shortName(lg,m,sd):'ce nul', pos=my.p==='H'?'l':my.p==='A'?'r':'c';
-      h+=`<div class="jkh ${pos}"><span class="jkh-w">${JOKER_ICO}</span><div class="jkh-t"><b>Tu hésites ?</b><span>Garde ${esc(lb)} et ajoute une 2e équipe avec ta ${isPoints(lg)?'Double choix':'Double chance'}.</span></div><button class="jkh-go" data-a="jokerUse" data-v="${lg.id}|${r.k}">Jouer</button><button class="jkh-x" data-a="jkHintX" aria-label="Fermer">✕</button></div>`;
+      h+=`<div class="jkh ${pos}"><span class="jkh-w">${JOKER_ICO}</span><div class="jkh-t"><b>Tu hésites ?</b><span>Choisis une 2e équipe avec ton joker ${isPoints(lg)?'Double choix':'Double chance'}.</span></div><button class="jkh-go" data-a="jokerUse" data-v="${lg.id}|${r.k}">Jouer</button><button class="jkh-x" data-a="jkHintX" aria-label="Fermer">✕</button></div>`;
     }
     h+=`</div>`;
   });
