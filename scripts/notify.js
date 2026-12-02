@@ -25,6 +25,19 @@ async function main() {
   const [lDocs, pDocs, kDocs, sDocs, logDocs] = await Promise.all([all('leagues'), all('players'), all('picks'), all('push'), all('notifLog')]);
 
   const subs = {}; sDocs.forEach(d => { const x = d.data(); if (x && x.uid && x.sub && x.sub.endpoint) (subs[x.uid] = subs[x.uid] || []).push({ id: d.id, sub: x.sub }); });
+  console.log('Appareils abonnés :', sDocs.length, '· joueurs :', Object.keys(subs).length);
+  // Test manuel : TEST_PSEUDO=Rémy → envoie une notification de test à ce joueur
+  const testP = (process.env.TEST_PSEUDO || '').trim();
+  if (testP) {
+    const tp = pDocs.find(d => String((d.data() || {}).pseudo || '').toLowerCase() === testP.toLowerCase());
+    if (!tp) { console.log('Joueur introuvable :', testP); return; }
+    const list = subs[tp.id] || []; console.log('Appareils de', testP, ':', list.length);
+    for (const s of list) {
+      try { await webpush.sendNotification(s.sub, JSON.stringify({ title: '🔔 Test Survivor', body: 'Les notifications marchent ! Tu seras prévenu si tu oublies de parier.', url: SITE, tag: 'test' }), { TTL: 3600 }); console.log('Envoyée ✓'); }
+      catch (e) { console.log('Échec', e.statusCode || e.message); if (e.statusCode === 404 || e.statusCode === 410) await db.doc('push/' + s.id).delete(); }
+    }
+    return;
+  }
   if (!Object.keys(subs).length) { console.log('Aucun joueur abonné.'); return; }
   const sent = new Set(logDocs.map(d => d.id));
 

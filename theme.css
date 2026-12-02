@@ -1677,3 +1677,5 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .ntg-t small{display:block;font:500 12px var(--bold);color:var(--muted);letter-spacing:0;margin-top:1px;white-space:normal}
 .ntg.on .ntg-sw{background:var(--on)}.ntg.on .ntg-sw:after{left:19px}
 .ntg.dis{cursor:default}.ntg.dis .ntg-sw{opacity:.4}
+.pf-nt .ntg-sw{margin-left:auto}.pf-nt.on .ntg-sw{background:var(--on)}.pf-nt.on .ntg-sw:after{left:19px}.pf-nt.dis{cursor:default}.pf-nt.dis .ntg-sw{opacity:.4}
+.pf-nt .pf-tx{min-width:0}

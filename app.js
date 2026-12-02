@@ -2386,7 +2386,7 @@ function viewSondage(){
 function viewProfil(){
   const me=S.players[S.me]||{}; const name=nameOf(S.me);
   const row=(act,ic,bg,col,t,sub,cls='',extra='')=>`<button class="pf-it ${cls}" data-a="${act}" ${extra}><span class="pf-ic" style="background:${bg};color:${col}">${ic}</span><span class="pf-tx">${t}${sub?`<small>${sub}</small>`:''}</span><em>›</em></button>`;
-  let h=`<div class="ptitle">${titleImg('title-profil.png','PROFIL')}</div>`+avatarBand()+(['off','install'].includes(S.push)?notifBand():notifCard());
+  let h=`<div class="ptitle">${titleImg('title-profil.png','PROFIL')}</div>`+avatarBand();
   h+=`<div class="pf-hero"><button class="pf-av" data-a="photoMenu" aria-label="Changer la photo"><img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(name))}" alt=""><i>${I.cam}</i></button><div class="pf-id"><b>${esc(name)}</b>${S.email?`<small>${esc(S.email)}</small>`:''}${S.isOwner?`<span class="pf-chip">${I.shield}ADMIN</span>`:''}</div><button class="pf-ed" data-a="editName" aria-label="Modifier le nom">${I.edit}</button></div>`;
   if(S.mode==='demo') h+=`<div class="card" style="font-size:14px;line-height:1.5;margin-top:14px"><b>Site de test.</b> Nouveau design avec des données fictives : rien n'est enregistré.</div>`;
   if(S.readOnly) h+=`<div class="card" style="background:var(--brand-soft);font-size:14px;line-height:1.5;margin-top:14px"><b>Lecture seule.</b> Pour jouer, l'organisateur doit t'inviter sur le site avec le rôle Éditeur.</div>`;
@@ -2398,7 +2398,11 @@ function viewProfil(){
       <button class="ivx-m pfj-m" data-a="toggle" data-v="pfRef">Comment ça marche ?${CHEV_RND(op)}</button>${op?`<div class="ivx-b" style="padding:6px 0 0">${REF_RULES}</div>`:''}</div>`; }
   h+=`<div class="pf-sec">Une idée ?</div><a class="pf-fb" href="https://wa.me/33650710675?text=${encodeURIComponent('Salut ! Une remarque / idée pour Survivor : ')}" target="_blank" rel="noopener"><span class="pf-ic">${IC.chat}</span><span class="pf-tx">Donner mon feedback</span><em>›</em></a>`;
   const inst=installCard('profil');
-  h+=`<div class="pf-sec">Réglages</div><div class="pf-list">${row('photoMenu',I.cam,'#FFF3C4','#16181D','Changer la photo',me.avatar?'Nouvelle photo ou recadrage':'')}${inst?row('toggle',IC.phone||I.phone||IC.chat,'#E0EEFF','#2F6FD6',"Installer l’appli","Sur l’écran d’accueil de ton téléphone",'','data-v="pfInst"'):''}</div>`;
+  const pst=S.push, pOn=pst==='on', pDis=pst==='denied'||pst==='unsupported';
+  const pSub=pOn?'Activées sur cet appareil':pst==='denied'?'Bloquées : réactive-les dans les réglages du téléphone':pst==='unsupported'?'Non disponibles sur ce navigateur':pst==='install'?'Ajoute d’abord le raccourci sur ton écran d’accueil':'Me prévenir si j’ai oublié de parier';
+  const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.5V11a6 6 0 0 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+  const nrow=`<button class="pf-it pf-nt ${pOn?'on':''} ${pDis?'dis':''}" ${pDis?'disabled':`data-a="${pOn?'pushOff':'pushOn'}"`}><span class="pf-ic" style="background:#FBF3DA;color:#8A5A10">${BELL}</span><span class="pf-tx">Notifications<small>${pSub}</small></span><span class="ntg-sw"></span></button>`;
+  h+=`<div class="pf-sec">Réglages</div><div class="pf-list">${row('photoMenu',I.cam,'#FFF3C4','#16181D','Changer la photo',me.avatar?'Nouvelle photo ou recadrage':'')}${S.guest?'':nrow}${inst?row('toggle',IC.phone||I.phone||IC.chat,'#E0EEFF','#2F6FD6',"Installer l’appli","Sur l’écran d’accueil de ton téléphone",'','data-v="pfInst"'):''}</div>`;
   if(inst && S.open.pfInst) h+=`<div style="margin-top:10px">${inst}</div>`;
   h+=`<div class="pf-list" style="margin-top:10px">${window.survivorLogout?row('logout',I.logout,'#EEF0F2','#16181D','Se déconnecter'):''}${row(window.survivorDeleteAccount?'deleteAccount':'wipe',I.trash,'#FDECEC','#C0392B',window.survivorDeleteAccount?'Supprimer mon compte':'Supprimer mes données','','red')}</div>`;
   if(CREDITS && Object.keys(CREDITS).length) h+=`<details class="card coll" style="margin-top:14px"><summary><span class="lbl">Crédits photos</span>${I.chev}</summary><div class="credits">${PHOTOS.filter(p=>CREDITS[p.k]).map(p=>`<p><b>${esc(p.label)}</b> — ${creditLine(p.k)}</p>`).join('')}</div></details>`;
