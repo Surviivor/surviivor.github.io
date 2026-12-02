@@ -462,7 +462,8 @@ function usedTeams(c, uid, rk){
 }
 const kicked = m => !!m && t(m.d)<=now();
 // Race / Grill : après l'heure limite, on peut encore parier sur les matchs pas encore commencés
-const lateOpen = (c, r) => !!c && c.points && c.status==='live' && t(r.deadline)<=now() && matchesOf(r).some(m=>!kicked(m));
+const LATE_PICKS=false; // paris après l'heure limite : abandonné (02/12)
+const lateOpen = (c, r) => LATE_PICKS && !!c && c.points && c.status==='live' && t(r.deadline)<=now() && matchesOf(r).some(m=>!kicked(m));
 const canPick = (c, r) => c && isMember(c.lg.id) && c.alive.includes(S.me) && c.status!=='finished' && (t(r.deadline)>now() || lateOpen(c,r));
 // pari verrouillé : son match a commencé
 const pickLocked = (r, p) => pickSides(p).some(x=>kicked((r.matches||{})[x.m]));
@@ -563,7 +564,7 @@ function fillRoundEnds(){ if(endFilled || !S.isOwner || S.mode==='demo') return;
   Object.values(S.leagues).forEach(lg=>{ if(!(isPoints(lg)||isGrill(lg))) return; const add={};
     Object.entries(lg.rounds||{}).forEach(([rk,r])=>{ const ds=Object.values(r.matches||{}).map(m=>t(m.d)).filter(x=>x>0); if(!ds.length) return; const mx=Math.max(...ds); if(!(r.end>=mx)) add[rk]={end:mx}; });
     if(Object.keys(add).length) writeLeague(lg.id,{rounds:add}); }); }
-function afterData(){ setTimeout(markPwa,2500); setTimeout(fillRoundEnds,3000); setTimeout(markSeen,2000); setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
+function afterData(){ setTimeout(markPwa,2500);  setTimeout(markSeen,2000); setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
 
 function startDemo(){
   S.mode='demo'; S.me='moi'; S.isOwner=true; S.email='toi@exemple.fr';
