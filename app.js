@@ -557,7 +557,13 @@ function markPwa(){ if(pwaMarked || S.guest || !S.me || !isStandalone()) return;
 const dayKey = (d=new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 let seenMarked=false;
 function markSeen(){ if(seenMarked || S.guest || !S.me || S.mode==='demo') return; const p=S.players[S.me]; if(!p) return; seenMarked=true; const d=dayKey(); if(p.seen&&p.seen[d]) return; writeMe({seen:{[d]:1}}).catch(()=>{}); }
-function afterData(){ setTimeout(markPwa,2500); setTimeout(markSeen,2000); setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
+// Race / Grill : ajoute aux journées l'heure du dernier coup d'envoi (end), utilisée par les règles Firestore
+let endFilled=false;
+function fillRoundEnds(){ if(endFilled || !S.isOwner || S.mode==='demo') return; endFilled=true;
+  Object.values(S.leagues).forEach(lg=>{ if(!(isPoints(lg)||isGrill(lg))) return; const add={};
+    Object.entries(lg.rounds||{}).forEach(([rk,r])=>{ const ds=Object.values(r.matches||{}).map(m=>t(m.d)).filter(x=>x>0); if(!ds.length) return; const mx=Math.max(...ds); if(!(r.end>=mx)) add[rk]={end:mx}; });
+    if(Object.keys(add).length) writeLeague(lg.id,{rounds:add}); }); }
+function afterData(){ setTimeout(markPwa,2500); setTimeout(fillRoundEnds,3000); setTimeout(markSeen,2000); setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
 
 function startDemo(){
   S.mode='demo'; S.me='moi'; S.isOwner=true; S.email='toi@exemple.fr';
@@ -883,7 +889,7 @@ const A = {
     const when=new Date(d+'T'+tm).toISOString();
     const mk='m'+rid(); const m={h:{n:h.slice(0,40),id:'',logo:''},a:{n:a.slice(0,40),id:'',logo:''},d:when,result:null};
     let rk=target;
-    if(rk==='new'){ rk='r'+rid(); writeLeague(lid,{rounds:{[rk]:{n:Object.keys(lg.rounds||{}).length+1,deadline:when,dl:Date.parse(when),matches:{[mk]:m}}}}); }
+    if(rk==='new'){ rk='r'+rid(); writeLeague(lid,{rounds:{[rk]:{n:Object.keys(lg.rounds||{}).length+1,deadline:when,dl:Date.parse(when),end:Date.parse(m.d||when),matches:{[mk]:m}}}}); }
     else { const r=lg.rounds[rk]; const patch={rounds:{[rk]:{matches:{[mk]:m}}}}; if(t(when)<t(r.deadline)){ patch.rounds[rk].deadline=when; patch.rounds[rk].dl=Date.parse(when); } writeLeague(lid,patch); }
     g('am-h').value=''; g('am-a').value=''; toast('Match ajouté !');
   },
