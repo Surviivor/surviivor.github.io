@@ -2185,7 +2185,7 @@ function viewLeague(lid){
 }
 
 function viewParis(){
-  let h=`<div class="ptitle">${titleImg('title-mes-paris.png','MES PARIS')}</div>`;
+  let h=`<div class="ptitle">${titleImg('title-mes-paris.png','MES PARIS')}</div>`+notifBand();
   const my=Object.keys(S.leagues).filter(lid=>isMember(lid)&&shownL(lid)).map(C).filter(Boolean);
   if(!my.length) return h+`<div class="empty"><div class="ico">🎟️</div><h3>AUCUNE LIGUE</h3><p>Inscris-toi à une ligue pour jouer.</p><button class="btn" data-a="tab" data-v="ligues">VOIR LES LIGUES</button></div>`;
   const next=[], wait=[], hist=[];
@@ -2387,7 +2387,7 @@ function viewSondage(){
 function viewProfil(){
   const me=S.players[S.me]||{}; const name=nameOf(S.me);
   const row=(act,ic,bg,col,t,sub,cls='',extra='')=>`<button class="pf-it ${cls}" data-a="${act}" ${extra}><span class="pf-ic" style="background:${bg};color:${col}">${ic}</span><span class="pf-tx">${t}${sub?`<small>${sub}</small>`:''}</span><em>›</em></button>`;
-  let h=`<div class="ptitle">${titleImg('title-profil.png','PROFIL')}</div>`+avatarBand()+notifCard();
+  let h=`<div class="ptitle">${titleImg('title-profil.png','PROFIL')}</div>`+avatarBand()+(['off','install'].includes(S.push)?notifBand():notifCard());
   h+=`<div class="pf-hero"><button class="pf-av" data-a="photoMenu" aria-label="Changer la photo"><img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(name))}" alt=""><i>${I.cam}</i></button><div class="pf-id"><b>${esc(name)}</b>${S.email?`<small>${esc(S.email)}</small>`:''}${S.isOwner?`<span class="pf-chip">${I.shield}ADMIN</span>`:''}</div><button class="pf-ed" data-a="editName" aria-label="Modifier le nom">${I.edit}</button></div>`;
   if(S.mode==='demo') h+=`<div class="card" style="font-size:14px;line-height:1.5;margin-top:14px"><b>Site de test.</b> Nouveau design avec des données fictives : rien n'est enregistré.</div>`;
   if(S.readOnly) h+=`<div class="card" style="background:var(--brand-soft);font-size:14px;line-height:1.5;margin-top:14px"><b>Lecture seule.</b> Pour jouer, l'organisateur doit t'inviter sur le site avec le rôle Éditeur.</div>`;
