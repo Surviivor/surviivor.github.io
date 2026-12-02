@@ -63,6 +63,14 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
+    // Notifications : un document par appareil (id = uid__xxx), lu seulement par le serveur.
+    match /push/{pid} {
+      allow read: if isAdmin();
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid
+        && pid.matches(request.auth.uid + '__.*');
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
     // Choix des joueurs : un document par joueur, ligue et journée.
     // Le serveur refuse tout choix créé ou modifié après l'heure limite.
     match /picks/{pid} {

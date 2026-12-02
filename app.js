@@ -564,7 +564,7 @@ function fillRoundEnds(){ if(endFilled || !S.isOwner || S.mode==='demo') return;
   Object.values(S.leagues).forEach(lg=>{ if(!(isPoints(lg)||isGrill(lg))) return; const add={};
     Object.entries(lg.rounds||{}).forEach(([rk,r])=>{ const ds=Object.values(r.matches||{}).map(m=>t(m.d)).filter(x=>x>0); if(!ds.length) return; const mx=Math.max(...ds); if(!(r.end>=mx)) add[rk]={end:mx}; });
     if(Object.keys(add).length) writeLeague(lg.id,{rounds:add}); }); }
-function afterData(){ setTimeout(markPwa,2500);  setTimeout(markSeen,2000); setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
+function afterData(){ setTimeout(markPwa,2500); setTimeout(refreshPush,1200);  setTimeout(markSeen,2000); setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
 
 function startDemo(){
   S.mode='demo'; S.me='moi'; S.isOwner=true; S.email='toi@exemple.fr';
@@ -615,6 +615,55 @@ function installBand(){
   const btn=(!ios&&installEvt)?`<button class="ib-go" data-a="install">Installer</button>`:`<button class="ib-go" data-a="toggle" data-v="instHow">${open?'OK':'Comment ?'}</button>`;
   return `<div class="iband"><div class="ib-row"><img src="img/icon-192.png" alt=""><div class="ib-tx"><b>Installe le raccourci</b><span>Accès en 1 clic depuis ton écran d'accueil</span></div>${btn}<button class="ib-x" data-a="hideBand" aria-label="Fermer">✕</button></div>${open?`<div class="ib-how">${how}</div>`:''}</div>`;
 }
+// ---------- Notifications (rappel avant l'heure limite, résultats de la journée)
+const VAPID_PUB='BATv-o3aylzcB3kk6ELJYo1PFgxmvkxi6Bm4YjupdPgNBQ1H4UY1xaRAtQzy4Zh9rLJbALpK4SUBlLTYKkTIgM0';
+const pushOK=()=>{ try{ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }catch(e){ return false; } };
+let swReg=null; S.push='unknown';
+function b64u(s_){ const p='='.repeat((4-s_.length%4)%4), b=atob((s_+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from([...b].map(c=>c.charCodeAt(0))); }
+function pushId(sub){ let h=0; const e=sub.endpoint||''; for(let i=0;i<e.length;i++) h=(h*31+e.charCodeAt(i))|0; return S.me+'__'+(h>>>0).toString(36); }
+function savePushSub(sub){ if(!S.me||S.guest||S.mode==='demo'||!db) return; const j=sub.toJSON(); try{ localStorage.setItem('survivor-push-id',pushId(sub)); }catch(e){}
+  db.doc('push/'+pushId(sub)).set({uid:S.me, sub:{endpoint:j.endpoint, keys:j.keys}, at:new Date().toISOString(), ua:navigator.userAgent.slice(0,120)}).catch(()=>{}); }
+async function refreshPush(){
+  if(S.mode==='demo'){ S.push=S.push==='on'?'on':'off'; return; }
+  if(!pushOK()){ S.push=isIOS()&&!isStandalone()?'install':'unsupported'; render(); return; }
+  try{
+    if(!swReg) swReg=await navigator.serviceWorker.register('sw.js');
+    if(Notification.permission==='denied'){ S.push='denied'; render(); return; }
+    const sub=await swReg.pushManager.getSubscription();
+    S.push=(sub&&Notification.permission==='granted')?'on':'off';
+    if(sub&&S.push==='on') savePushSub(sub);
+  }catch(e){ S.push='unsupported'; }
+  render();
+}
+async function enablePush(){
+  if(S.mode==='demo'){ S.push='on'; render(); return toast('Notifications activées 🔔 (démo)'); }
+  if(S.push==='install') return toast('Sur iPhone, ajoute d’abord le raccourci sur ton écran d’accueil, puis ouvre Survivor depuis l’icône.',true);
+  if(!pushOK()) return toast('Ton navigateur ne gère pas les notifications.',true);
+  try{
+    if(!swReg) swReg=await navigator.serviceWorker.register('sw.js');
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){ S.push=perm==='denied'?'denied':'off'; render(); return toast('Notifications refusées. Tu peux les réactiver dans les réglages du téléphone.',true); }
+    const sub=(await swReg.pushManager.getSubscription())||await swReg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64u(VAPID_PUB)});
+    savePushSub(sub); S.push='on'; render(); toast('Notifications activées 🔔');
+  }catch(e){ toast('Impossible d’activer les notifications sur cet appareil.',true); }
+}
+async function disablePush(){
+  try{ const sub=swReg&&await swReg.pushManager.getSubscription(); if(sub){ if(db&&S.mode!=='demo') db.doc('push/'+pushId(sub)).delete().catch(()=>{}); await sub.unsubscribe(); } }catch(e){}
+  S.push='off'; render(); toast('Notifications désactivées.');
+}
+const PUSH_TXT='Rappel 3 h avant chaque heure limite si tu n’as pas parié, et résultat de chaque journée.';
+function notifBand(){
+  if(S.guest||!S.me||S.push!=='off') return '';
+  try{ const x=+localStorage.getItem('survivor-push-x')||0; if(now()-x<5*864e5) return ''; }catch(e){}
+  return `<div class="iband nband"><div class="ib-row"><span class="nb-ic">🔔</span><div class="ib-tx"><b>Active les notifications</b><span>Rappel avant l’heure limite et résultats</span></div><button class="ib-go" data-a="pushOn">Activer</button><button class="ib-x" data-a="pushX" aria-label="Fermer">✕</button></div></div>`;
+}
+function notifCard(){
+  if(S.guest||!S.me) return '';
+  const st=S.push, on=st==='on';
+  const sub=st==='install'?'Sur iPhone : ajoute d’abord le raccourci sur ton écran d’accueil, puis ouvre Survivor depuis l’icône.':st==='denied'?'Bloquées dans les réglages de ton téléphone / navigateur pour ce site.':st==='unsupported'?'Ton navigateur ne gère pas les notifications.':PUSH_TXT;
+  const btn=st==='on'?`<button class="btn sm ghost" data-a="pushOff">Désactiver</button>`:(st==='off'||st==='unknown'||st==='install')?`<button class="btn sm" data-a="pushOn">Activer</button>`:'';
+  return `<div class="card ncard"><div class="nc-row"><span class="nb-ic">🔔</span><div style="flex:1;min-width:0"><b>Notifications ${on?'<em class="nc-on">activées</em>':''}</b><small>${sub}</small></div>${btn}</div></div>`;
+}
 function avatarBand(){
   if(S.guest || !S.me) return '';
   const me=S.players[S.me]||{}; if(me.avatar) return '';
@@ -643,7 +692,7 @@ function buildRound(lg, comp, fr, nFallback){
   const rmap=rankMap(comp)||{};
   evs.forEach((e,i)=>{ const h=teamOf(f,e.h), a=teamOf(f,e.a); const hs={n:h.n,id:e.h,logo:logoOf(h)}, as={n:a.n,id:e.a,logo:logoOf(a)}; if(rmap[e.h]) hs.rk=rmap[e.h]; if(rmap[e.a]) as.rk=rmap[e.a]; matches['m'+i+'_'+e.id]={h:hs,a:as,d:e.d,ev:e.id,comp,result:null}; });
   const n=fr.n || nFallback;
-  return {rk:(comp+'_'+fr.k).replace(/[^A-Za-z0-9_-]/g,'_'), round:{n,deadline:evs[0].d,dl:Date.parse(evs[0].d),end:Date.parse(evs[evs.length-1].d),label:COMP_NAMES[comp]||'',matches}, count:evs.length};
+  return {rk:(comp+'_'+fr.k).replace(/[^A-Za-z0-9_-]/g,'_'), round:{n,deadline:evs[0].d,dl:Date.parse(evs[0].d),label:COMP_NAMES[comp]||'',matches}, count:evs.length};
 }
 // Automatic import: upcoming rounds of the league's championship (next 3 weeks), done by a manager's device.
 const autoBusy={};
@@ -691,6 +740,9 @@ const A = {
   invX(){ try{ localStorage.setItem('survivor-inv-x',String(Date.now())); }catch(e){} render(); },
   howGrill(){ const g=Object.values(S.leagues).filter(l=>isGrill(l)&&shownL(l.id)&&/^\s*grill\s*x\s*ligue\s*1\b/i.test(l.name||'')).sort((a,b)=>(!!a.private-!!b.private)||t(b.createdAt)-t(a.createdAt))[0]; if(g) return A.open(g.id);
     S.view.fmt='grill'; S.open.howX=false; S.slide=0; render(); setTimeout(()=>{ const s_=document.getElementById('slides'); if(s_) s_.scrollLeft=0; const e=document.querySelector('.how-card'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); },30); },
+  pushOn(){ enablePush(); },
+  pushOff(){ disablePush(); },
+  pushX(){ try{ localStorage.setItem('survivor-push-x',String(Date.now())); }catch(e){} render(); },
   ltype(v){ S.view.ltype=S.view.ltype===v?null:v; render(); },
   lsport(v){ S.view.lsport=S.view.lsport===v?null:v; render(); },
   open(v){ S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; if(rcpDue(v)) S.recap=v; render(); scrollTo(0,0); celebrate(v); },
@@ -1199,7 +1251,7 @@ function viewHome(){
   let nextDl=null; myL.forEach(c=>{ if(c.status==='finished'||!c.alive.includes(S.me)) return; const r=openR(c); if(!r) return; const done=!!pickOf(S.me,c.lg.id,r.k); const cand={t:t(r.deadline), name:stripPrefix(c.lg.name), done};
     if(!nextDl || (nextDl.done && !done) || (nextDl.done===done && cand.t<nextDl.t)) nextDl=cand; });
   const avImg=`<img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(nm))}" alt="">`;
-  let h=(S.guest?`<div class="nh-top"><div class="nh-hi"><small>Bienvenue sur</small><span class="nh-logo">${WM()}</span></div><button class="btn sm brand" data-a="tab" data-v="profil">Se connecter</button></div>`:`<div class="nh-top"><button class="nh-av" data-a="tab" data-v="profil" aria-label="Profil">${avImg}</button><div class="nh-hi"><small>Salut,</small><b>${esc(nm)}</b></div><span class="nh-logo">${WM()}</span></div>`)+installBand()+`
+  let h=(S.guest?`<div class="nh-top"><div class="nh-hi"><small>Bienvenue sur</small><span class="nh-logo">${WM()}</span></div><button class="btn sm brand" data-a="tab" data-v="profil">Se connecter</button></div>`:`<div class="nh-top"><button class="nh-av" data-a="tab" data-v="profil" aria-label="Profil">${avImg}</button><div class="nh-hi"><small>Salut,</small><b>${esc(nm)}</b></div><span class="nh-logo">${WM()}</span></div>`)+installBand()+notifBand()+`
   ${dashCard(myL,todo)}
   <div class="how-card ${howOpen?'open':''}"><div class="how"><button class="how-t how-tg" data-a="toggle" data-v="howX" aria-expanded="${howOpen}"><span>Comment on joue&nbsp;?</span>${I.chev}</button>${howOpen?`
     <div class="how-sw" role="tablist"><button role="tab" class="${fmt==='survivor'?'on':''}" data-a="fmt" data-v="survivor" aria-label="Survivor">${WM('survivor', false)}</button><button role="tab" class="${fmt==='oneshot'?'on':''}" data-a="fmt" data-v="oneshot" aria-label="Race">${WM('oneshot', false)}</button><button role="tab" class="${fmt==='grill'?'on':''}" data-a="fmt" data-v="grill" aria-label="Grill">${WM('grill', false)}</button></div></div>
@@ -2336,7 +2388,7 @@ function viewSondage(){
 function viewProfil(){
   const me=S.players[S.me]||{}; const name=nameOf(S.me);
   const row=(act,ic,bg,col,t,sub,cls='',extra='')=>`<button class="pf-it ${cls}" data-a="${act}" ${extra}><span class="pf-ic" style="background:${bg};color:${col}">${ic}</span><span class="pf-tx">${t}${sub?`<small>${sub}</small>`:''}</span><em>›</em></button>`;
-  let h=`<div class="ptitle">${titleImg('title-profil.png','PROFIL')}</div>`+avatarBand();
+  let h=`<div class="ptitle">${titleImg('title-profil.png','PROFIL')}</div>`+avatarBand()+notifCard();
   h+=`<div class="pf-hero"><button class="pf-av" data-a="photoMenu" aria-label="Changer la photo"><img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(name))}" alt=""><i>${I.cam}</i></button><div class="pf-id"><b>${esc(name)}</b>${S.email?`<small>${esc(S.email)}</small>`:''}${S.isOwner?`<span class="pf-chip">${I.shield}ADMIN</span>`:''}</div><button class="pf-ed" data-a="editName" aria-label="Modifier le nom">${I.edit}</button></div>`;
   if(S.mode==='demo') h+=`<div class="card" style="font-size:14px;line-height:1.5;margin-top:14px"><b>Site de test.</b> Nouveau design avec des données fictives : rien n'est enregistré.</div>`;
   if(S.readOnly) h+=`<div class="card" style="background:var(--brand-soft);font-size:14px;line-height:1.5;margin-top:14px"><b>Lecture seule.</b> Pour jouer, l'organisateur doit t'inviter sur le site avec le rôle Éditeur.</div>`;

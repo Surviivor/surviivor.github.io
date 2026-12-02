@@ -41,7 +41,7 @@ def build_round(feed, comp, fr, n_fallback):
         matches[f"m{i}_{e['id']}"] = {'h': side(e['h']), 'a': side(e['a']), 'd': e['d'], 'ev': e['id'],
                                       'comp': comp, 'result': None}
     rk = re.sub(r'[^A-Za-z0-9_-]', '_', f"{comp}_{fr['k']}")
-    return rk, {'n': fr.get('n') or n_fallback, 'deadline': evs[0]['d'], 'dl': ts(evs[0]['d']), 'end': ts(evs[-1]['d']),
+    return rk, {'n': fr.get('n') or n_fallback, 'deadline': evs[0]['d'], 'dl': ts(evs[0]['d']),
                 'label': COMP_NAMES.get(comp, ''), 'matches': matches}
 
 
@@ -86,14 +86,6 @@ def main(data_dir):
                 continue
             add[b[0]] = b[1]
             n += 1
-        # Race / Grill : heure du dernier coup d'envoi de chaque journée (paris possibles jusque-là)
-        if lg.get('scoring') in ('points', 'grill'):
-            for rk, rd in rounds.items():
-                if rd.get('end') or not rd.get('matches'):
-                    continue
-                ds = [ts(m.get('d')) for m in rd['matches'].values() if m.get('d')]
-                if ds:
-                    add.setdefault(rk, {})['end'] = max(ds)
         if add:
             snap.reference.set({'rounds': add}, merge=True)
             print(f"{lg.get('name', snap.id)} : {len(add)} journée(s) ajoutée(s)")
