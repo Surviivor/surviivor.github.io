@@ -658,10 +658,9 @@ function notifBand(){
 }
 function notifCard(){
   if(S.guest||!S.me) return '';
-  const st=S.push, on=st==='on';
-  const sub=st==='install'?'Sur iPhone : ajoute d’abord le raccourci sur ton écran d’accueil, puis ouvre Survivor depuis l’icône.':st==='denied'?'Bloquées dans les réglages de ton téléphone / navigateur pour ce site.':st==='unsupported'?'Ton navigateur ne gère pas les notifications.':PUSH_TXT;
-  const btn=st==='on'?`<button class="btn sm ghost" data-a="pushOff">Désactiver</button>`:(st==='off'||st==='unknown'||st==='install')?`<button class="btn sm" data-a="pushOn">Activer</button>`:'';
-  return `<div class="card ncard"><div class="nc-row"><span class="nb-ic">🔔</span><div style="flex:1;min-width:0"><b>Notifications ${on?'<em class="nc-on">activées</em>':''}</b><small>${sub}</small></div>${btn}</div></div>`;
+  const st=S.push, on=st==='on', dis=st==='denied'||st==='unsupported';
+  const sub=on?'Activées sur cet appareil':st==='denied'?'Bloquées : réactive-les dans les réglages du téléphone':st==='unsupported'?'Non disponibles sur ce navigateur':st==='install'?'Ajoute d’abord le raccourci sur ton écran d’accueil':'';
+  return `<button class="ntg ${on?'on':''} ${dis?'dis':''}" ${dis?'disabled':`data-a="${on?'pushOff':'pushOn'}"`}><span class="ntg-ic">🔔</span><span class="ntg-t">Me prévenir si j’ai oublié de parier${sub?`<small>${sub}</small>`:''}</span><span class="ntg-sw"></span></button>`;
 }
 function avatarBand(){
   if(S.guest || !S.me) return '';
