@@ -460,7 +460,14 @@ function usedTeams(c, uid, rk){
   c.rounds.forEach(r=>{ if(r.k===rk || t(r.deadline)>=t(r0.deadline)) return; const p=pickOf(uid,c.lg.id,r.k); pickSides(p).forEach(x=>{ if(x.p==='D') return; const m=(r.matches||{})[x.m]; if(m) set.add(teamKey(x.p==='H'?m.h:m.a)); }); });
   return set;
 }
-const canPick = (c, r) => c && isMember(c.lg.id) && c.alive.includes(S.me) && c.status!=='finished' && t(r.deadline)>now();
+const kicked = m => !!m && t(m.d)<=now();
+// Race / Grill : après l'heure limite, on peut encore parier sur les matchs pas encore commencés
+const lateOpen = (c, r) => !!c && c.points && c.status==='live' && t(r.deadline)<=now() && matchesOf(r).some(m=>!kicked(m));
+const canPick = (c, r) => c && isMember(c.lg.id) && c.alive.includes(S.me) && c.status!=='finished' && (t(r.deadline)>now() || lateOpen(c,r));
+// pari verrouillé : son match a commencé
+const pickLocked = (r, p) => pickSides(p).some(x=>kicked((r.matches||{})[x.m]));
+// jusqu'à quand on peut parier (dernier coup d'envoi encore à venir si la journée a commencé)
+function pickUntil(c, r){ if(t(r.deadline)>now()) return r.deadline; const ms=matchesOf(r).filter(m=>!kicked(m)).sort((a,b)=>t(b.d)-t(a.d)); return ms.length?ms[0].d:r.deadline; }
 
 /* ================================================================ Data layer */
 let myQ=Promise.resolve();
@@ -629,7 +636,7 @@ function buildRound(lg, comp, fr, nFallback){
   const rmap=rankMap(comp)||{};
   evs.forEach((e,i)=>{ const h=teamOf(f,e.h), a=teamOf(f,e.a); const hs={n:h.n,id:e.h,logo:logoOf(h)}, as={n:a.n,id:e.a,logo:logoOf(a)}; if(rmap[e.h]) hs.rk=rmap[e.h]; if(rmap[e.a]) as.rk=rmap[e.a]; matches['m'+i+'_'+e.id]={h:hs,a:as,d:e.d,ev:e.id,comp,result:null}; });
   const n=fr.n || nFallback;
-  return {rk:(comp+'_'+fr.k).replace(/[^A-Za-z0-9_-]/g,'_'), round:{n,deadline:evs[0].d,dl:Date.parse(evs[0].d),label:COMP_NAMES[comp]||'',matches}, count:evs.length};
+  return {rk:(comp+'_'+fr.k).replace(/[^A-Za-z0-9_-]/g,'_'), round:{n,deadline:evs[0].d,dl:Date.parse(evs[0].d),end:Date.parse(evs[evs.length-1].d),label:COMP_NAMES[comp]||'',matches}, count:evs.length};
 }
 // Automatic import: upcoming rounds of the league's championship (next 3 weeks), done by a manager's device.
 const autoBusy={};
@@ -729,6 +736,7 @@ const A = {
     const c=C(lid); const r=c&&c.lg.rounds[rk]; if(!r) return;
     if(!canPick(c,r)) return toast(t(r.deadline)<=now()?'Les choix sont clos pour cette journée.':'Tu ne peux pas jouer cette journée.',true);
     if(guard()) return;
+    if(t(r.deadline)<=now()){ if(kicked(r.matches[mk])) return toast('Ce match a déjà commencé.',true); const cu=pickOf(S.me,lid,rk); if(cu&&pickLocked(r,cu)) return toast('Ton match a commencé : ton choix est verrouillé.',true); }
     if(c.pick && p!=='D'){ const m=r.matches[mk], tk=teamKey(p==='H'?m.h:m.a); if(usedTeams(c,S.me,rk).has(tk)) return toast('Tu as déjà joué cette équipe.',true); const sb=SABO_NEW&&saboOn(c.lg)&&sabosOn(lid,S.me,rk).find(x=>x.team===tk); if(sb) return toast('💣 '+nameOf(sb.from)+' t\'a interdit cette équipe pour cette journée.',true); }
     const cur=pickOf(S.me,lid,rk), at=new Date().toISOString();
     if(jokerOn(c.lg) && (S.view.jk===lid+'|'+rk || (cur&&cur.j))){
@@ -1355,7 +1363,7 @@ function roundCard(c, r, o={}){
   let h=`<div class="card round">`;
   if(o.header) h+=o.header;
   else h+=`<h3>Journée ${ri.n||(c.rounds.findIndex(x=>x.k===r.k)+1)}</h3>`;
-  if(!o.noDl) h+=dlLine(r);
+  if(!o.noDl) h+=canPick(c,r)&&lateOpen(c,r)?`<div class="dl open">${I.clock}<span>Journée commencée : tu peux encore parier sur les matchs pas encore joués</span></div>`:dlLine(r);
   if(!c.pick) return h+duelHtml(c,r,{can,closed})+roundFoot(c,r)+'</div>';
   if(!closed && o.hint!==false) h+=`<div class="hint">${isMerguez(lg)?'Choisis UNE équipe qui va <b>perdre</b>.':'Choisis UN seul match et parie dessus.'}${allowDraw(lg)?'':' Pas de match nul.'} Les équipes déjà jouées sont grisées.</div>`;
   h+=saboAlert(c,r);
@@ -1371,7 +1379,8 @@ function roundCard(c, r, o={}){
     const chosen=o.compact && pickSides(my).some(x=>x.m===m.k);
     h+=`<div class="match ${chosen?'chosen':''}">`;
     if(!o.compact || o.mline) h+=`<div class="mline v2 ${sc?'sc':''}"><span class="tm">${logoTag(m.h)}${teamLabel(lg,m,m.h)}</span>${sc?`<span class="vs"><span class="res">${esc(sc)}</span></span>`:''}<span class="tm r">${teamLabel(lg,m,m.a,true)}${logoTag(m.a)}</span></div>`;
-    h+=`<div class="tiles ${allowDraw(lg)?'':'two'}">${tileHtml(c,r,m,'H',{can,used,dist,ban})}${allowDraw(lg)?tileHtml(c,r,m,'D',{can,used,dist,ban}):''}${tileHtml(c,r,m,'A',{can,used,dist,ban})}</div>`;
+    const canM=can && (!closed || (!kicked(m) && !(my&&pickLocked(r,my))));
+    h+=`<div class="tiles ${allowDraw(lg)?'':'two'}">${tileHtml(c,r,m,'H',{can:canM,used,dist,ban})}${allowDraw(lg)?tileHtml(c,r,m,'D',{can:canM,used,dist,ban}):''}${tileHtml(c,r,m,'A',{can:canM,used,dist,ban})}</div>`;
     // « Tu hésites ? » : sous le choix, quand le joueur vient de changer d'avis
     if(can && my && !my.j && my.m===m.k && S.view.jkHint===lg.id+'|'+r.k && jokerOn(lg) && !jokerRound(lg.id,S.me) && S.view.jk!==lg.id+'|'+r.k){
       const sd=my.p==='D'?null:(my.p==='H'?m.h:m.a), lb=sd?shortName(lg,m,sd):'ce nul', pos=my.p==='H'?'l':my.p==='A'?'r':'c';
@@ -1388,7 +1397,8 @@ function roundFoot0(c,r){
   if(c.points){
     if(!closed && isMember(lg.id) && !my) f=`<div class="note bad">Pas de choix = 0 point. Décide-toi avant ${fmtDT(r.deadline).split(' à ')[1]} le ${fmtD(r.deadline)} !</div>`;
     else if(!closed && my) f=`<div class="note">Ton choix est enregistré. Tu peux le modifier jusqu'à l'heure limite.</div>`;
-    if(ri.state==='waiting' && closed) f+=`<div class="note">⏳ En attente des résultats${my?' — ton choix : <b>'+esc(pickLabel(lg,r,my))+'</b>':''}.</div>`;
+    if(ri.state==='waiting' && closed && canPick(c,r) && !(my&&pickLocked(r,my))) f+=`<div class="note">${my?'Ton match n’a pas encore commencé : tu peux encore changer d’avis.':'Pas encore parié ? Tu peux encore choisir parmi les matchs pas encore commencés.'}</div>`;
+    else if(ri.state==='waiting' && closed) f+=`<div class="note">⏳ En attente des résultats${my?' — ton choix : <b>'+esc(pickLabel(lg,r,my))+'</b>':''}.</div>`;
     if(ri.bold){ const p=pickOf(ri.bold.u,lg.id,r.k); f+=`<div class="note bold">${IC.bolt} Choix le plus audacieux : <b>${esc(nameOf(ri.bold.u))}</b> avec ${esc(pickLabel(lg,r,p))} (${ri.bold.rk}e)</div>`; }
     if(closed && isMember(lg.id) && ri.pts && ri.pts[S.me]!==undefined){ const sc=ri.pts[S.me]; f+=sc===5?`<div class="note ok">${CI.lantern} Victoire sur la lanterne rouge : +5 points !</div>`:sc===3?`<div class="note ok">✓ Victoire : +3 points !</div>`:sc===1?`<div class="note">➖ Match nul : +1 point.</div>`:`<div class="note bad">✗ ${my?'Défaite':'Pas de choix'} : 0 point.</div>`; }
     return f;
@@ -2071,7 +2081,7 @@ function viewLeague(lid){
   let h=leagueHero(c,lid);
   if(c.points && c.status==='finished') h+= c.firsts.includes(S.me)?`<div class="banner win"><span class="ico">🏆</span>Tu es le premier à ${c.N} points : tu gagnes la ligue !</div>`:`<div class="banner dead"><span class="ico">🏁</span>Ligue terminée · ${c.firsts.map(w=>esc(nameOf(w))).join(' & ')} ${c.firsts.length>1?'gagnent':'gagne'} en atteignant ${c.N} points</div>`;
   else if(c.status==='finished') h+= c.winners.includes(S.me)?`<div class="banner win"><span class="ico">🏆</span>${c.winners.length>1?'Tu fais partie des 2 derniers survivants !':'Tu es le grand gagnant !'}</div>`:`<div class="banner dead"><span class="ico">🏁</span>Ligue terminée · ${c.winners.map(w=>esc(nameOf(w))).join(' & ')} ${c.winners.length>1?'gagnent':'gagne'}</div>`;
-  else if(!mine) h+= c.status==='upcoming'?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">Inscriptions ouvertes jusqu'au ${fmtDT(lg.startAt)}</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:lateJoin(c)?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">La ligue a commencé, mais tu peux encore la rejoindre : tu pars de 0 point.</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:`<div class="banner info"><span class="ico">🔒</span>Inscriptions closes. Tu suis la ligue en spectateur.</div>`;
+  else if(!mine) h+= c.status==='upcoming'?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">Inscriptions ouvertes jusqu'au ${fmtDT(lg.startAt)}</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:lateJoin(c)?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">La ligue a commencé, mais tu peux encore la rejoindre.</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:`<div class="banner info"><span class="ico">🔒</span>Inscriptions closes. Tu suis la ligue en spectateur.</div>`;
   h+=lastBanner(c);
   h+=prizeTicket(lg)+inviteCard(c)+elimCard(c);
   const tab=S.view.ltab==='hist'?'surv':S.view.ltab;
@@ -2080,9 +2090,10 @@ function viewLeague(lid){
     const r=openR(c), pr=pendR(c);
     if(c.status==='finished') h+=`<div class="empty"><div class="ico">🏁</div><h3>C'EST FINI</h3><p>Revis la ligue dans le classement.</p></div>`;
     else if(r){ const n=(c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1); h+=`<div class="jbig">Journée ${n}</div><div class="jsub">${I.clock}<span>Choix ouvert jusqu'au ${fmtDT(r.deadline)}</span></div>`+grillPlay(c,r); }
-    else if(pr) h+=`<div class="card muted" style="text-align:center;font-size:15px">⏳ La prochaine journée s'ouvrira dès que les résultats de la journée en cours seront connus.</div>`;
-    else h+=`<div class="card muted" style="text-align:center;font-size:15px">Pas de journée ouverte pour l'instant.${canManage(lg)?' Importe la prochaine depuis « Gérer la ligue ».':' La prochaine arrive bientôt !'}</div>`;
-    if(pr && isMember(lid) && grillPicks(pickOf(S.me,lid,pr.k)).length){ const n=(c.info[pr.k]||{}).n; h+=`<div class="sec2">EN ATTENTE DES RÉSULTATS</div><div class="card"><div class="g-hd"><b>Ma grille · J${n}</b><small>+${((c.info[pr.k]||{}).pts||{})[S.me]||0} pts</small></div>${grillTiles(c,pr,S.me)}</div>`; }
+    else if(pr && !canPick(c,pr)) h+=`<div class="card muted" style="text-align:center;font-size:15px">⏳ La prochaine journée s'ouvrira dès que les résultats de la journée en cours seront connus.</div>`;
+    else if(!pr) h+=`<div class="card muted" style="text-align:center;font-size:15px">Pas de journée ouverte pour l'instant.${canManage(lg)?' Importe la prochaine depuis « Gérer la ligue ».':' La prochaine arrive bientôt !'}</div>`;
+    if(pr && canPick(c,pr)){ const n=(c.info[pr.k]||{}).n||(c.rounds.findIndex(x=>x.k===pr.k)+1); h+=`<div class="jbig"${r?' style="margin-top:22px"':''}>Journée ${n}</div><div class="jsub">${I.clock}<span>Journée commencée : choix possibles sur les matchs pas encore joués</span></div>`+grillPlay(c,pr); }
+    else if(pr && isMember(lid) && grillPicks(pickOf(S.me,lid,pr.k)).length){ const n=(c.info[pr.k]||{}).n; h+=`<div class="sec2">EN ATTENTE DES RÉSULTATS</div><div class="card"><div class="g-hd"><b>Ma grille · J${n}</b><small>+${((c.info[pr.k]||{}).pts||{})[S.me]||0} pts</small></div>${grillTiles(c,pr,S.me)}</div>`; }
     h+=rulesCard(lg)+grillSheet();
   } else if(tab==='surv' && c.grill){
     h+=prizeBand(lg,'big')+grillRanking(c)+rulesCard(lg);
@@ -2124,7 +2135,8 @@ function viewParis(){
     const alive=c.alive.includes(S.me);
     const open=openR(c);
     if(open && alive && c.status!=='finished') next.push([c,open]);
-    c.rounds.forEach(r=>{ const ri=c.info[r.k]||{}; const p=pickOf(S.me,c.lg.id,r.k); if(t(r.deadline)<=now() && p){ if(ri.state==='waiting') wait.push([c,r]); else if(ri.state==='done'||ri.state==='cancelled') hist.push([c,r,p,ri]); } });
+    if(alive && pendR(c) && canPick(c,pendR(c)) && !(pickOf(S.me,c.lg.id,pendR(c).k)&&!c.grill&&pickLocked(pendR(c),pickOf(S.me,c.lg.id,pendR(c).k)))) next.push([c,pendR(c)]);
+    c.rounds.forEach(r=>{ const ri=c.info[r.k]||{}; const p=pickOf(S.me,c.lg.id,r.k); if(t(r.deadline)<=now() && p){ if(ri.state==='waiting'){ if(!next.some(x=>x[1]===r)) wait.push([c,r]); } else if(ri.state==='done'||ri.state==='cancelled') hist.push([c,r,p,ri]); } });
   });
   next.sort((a,b)=>t(a[1].deadline)-t(b[1].deadline));
   const hdr=(c,r)=>{ const n=(c.info[r.k]||{}).n; const sb=splitBrand(c.lg.name), m=sb?[0,sb.rest]:null;
@@ -2133,14 +2145,14 @@ function viewParis(){
   if(!next.length) h+=`<div class="card muted" style="text-align:center;font-size:15px">Rien à jouer pour le moment 👌</div>`;
   next.forEach(([c,r])=>{
     const my=pickOf(S.me,c.lg.id,r.k); const nm=c.pick?matchesOf(r).length:0;
-    const info=`<div class="dl open mdl" style="font-size:15px">Modifiable jusqu'au ${fmtDT(r.deadline)}</div>`;
+    const info=`<div class="dl open mdl" style="font-size:15px">${t(r.deadline)>now()?'Modifiable jusqu’au '+fmtDT(r.deadline):'Journée commencée : matchs pas encore joués seulement'}</div>`;
     let card=c.grill?grillPlay(c,r):roundCard(c,r,{header:`<h3>${c.pick?'Mon choix':'Mon vote'}</h3>`+info, compact:true, mline:true, hint:false});
     card=card.replace(/<div class="dl open">[\s\S]*?<\/div>/,''); // header already shows deadline
     // Encart déroulant par ligue : ouvert par défaut tant que le choix n'est pas fait
     const gN=c.grill?grillN(c.lg,r):0, gK=c.grill?grillPicks(my).length:0;
     const k='mp'+c.lg.id, todo=c.grill?gK<gN:!my, op=(k in S.open)?S.open[k]:todo;
     const pkLogos=c.grill?'':(!todo&&c.pick)?pickSides(my).map(x=>{ const m=(r.matches||{})[x.m]; if(!m) return ''; return x.p==='D'?logoTag(m.h,'mp-lg')+logoTag(m.a,'mp-lg'):logoTag(x.p==='H'?m.h:m.a,'mp-lg'); }).join(''):'';
-    const pill=c.grill?(todo?`<span class="mp-st todo">${gK} / ${gN} pronos · ${until(r.deadline)||"1 min"}</span>`:`<span class="mp-st ok">✓ Grille faite</span>`):todo?`<span class="mp-st todo">À valider · ${until(r.deadline)||"1 min"}</span>`:`<span class="mp-st ok">✓ Choix fait${pkLogos?`<span class="mp-lgs">${pkLogos}</span>`:''}</span>`;
+    const pill=c.grill?(todo?`<span class="mp-st todo">${gK} / ${gN} pronos · ${until(pickUntil(c,r))||"1 min"}</span>`:`<span class="mp-st ok">✓ Grille faite</span>`):todo?`<span class="mp-st todo">À valider · ${until(pickUntil(c,r))||"1 min"}</span>`:`<span class="mp-st ok">✓ Choix fait${pkLogos?`<span class="mp-lgs">${pkLogos}</span>`:''}</span>`;
     h+=`<details class="mpl" ${op?'open':''}><summary class="mp-sum" data-a="mpTog" data-v="${c.lg.id}|${todo?1:0}"><div class="mp-nm">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:`<span>${esc(c.lg.name)}</span>`})()}</div><div class="mp-row">${pill}${(()=>{ const n=(jokerOn(c.lg)&&!jokerRound(c.lg.id,S.me)?1:0)+0; return n?'<span class="mp-st jk" title="Jokers disponibles">'+JOKER_ICO+n+' joker'+(n>1?'s':'')+'</span>':''; })()}<span class="mp-d">${c.pick?'J':'Q'}${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))} · ${fmtD(r.deadline).slice(0,5)}</span>${I.chev}</div></summary><div class="mp-body">${c.pick&&!c.grill?statsCard(c):''}${c.grill?'':jokersCard(c,r)}${card}</div></details>`;
   });
   if(wait.length){ h+=`<div class="sec2">EN ATTENTE DES RÉSULTATS</div>`; wait.forEach(([c,r])=>{ h+=`<div class="card"><div class="mp-nm wt">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:esc(c.lg.name);})()}</div><div style="font-family:var(--bold);font-weight:700;font-size:14px;margin-top:6px">Journée ${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))}</div>${c.grill?`<div style="margin-top:8px">${grillTiles(c,r,S.me)}</div>`:`<div class="muted" style="margin-top:4px">Ton choix : <b style="color:var(--on)">${esc(pickLabel(c.lg,r,pickOf(S.me,c.lg.id,r.k)))}</b></div>`}</div>`; }); }
@@ -2524,6 +2536,7 @@ const GA = {
   gPick(v){ const [lid,rk,mk,p]=v.split('|'); const c=C(lid); const r=c&&c.lg.rounds[rk]; if(!r) return;
     if(!canPick(c,{...r,k:rk})) return toast(t(r.deadline)<=now()?'Les choix sont clos pour cette journée.':'Tu ne peux pas jouer cette journée.',true);
     if(guard()) return;
+    if(kicked((r.matches||{})[mk])) return toast('Ce match a déjà commencé.',true);
     const n=grillN(c.lg,r); let g=grillPicks(pickOf(S.me,lid,rk)).map(x=>({...x})); const i=g.findIndex(x=>x.m===mk);
     if(i>=0){ if(g[i].p===p) g.splice(i,1); else g[i].p=p; }
     else { if(g.length>=n) return toast(`Ta grille est complète (${n} pronos). Retire un prono pour en changer.`,true); g.push({m:mk,p}); }
@@ -2532,6 +2545,7 @@ const GA = {
   },
   gMove(v){ const [lid,rk,mk,d]=v.split('|'); const c=C(lid); const r=c&&c.lg.rounds[rk]; if(!r||!canPick(c,{...r,k:rk})||guard()) return;
     const g=grillPicks(pickOf(S.me,lid,rk)).map(x=>({...x})), i=g.findIndex(x=>x.m===mk), j=i+(+d); if(i<0||j<0||j>=g.length) return;
+    if(kicked((r.matches||{})[g[i].m])||kicked((r.matches||{})[g[j].m])) return toast('Un des deux matchs a commencé : ordre verrouillé.',true);
     [g[i],g[j]]=[g[j],g[i]]; if(!grillCheckTop(c,{...r,k:rk},g)) return; grillSave(c,{...r,k:rk},g); },
   gSheet(v){ S.view.gSheet=v||null; render(); },
   gView(v){ S.view.gv=v; render(); },
@@ -2559,9 +2573,10 @@ function grillPlay(c, r){
     <div class="gcons">Choisis <b>${n} équipes</b> qui vont gagner et classe-les de la plus sûre à la moins sûre.${grillExample(c,r,n)}</div>`;
   if(ban) h+=`<div class="gnote">${IC.alert} ${esc(ban.n)} était ton équipe n°1 la journée dernière : elle ne peut pas être 1re cette fois.</div>`;
   h+=order.map(m=>{ const i=my.findIndex(x=>x.m===m.k), sel=i>=0, p=sel?my[i].p:null, v=sel?n-i:0, full=!sel&&my.length>=n;
-    const btn=(s,sd)=>{ const on=sel&&p===s; return `<button class="${on?'on':''}" ${can?`data-a="gPick" data-v="${lid}|${r.k}|${m.k}|${s}"`:'disabled'}>${sd?logoTag(sd,'gb-im'):''}<span>${sd?esc(shortName(lg,m,sd)):'Nul'}</span></button>`; };
+    const ko=kicked(m), canB=can&&!ko;
+    const btn=(s,sd)=>{ const on=sel&&p===s; return `<button class="${on?'on':''}" ${canB?`data-a="gPick" data-v="${lid}|${r.k}|${m.k}|${s}"`:'disabled'}>${sd?logoTag(sd,'gb-im'):''}<span>${sd?esc(shortName(lg,m,sd)):'Nul'}</span></button>`; };
     const rk=s=>{ const n_=sideRank(lg,m,s); return n_?`${n_}${n_===1?'er':'e'}`:''; };
-    return `<div class="gm ${sel?'sel '+gxCls(v,n):''} ${full?'full':''}"><div class="gm-top">${sel?gxTag(v,n):'<span class="gx gx0">—</span>'}<span>${fmtDT(m.d).replace(/\/\d{4}/,'')}</span><span class="gm-rk">${[rk(m.h),rk(m.a)].filter(Boolean).join(' – ')}</span>${sel&&can?`<span class="gm-mv"><button data-a="gMove" data-v="${lid}|${r.k}|${m.k}|-1" ${i===0?'disabled':''} aria-label="Monter">▲</button><button data-a="gMove" data-v="${lid}|${r.k}|${m.k}|1" ${i===my.length-1?'disabled':''} aria-label="Descendre">▼</button></span>`:''}</div>
+    return `<div class="gm ${sel?'sel '+gxCls(v,n):''} ${full?'full':''}"><div class="gm-top">${sel?gxTag(v,n):'<span class="gx gx0">—</span>'}<span>${fmtDT(m.d).replace(/\/\d{4}/,'')}</span><span class="gm-rk">${[rk(m.h),rk(m.a)].filter(Boolean).join(' – ')}</span>${ko?'<span class="gm-ko">Commencé</span>':''}${sel&&canB?`<span class="gm-mv"><button data-a="gMove" data-v="${lid}|${r.k}|${m.k}|-1" ${i===0?'disabled':''} aria-label="Monter">▲</button><button data-a="gMove" data-v="${lid}|${r.k}|${m.k}|1" ${i===my.length-1?'disabled':''} aria-label="Descendre">▼</button></span>`:''}</div>
       <div class="gm-bt ${draw?'':'nd'}">${btn('H',m.h)}${draw?btn('D',null):''}${btn('A',m.a)}</div></div>`; }).join('');
   if(can) h+=`<div class="gfoot"><span>${my.length<n?`Encore <b>${n-my.length}</b> prono${n-my.length>1?'s':''} à faire`:'Ta grille est complète'}</span><button data-a="gSheet" data-v="${lid}|${r.k}" ${my.length?'':'disabled'}>Voir ma grille</button></div>`;
   return h+'</div>';

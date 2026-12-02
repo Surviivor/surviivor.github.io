@@ -1663,3 +1663,4 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .elc{background:var(--brand);color:#fff}
 .elc .elc-ic{background:#ffffff26}
 .elc-h small{color:#ffffffcc!important}
+.gm-ko{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:999px;padding:2px 8px}.gm .gm-bt button:disabled{opacity:.45}

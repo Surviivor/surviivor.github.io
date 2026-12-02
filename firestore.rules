@@ -5,6 +5,16 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
 
+    // Pari autorisé avant l'heure limite de la journée (dl).
+    // Race et Grill : encore autorisé jusqu'au dernier coup d'envoi de la journée (end),
+    // pour parier sur les matchs pas encore commencés.
+    function pickOpen(lid, rk) {
+      let L = get(/databases/$(database)/documents/leagues/$(lid)).data;
+      let R = L.rounds[rk];
+      return request.time.toMillis() < R.dl
+        || (L.get('scoring', '') in ['points', 'grill'] && request.time.toMillis() < R.get('end', 0));
+    }
+
     // Mets ici les mêmes adresses que dans firebase-config.js (SURVIVOR_ADMINS)
     function isAdmin() {
       return signedIn()
@@ -60,8 +70,7 @@ service cloud.firestore {
       allow create, update: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && pid == request.resource.data.league + '__' + request.resource.data.round + '__' + request.auth.uid
-        && request.time.toMillis() <
-           get(/databases/$(database)/documents/leagues/$(request.resource.data.league)).data.rounds[request.resource.data.round].dl;
+        && pickOpen(request.resource.data.league, request.resource.data.round);
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
   }
