@@ -698,13 +698,13 @@ const A = {
   unmanage(){ S.view.manage=null; render(); scrollTo(0,0); },
   join(lid){
     const c=C(lid); if(!c) return;
-    if(c.started) return toast('Inscriptions closes : la ligue a commencé.',true);
+    if(c.started && !lateJoin(c)) return toast('Inscriptions closes : la ligue a commencé.',true);
     if(guard()) return;
     writeMe({leagues:{[lid]:new Date().toISOString()}}).then(()=>toast('Tu es inscrit ! Bonne chance 🍀'));
   },
   leave(lid){
     const c=C(lid); if(!c||!isMember(lid)) return;
-    const live=c.started && c.status!=='finished';
+    const live=c.started && c.status!=='finished' && !lateJoin(c);
     modal(`<h3>QUITTER LA LIGUE ?</h3><div class="muted" style="font-size:15px">Tu vas quitter <b>${esc(c.lg.name)}</b>.${live?' La ligue a commencé : tu ne pourras plus revenir et tu disparais du classement.':' Tu pourras te réinscrire tant que la ligue n’a pas commencé.'}</div>`,'QUITTER',()=>{
       const me=clone(S.players[S.me]||{}); if(me.leagues) delete me.leagues[lid]; if(me.sabo) delete me.sabo[lid];
       const cur=S.players[S.me]; if(cur){ delete cur.leagues[lid]; if(cur.sabo) delete cur.sabo[lid]; }
@@ -719,7 +719,7 @@ const A = {
       const lg=Object.values(S.leagues).find(l=>(l.code||'').toUpperCase()===code && shownL(l.id));
       if(!lg){ toast('Code inconnu.',true); return false; }
       if(isMember(lg.id)){ A.open(lg.id); return; }
-      const c=C(lg.id); if(c.started){ toast('Cette ligue a déjà commencé.',true); return false; }
+      const c=C(lg.id); if(c.started && !lateJoin(c)){ toast('Cette ligue a déjà commencé.',true); return false; }
       if(guard()) return false;
       writeMe({leagues:{[lg.id]:new Date().toISOString()}}).then(()=>{ toast('Bienvenue dans '+lg.name+' !'); A.open(lg.id); });
     });
@@ -1017,6 +1017,8 @@ function celebrate(lid){
 }
 
 /* ================================================================ Views */
+// Race et Grill : on peut s'inscrire en cours de route (on part de 0 point)
+const lateJoin = c => !!c && c.points && c.status==='live';
 function statusPill(c){ if(c.status==='upcoming') return '<span class="pill green">À venir</span>'; if(c.status==='finished') return '<span class="pill grey">Terminée</span>'; return '<span class="pill">En cours</span>'; }
 const catTag = k => `<span class="tag">${I[cat(k).icon]}${esc(cat(k).label)}</span>`;
 const HIDDEN_CATS=['tuprefere']; // « Tu préfères » désactivé pour le moment
@@ -1088,6 +1090,7 @@ function leagueCardNew(c){ let h='';
     const lg=c.lg, mine=isMember(lg.id), pz=prizeOf(lg), pv=prizeValOf(lg);
     let act;
     if(c.status==='upcoming') act = mine?`<button class="nc-p ok" data-a="open" data-v="${lg.id}">Inscrit ✓</button>`:`<button class="nc-p go" data-a="join" data-v="${lg.id}">Je m'inscris</button>`;
+    else if(lateJoin(c) && !mine) act=`<button class="nc-p go" data-a="join" data-v="${lg.id}">Je m'inscris</button>`;
     else if(c.status==='live' && mine && c.alive.includes(S.me)) act=`<button class="nc-p dark" data-a="open" data-v="${lg.id}">Parier</button>`;
     else act=`<button class="nc-p" data-a="open" data-v="${lg.id}">Voir</button>`;
     const dur=c.status==='upcoming'?cardDur(lg.startAt):'';
@@ -2068,7 +2071,7 @@ function viewLeague(lid){
   let h=leagueHero(c,lid);
   if(c.points && c.status==='finished') h+= c.firsts.includes(S.me)?`<div class="banner win"><span class="ico">🏆</span>Tu es le premier à ${c.N} points : tu gagnes la ligue !</div>`:`<div class="banner dead"><span class="ico">🏁</span>Ligue terminée · ${c.firsts.map(w=>esc(nameOf(w))).join(' & ')} ${c.firsts.length>1?'gagnent':'gagne'} en atteignant ${c.N} points</div>`;
   else if(c.status==='finished') h+= c.winners.includes(S.me)?`<div class="banner win"><span class="ico">🏆</span>${c.winners.length>1?'Tu fais partie des 2 derniers survivants !':'Tu es le grand gagnant !'}</div>`:`<div class="banner dead"><span class="ico">🏁</span>Ligue terminée · ${c.winners.map(w=>esc(nameOf(w))).join(' & ')} ${c.winners.length>1?'gagnent':'gagne'}</div>`;
-  else if(!mine) h+= c.status==='upcoming'?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">Inscriptions ouvertes jusqu'au ${fmtDT(lg.startAt)}</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:`<div class="banner info"><span class="ico">🔒</span>Inscriptions closes. Tu suis la ligue en spectateur.</div>`;
+  else if(!mine) h+= c.status==='upcoming'?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">Inscriptions ouvertes jusqu'au ${fmtDT(lg.startAt)}</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:lateJoin(c)?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">La ligue a commencé, mais tu peux encore la rejoindre : tu pars de 0 point.</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:`<div class="banner info"><span class="ico">🔒</span>Inscriptions closes. Tu suis la ligue en spectateur.</div>`;
   h+=lastBanner(c);
   h+=prizeTicket(lg)+inviteCard(c)+elimCard(c);
   const tab=S.view.ltab==='hist'?'surv':S.view.ltab;
