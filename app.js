@@ -653,9 +653,8 @@ async function disablePush(){
 }
 const PUSH_TXT='Rappel 3 h avant chaque heure limite si tu n’as pas parié, et résultat de chaque journée.';
 function notifBand(){
-  if(S.guest||!S.me||S.push!=='off') return '';
-  try{ const x=+localStorage.getItem('survivor-push-x')||0; if(now()-x<5*864e5) return ''; }catch(e){}
-  return `<div class="iband nband"><div class="ib-row"><span class="nb-ic">🔔</span><div class="ib-tx"><b>Active les notifications</b><span>Rappel avant l’heure limite et résultats</span></div><button class="ib-go" data-a="pushOn">Activer</button><button class="ib-x" data-a="pushX" aria-label="Fermer">✕</button></div></div>`;
+  if(S.guest||!S.me||!['off','install'].includes(S.push)) return '';
+  return `<button class="ntg" data-a="pushOn"><span class="ntg-ic">🔔</span><span class="ntg-t">Me prévenir si j’ai oublié de parier</span><span class="ntg-sw"></span></button>`;
 }
 function notifCard(){
   if(S.guest||!S.me) return '';
