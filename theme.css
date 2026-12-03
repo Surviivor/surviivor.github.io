@@ -1709,3 +1709,20 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .svo~.svx-th,.svx-th{}
 .svx-r,.svx-th{grid-template-columns:34px minmax(0,1fr) 26px 22px 58px}
 .svx-r.out{grid-template-columns:34px minmax(0,1fr) 26px 22px minmax(58px,auto)}
+
+/* Survivants : tableau par journée (journée ouverte) */
+.svt{margin-top:12px}
+.svt-th,.svt-r{display:grid;gap:4px;align-items:center}
+.svt-th{font:700 10px var(--title);letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.svt-th>span{text-align:center}.svt-th .svt-h1{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.svt-th em{font:600 9.5px var(--title);letter-spacing:.3px;font-style:normal;background:var(--bg);border-radius:6px;padding:3px 6px;white-space:nowrap;margin-right:2px}
+.svt-th .now{background:#F6C343;color:var(--on);border-radius:10px 10px 0 0;padding:6px 0 4px}
+.svt-r{border-bottom:1px solid var(--line)}.svt-r:last-child{border-bottom:0}
+.svt-nm{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0}.svt-nm .av{width:34px;height:34px;flex:none}
+.svt-nm b{min-width:0;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.svt-nm .toi{flex:none;margin-left:-2px}
+.svt-c{display:flex;justify-content:center;align-items:center}.svt-im{width:21px;height:21px;object-fit:contain}
+.svt-c.jk .svt-im{width:14px;height:14px}.svt-c.jk{gap:1px}
+.svt-n{font:700 12px var(--title);color:var(--muted)}
+.svt-now{align-self:stretch;display:flex;justify-content:center;align-items:center;background:#FDF3D6}
+.svt-r:last-child .svt-now{border-radius:0 0 10px 10px}
+.svt-ck{width:26px;height:26px;border-radius:50%;background:#EEEBE4;color:#8A8D93;display:flex;align-items:center;justify-content:center}.svt-ck svg{width:15px;height:15px}

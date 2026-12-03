@@ -1906,16 +1906,22 @@ function svOpenCard(c,r){
   const L=us.map(u=>{ const p=pickOf(u,lid,r.k); return {u, ok:!!p, p}; });
   const done=L.filter(x=>x.ok), todo=L.filter(x=>!x.ok);
   const lock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  const logoOfP=x=>{ const xs=pickSides(x.p).map(y=>pickSide(r,y)).filter(Boolean); return xs.map(y=>y.sd?logoTag(y.sd,'svx-lg'):'<b class="svo-n">N</b>').join(''); };
-  const row=(x,k)=>`<div class="svx-r svo ${k}">${avatarOf(x.u)}<span class="svx-nm"><b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b>${svPath(c,x.u,r,false)}</span><span class="svx-l">${x.ok&&(vis||x.u===S.me)?logoOfP(x):''}</span><span class="svx-pi ${k}">${k==='ok'?(vis||x.u===S.me?IC.check:lock):IC.clock}</span><span class="svx-sc">${k==='ok'?(vis||x.u===S.me?'':'caché'):''}</span></div>`;
-  const grp=(rows,k,t,ic)=>{ if(!rows.length) return ''; rows.sort((a,b)=>(b.u===S.me)-(a.u===S.me)||nameOf(a.u).localeCompare(nameOf(b.u)));
-    const key='svo'+lid+r.k+k, all=!!S.open[key], shown=all?rows:rows.slice(0,5);
-    return `<div class="svx-g"><span class="svx-gi"><span class="svx-pi ${k}">${ic}</span></span><b>${t}</b><em>${rows.length}</em></div>`+(n<2?'':`<div class="svx-th"><span></span><span class="c2">Déjà joués</span><span class="c3">Pari J${n}</span></div>`)+shown.map(x=>row(x,k)).join('')+(rows.length>5?`<button class="svx-more" data-a="toggle" data-v="${key}">${all?'Voir moins':'+ '+(rows.length-5)+' autre'+(rows.length-5>1?'s':'')}</button>`:''); };
+  const idx=c.rounds.indexOf(r), prev=c.rounds.slice(0,idx), K=Math.min(prev.length,4), off=prev.length-K, cols=prev.slice(off);
+  const cell=(rr,u)=>{ const xs=pickSides(pickOf(u,lid,rr.k)).map(y=>pickSide(rr,y)).filter(Boolean);
+    return `<span class="svt-c${xs.length>1?' jk':''}">${xs.length?xs.map(y=>y.sd?logoTag(y.sd,'svt-im'):'<b class="svt-n">N</b>').join(''):'<b class="svt-n">–</b>'}</span>`; };
+  const now=x=>{ if(!x.ok) return `<span class="svt-ck">${IC.clock}</span>`; if(!(vis||x.u===S.me)) return `<span class="svt-ck lk">${lock}</span>`;
+    const xs=pickSides(x.p).map(y=>pickSide(r,y)).filter(Boolean); return `<span class="svt-c${xs.length>1?' jk':''}">${xs.map(y=>y.sd?logoTag(y.sd,'svt-im'):'<b class="svt-n">N</b>').join('')}</span>`; };
+  const gc=`style="grid-template-columns:minmax(0,1fr) ${'28px '.repeat(K)}42px"`;
+  const rows=L.slice().sort((a,b)=>(b.ok-a.ok)||(b.u===S.me)-(a.u===S.me)||nameOf(a.u).localeCompare(nameOf(b.u)));
+  const key='svo'+lid+r.k, all=!!S.open[key], shown=all?rows:rows.slice(0,10);
+  const table=`<div class="svt"><div class="svt-th" ${gc}><span class="svt-h1">Survivants${off?`<em>‹ +${off}</em>`:''}</span>${cols.map(rr=>`<span>J${(c.info[rr.k]||{}).n||(c.rounds.indexOf(rr)+1)}</span>`).join('')}<span class="now">J${n}</span></div>`+
+    shown.map(x=>`<div class="svt-r" ${gc}><span class="svt-nm">${avatarOf(x.u)}<b>${esc(nameOf(x.u))}</b>${x.u===S.me?'<span class="toi">TOI</span>':''}</span>${cols.map(rr=>cell(rr,x.u)).join('')}<span class="svt-now">${now(x)}</span></div>`).join('')+
+    `</div>`+(rows.length>10?`<button class="svx-more" data-a="toggle" data-v="${key}">${all?'Voir moins':'+ '+(rows.length-10)+' autre'+(rows.length-10>1?'s':'')}</button>`:'');
   const meter=`<div class="svx-m">${done.map(()=>'<i class="pk"></i>').join('')}${todo.map(()=>'<i class="wt"></i>').join('')}</div>`;
   return `<div class="svx svo-c"><div class="svx-hd"><b>Journée ${n}</b><small class="svo-live"><i></i>Paris ouverts</small></div>
     <div class="svo-dl">${IC.clock}<span>${vis?'Paris':'Paris cachés'} jusqu'au ${fmtDT(r.deadline).replace(/\/\d{4}/,'')}</span></div>${meter}
     <div class="svo-sum"><b>${done.length}</b> / ${L.length} survivant${L.length>1?'s':''} ${done.length>1?'ont':'a'} parié</div>
-    ${grp(done,'ok','Ont parié',IC.check)}${grp(todo,'wt','Pas encore parié',IC.clock)}</div>`;
+    ${table}</div>`;
 }
 // parcours d'un joueur : un logo par journée jouée jusqu'à la journée r (incluse si cur)
 function svPath(c,u,r,cur){
