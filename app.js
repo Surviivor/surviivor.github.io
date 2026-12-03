@@ -1888,6 +1888,7 @@ function svRoundStatus(c,r){
     const rs=sds.map(o=>matchResult(lg,o.m)); const wi=sds.findIndex((o,i)=>rs[i]&&pickOk(lg,rs[i].r,o.x.p));
     const sh=sds[wi>=0?wi:0]; const ps=sh?pickSide(r,{m:sh.x.m,p:sh.x.p}):null;
     const sc=ps?(ps.sd?scoreFor(lg,ps):(matchScore(lg,ps.m).replace(/\s/g,'')||'')):'';
+    const tn=ps?(ps.sd?shortName(lg,ps.m,ps.sd).replace(/^Paris Saint[- ]Germain$/i,'PSG'):'Nul'):'';
     const logo=ps?(ps.sd?logoTag(ps.sd,'svx-lg'):`<span class="svx-nul">Nul</span>`):'';
     let k;
     if(done){ k=(ri.out||[]).includes(u)?'out':(ri.saved||[]).includes(u)?'life':'ok'; }
@@ -1895,7 +1896,7 @@ function svRoundStatus(c,r){
     else if(wi>=0) k='ok';
     else if(rs.every(Boolean)) k=(c.lives&&(c.lives[u]||0)>0)?'life':'out';
     else k='wt';
-    return {u,k,sc:raw?sc:'Pas de pari',logo:raw?logo:'',d:sh?t(sh.m.d):Infinity};
+    return {u,k,sc:raw?sc:'Pas de pari',tn:raw?tn:'',logo:raw?logo:'',d:sh?t(sh.m.d):Infinity};
   });
 }
 // journée ouverte : qui a déjà parié (choix cachés jusqu'à l'heure limite)
@@ -1906,7 +1907,7 @@ function svOpenCard(c,r){
   const done=L.filter(x=>x.ok), todo=L.filter(x=>!x.ok);
   const lock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const logoOfP=x=>{ const xs=pickSides(x.p).map(y=>pickSide(r,y)).filter(Boolean); return xs.map(y=>y.sd?logoTag(y.sd,'svx-lg'):'<b class="svo-n">N</b>').join(''); };
-  const row=(x,k)=>`<div class="svx-r svo ${k}">${avatarOf(x.u)}<b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b><span class="svx-l">${x.ok&&(vis||x.u===S.me)?logoOfP(x):''}</span><span class="svx-pi ${k}">${k==='ok'?(vis||x.u===S.me?IC.check:lock):IC.clock}</span><span class="svx-sc">${k==='ok'?(vis||x.u===S.me?'':'caché'):''}</span></div>`;
+  const row=(x,k)=>`<div class="svx-r svo pc ${k}">${avatarOf(x.u)}<b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b><span class="svx-pi ${k}">${k==='ok'?(vis||x.u===S.me?IC.check:lock):IC.clock}</span><span class="svx-sc">${k==='ok'?(vis||x.u===S.me?'':'caché'):''}</span>${svPath(c,x.u,r,x.ok&&(vis||x.u===S.me))}</div>`;
   const grp=(rows,k,t,ic)=>{ if(!rows.length) return ''; rows.sort((a,b)=>(b.u===S.me)-(a.u===S.me)||nameOf(a.u).localeCompare(nameOf(b.u)));
     const key='svo'+lid+r.k+k, all=!!S.open[key], shown=all?rows:rows.slice(0,5);
     return `<div class="svx-g"><span class="svx-gi"><span class="svx-pi ${k}">${ic}</span></span><b>${t}</b><em>${rows.length}</em></div>`+shown.map(x=>row(x,k)).join('')+(rows.length>5?`<button class="svx-more" data-a="toggle" data-v="${key}">${all?'Voir moins':'+ '+(rows.length-5)+' autre'+(rows.length-5>1?'s':'')}</button>`:''); };
@@ -1915,6 +1916,15 @@ function svOpenCard(c,r){
     <div class="svo-dl">${IC.clock}<span>${vis?'Paris':'Paris cachés'} jusqu'au ${fmtDT(r.deadline).replace(/\/\d{4}/,'')}</span></div>${meter}
     <div class="svo-sum"><b>${done.length}</b> / ${L.length} survivant${L.length>1?'s':''} ${done.length>1?'ont':'a'} parié</div>
     ${grp(done,'ok','Ont parié',IC.check)}${grp(todo,'wt','Pas encore parié',IC.clock)}</div>`;
+}
+// parcours d'un joueur : un logo par journée jouée jusqu'à la journée r (incluse si cur)
+function svPath(c,u,r,cur){
+  const lid=c.lg.id, idx=c.rounds.indexOf(r), rs=c.rounds.slice(0,cur?idx+1:idx); if(!rs.length) return '';
+  const cells=rs.map(rr=>{ const st=(c.info[rr.k]||{}).state; if(st==='after') return ''; const n=(c.info[rr.k]||{}).n||(c.rounds.indexOf(rr)+1);
+    const xs=pickSides(pickOf(u,lid,rr.k)).map(y=>pickSide(rr,y)).filter(Boolean);
+    const lg=xs.length?xs.map(x=>x.sd?logoTag(x.sd,'svp-im'):'<b class="svp-n">N</b>').join(''):'<b class="svp-n">–</b>';
+    return `<span class="svp-c ${rr===r?'now':''} ${xs.length>1?'jk':''}">${lg}<i>J${n}</i></span>`; }).join('');
+  return `<div class="svp">${cells}</div>`;
 }
 function svRoundCard(c,r){
   const lid=c.lg.id, ri=c.info[r.k]||{}, n=ri.n||(c.rounds.indexOf(r)+1), L=svRoundStatus(c,r);
@@ -1927,7 +1937,7 @@ function svRoundCard(c,r){
   G.forEach(([k,t])=>{ const rows=L.filter(x=>x.k===k).sort((a,b)=>(b.u===S.me)-(a.u===S.me)||(a.d-b.d)||nameOf(a.u).localeCompare(nameOf(b.u))); if(!rows.length) return;
     const key='svx'+lid+r.k+k, all=!!S.open[key], shown=all?rows:rows.slice(0,5);
     h+=`<div class="svx-g"><span class="svx-gi">${PIC[k]}</span><b>${t}</b><em>${rows.length}</em></div>`;
-    h+=shown.map(x=>`<div class="svx-r ${k}">${avatarOf(x.u)}<b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b><span class="svx-l">${x.logo}</span>${PIC[k]}<span class="svx-sc">${k==='wt'?'':esc(x.sc)}</span></div>`).join('');
+    h+=shown.map(x=>`<div class="svx-r pc ${k}">${avatarOf(x.u)}<b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b>${PIC[k]}<span class="svx-sc">${k==='wt'?esc(x.tn||''):esc([x.tn,x.sc].filter(Boolean).join(' '))}</span>${svPath(c,x.u,r,true)}</div>`).join('');
     if(rows.length>5) h+=`<button class="svx-more" data-a="toggle" data-v="${key}">${all?'Voir moins':'+ '+(rows.length-5)+' autre'+(rows.length-5>1?'s':'')}</button>`;
   });
   return h+`</div>`;
