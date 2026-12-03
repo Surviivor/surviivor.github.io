@@ -1910,7 +1910,7 @@ function svOpenCard(c,r){
   const row=(x,k)=>`<div class="svx-r svo ${k}">${avatarOf(x.u)}<span class="svx-nm"><b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b>${svPath(c,x.u,r,false)}</span><span class="svx-l">${x.ok&&(vis||x.u===S.me)?logoOfP(x):''}</span><span class="svx-pi ${k}">${k==='ok'?(vis||x.u===S.me?IC.check:lock):IC.clock}</span><span class="svx-sc">${k==='ok'?(vis||x.u===S.me?'':'caché'):''}</span></div>`;
   const grp=(rows,k,t,ic)=>{ if(!rows.length) return ''; rows.sort((a,b)=>(b.u===S.me)-(a.u===S.me)||nameOf(a.u).localeCompare(nameOf(b.u)));
     const key='svo'+lid+r.k+k, all=!!S.open[key], shown=all?rows:rows.slice(0,5);
-    return `<div class="svx-g"><span class="svx-gi"><span class="svx-pi ${k}">${ic}</span></span><b>${t}</b><em>${rows.length}</em></div>`+shown.map(x=>row(x,k)).join('')+(rows.length>5?`<button class="svx-more" data-a="toggle" data-v="${key}">${all?'Voir moins':'+ '+(rows.length-5)+' autre'+(rows.length-5>1?'s':'')}</button>`:''); };
+    return `<div class="svx-g"><span class="svx-gi"><span class="svx-pi ${k}">${ic}</span></span><b>${t}</b><em>${rows.length}</em></div>`+(n<2?'':`<div class="svx-th"><span></span><span class="c2">Déjà joués</span><span class="c3">Pari J${n}</span></div>`)+shown.map(x=>row(x,k)).join('')+(rows.length>5?`<button class="svx-more" data-a="toggle" data-v="${key}">${all?'Voir moins':'+ '+(rows.length-5)+' autre'+(rows.length-5>1?'s':'')}</button>`:''); };
   const meter=`<div class="svx-m">${done.map(()=>'<i class="pk"></i>').join('')}${todo.map(()=>'<i class="wt"></i>').join('')}</div>`;
   return `<div class="svx svo-c"><div class="svx-hd"><b>Journée ${n}</b><small class="svo-live"><i></i>Paris ouverts</small></div>
     <div class="svo-dl">${IC.clock}<span>${vis?'Paris':'Paris cachés'} jusqu'au ${fmtDT(r.deadline).replace(/\/\d{4}/,'')}</span></div>${meter}
@@ -1936,7 +1936,7 @@ function svRoundCard(c,r){
   let h=`<div class="svx"><div class="svx-hd"><b>Journée ${n}</b><small>${L.length} joueur${L.length>1?'s':''} au départ</small></div>${meter}`;
   G.forEach(([k,t])=>{ const rows=L.filter(x=>x.k===k).sort((a,b)=>(b.u===S.me)-(a.u===S.me)||(a.d-b.d)||nameOf(a.u).localeCompare(nameOf(b.u))); if(!rows.length) return;
     const key='svx'+lid+r.k+k, all=!!S.open[key], shown=all?rows:rows.slice(0,5);
-    h+=`<div class="svx-g"><span class="svx-gi">${PIC[k]}</span><b>${t}</b><em>${rows.length}</em></div>`;
+    h+=`<div class="svx-g"><span class="svx-gi">${PIC[k]}</span><b>${t}</b><em>${rows.length}</em></div>`+(k==='out'||n<2?'':`<div class="svx-th"><span></span><span class="c2">Déjà joués</span><span class="c3">Pari J${n}</span></div>`);
     h+=shown.map(x=>`<div class="svx-r ${k}">${avatarOf(x.u)}<span class="svx-nm"><b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b>${k==='out'?'':svPath(c,x.u,r,false)}</span><span class="svx-l">${x.logo}</span>${PIC[k]}<span class="svx-sc">${k==='wt'?'':esc(x.sc)}</span></div>`).join('');
     if(rows.length>5) h+=`<button class="svx-more" data-a="toggle" data-v="${key}">${all?'Voir moins':'+ '+(rows.length-5)+' autre'+(rows.length-5>1?'s':'')}</button>`;
   });
