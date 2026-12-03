@@ -1907,7 +1907,7 @@ function svOpenCard(c,r){
   const done=L.filter(x=>x.ok), todo=L.filter(x=>!x.ok);
   const lock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const logoOfP=x=>{ const xs=pickSides(x.p).map(y=>pickSide(r,y)).filter(Boolean); return xs.map(y=>y.sd?logoTag(y.sd,'svx-lg'):'<b class="svo-n">N</b>').join(''); };
-  const row=(x,k)=>`<div class="svx-r svo pc ${k}">${avatarOf(x.u)}<b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b><span class="svx-pi ${k}">${k==='ok'?(vis||x.u===S.me?IC.check:lock):IC.clock}</span><span class="svx-sc">${k==='ok'?(vis||x.u===S.me?'':'caché'):''}</span>${svPath(c,x.u,r,x.ok&&(vis||x.u===S.me))}</div>`;
+  const row=(x,k)=>`<div class="svx-r svo ${k}">${avatarOf(x.u)}<b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b><span class="svx-l">${x.ok&&(vis||x.u===S.me)?logoOfP(x):''}</span><span class="svx-pi ${k}">${k==='ok'?(vis||x.u===S.me?IC.check:lock):IC.clock}</span><span class="svx-sc">${k==='ok'?(vis||x.u===S.me?'':'caché'):''}</span>${svPath(c,x.u,r,false)}</div>`;
   const grp=(rows,k,t,ic)=>{ if(!rows.length) return ''; rows.sort((a,b)=>(b.u===S.me)-(a.u===S.me)||nameOf(a.u).localeCompare(nameOf(b.u)));
     const key='svo'+lid+r.k+k, all=!!S.open[key], shown=all?rows:rows.slice(0,5);
     return `<div class="svx-g"><span class="svx-gi"><span class="svx-pi ${k}">${ic}</span></span><b>${t}</b><em>${rows.length}</em></div>`+shown.map(x=>row(x,k)).join('')+(rows.length>5?`<button class="svx-more" data-a="toggle" data-v="${key}">${all?'Voir moins':'+ '+(rows.length-5)+' autre'+(rows.length-5>1?'s':'')}</button>`:''); };
@@ -1937,7 +1937,7 @@ function svRoundCard(c,r){
   G.forEach(([k,t])=>{ const rows=L.filter(x=>x.k===k).sort((a,b)=>(b.u===S.me)-(a.u===S.me)||(a.d-b.d)||nameOf(a.u).localeCompare(nameOf(b.u))); if(!rows.length) return;
     const key='svx'+lid+r.k+k, all=!!S.open[key], shown=all?rows:rows.slice(0,5);
     h+=`<div class="svx-g"><span class="svx-gi">${PIC[k]}</span><b>${t}</b><em>${rows.length}</em></div>`;
-    h+=shown.map(x=>`<div class="svx-r pc ${k}">${avatarOf(x.u)}<b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b>${PIC[k]}<span class="svx-sc">${k==='wt'?esc(x.tn||''):esc([x.tn,x.sc].filter(Boolean).join(' '))}</span>${svPath(c,x.u,r,true)}</div>`).join('');
+    h+=shown.map(x=>`<div class="svx-r ${k}">${avatarOf(x.u)}<b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b><span class="svx-l">${x.logo}</span>${PIC[k]}<span class="svx-sc">${k==='wt'?'':esc(x.sc)}</span>${k==='out'?'':svPath(c,x.u,r,false)}</div>`).join('');
     if(rows.length>5) h+=`<button class="svx-more" data-a="toggle" data-v="${key}">${all?'Voir moins':'+ '+(rows.length-5)+' autre'+(rows.length-5>1?'s':'')}</button>`;
   });
   return h+`</div>`;

@@ -1689,3 +1689,4 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .svp-n{font-size:10px;color:var(--muted)}
 .svx-r.out .svp-c{opacity:.55}.svx-r.out .svp-im{filter:grayscale(1)}
 .svx-r.pc .svx-sc{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.svx-r{row-gap:4px}.svx-r .svp{margin-left:43px}
