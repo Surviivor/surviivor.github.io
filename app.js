@@ -800,7 +800,7 @@ const A = {
       // mode joker : 2 équipes de 2 matchs différents
       const sides=pickSides(cur), i=sides.findIndex(x=>x.m===mk&&x.p===p);
       let nx;
-      if(i>=0){ if(sides.length<2) return; nx=[sides[1-i]]; }
+      if(i>=0){ if(sides.length<2){ if(t(r.deadline)<=now()) return; S.view.jk=null; return writeMe({picks:{[lid]:{[rk]:null}}}).then(()=>toast('Choix annulé.')); } nx=[sides[1-i]]; }
       else if(!sides.length) nx=[{m:mk,p}];
       else if(sides.length===1){ if(sides[0].m===mk) nx=[{m:mk,p}]; else nx=[sides[0],{m:mk,p}]; }
       else { if(sides[0].m===mk) nx=[{m:mk,p},sides[1]]; else if(sides[1].m===mk) nx=[sides[0],{m:mk,p}]; else nx=[sides[0],{m:mk,p}]; }
@@ -808,7 +808,7 @@ const A = {
       S.view.jk=lid+'|'+rk;
       return writeMe({picks:{[lid]:{[rk]:doc}}}).then(()=>toast(nx.length===2?'Joker utilisé : 2 équipes choisies !':'Choisis ta 2e équipe (dans un autre match).'));
     }
-    if(cur && cur.m===mk && cur.p===p) return;
+    if(cur && cur.m===mk && cur.p===p){ if(t(r.deadline)<=now()) return; return writeMe({picks:{[lid]:{[rk]:null}}}).then(()=>toast('Choix annulé.')); }
     S.view.invHint=lid+'|'+rk;
     // il change d'avis → on lui suggère sa Double chance (si dispo)
     if(cur && jokerOn(c.lg) && !jokerRound(lid,S.me)) S.view.jkHint=lid+'|'+rk;

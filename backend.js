@@ -160,6 +160,7 @@ async function writePicks(uid, picks) {
   const batch = writeBatch(fs); let n = 0;
   for (const [lid, rounds] of Object.entries(picks || {})) {
     for (const [rk, pk] of Object.entries(rounds || {})) {
+      if (pk === null) { batch.delete(doc(fs, 'picks', pickId(lid, rk, uid))); n++; continue; }
       if (!pk) continue;
       batch.set(doc(fs, 'picks', pickId(lid, rk, uid)), { uid, league: lid, round: rk, m: pk.m || null, p: pk.p, m2: pk.m2 || null, p2: pk.p2 || null, j: !!(pk.j && pk.m2), ...(Array.isArray(pk.g) ? { g: pk.g.map(x => ({ m: x.m, p: x.p })) } : {}), at: pk.at || new Date().toISOString() });
       n++;
