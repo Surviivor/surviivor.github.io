@@ -1932,3 +1932,7 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .h2-c1 i{width:42px;height:42px;border-radius:50%;background:var(--on);color:var(--yel);display:flex;align-items:center;justify-content:center}.h2-c1 i svg{width:18px;height:18px}
 .h2-c1.ok{background:#DDF3E5;color:#2E8B57;padding:12px 22px;box-shadow:none}
 .h2-hero .h2-sl{padding-bottom:44px}
+.mp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.mp-top .mp-nm{min-width:0}
+.mp-crn{width:26px;height:26px;border-radius:50%;background:var(--yel);display:flex;align-items:center;justify-content:center;flex:none}.mp-crn .crw{width:13px;height:10px}.mp-crn .crw path{fill:#16181D}
+.mp-lot{display:flex;align-items:center;gap:5px;font-size:13.5px;color:#8A6410;margin-top:4px}.mp-lot b{font:700 14px var(--title);color:var(--on)}.mp-lot .crw{width:13px;height:10px}.mp-lot .crw path{fill:#E2B04A}
+.mp-lot+.mp-row{margin-top:10px}
