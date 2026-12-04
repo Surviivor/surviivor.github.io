@@ -1864,3 +1864,4 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .pzp-l{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pzp-c{display:flex;align-items:center;gap:8px;background:#FDF3D6;border:0;border-radius:12px;padding:6px 10px;cursor:pointer;color:var(--on)}
 .pzp-c .ltitle{display:flex;align-items:flex-end;gap:4px}.pzp-c .ltitle .wm{height:10px;width:auto;display:block}.pzp-c .ltitle .wm.x{height:9px}.pzp-c .ltitle .rest{font:700 12px/1 var(--title)}.pzp-c em{font:700 13px var(--title);font-style:normal}
 .pzp-c .ltitle .rest{transform:translateY(-.08em)}
+.pf-hero+.pq-ring{margin-top:14px}

@@ -2579,6 +2579,7 @@ function viewProfil(){
   const me=S.players[S.me]||{}; const name=nameOf(S.me);
   const row=(act,ic,bg,col,t,sub,cls='',extra='')=>`<button class="pf-it ${cls}" data-a="${act}" ${extra}><span class="pf-ic" style="background:${bg};color:${col}">${ic}</span><span class="pf-tx">${t}${sub?`<small>${sub}</small>`:''}</span><em>›</em></button>`;
   let h=`<div class="ptitle">${titleImg('title-profil.png','PROFIL')}</div>`+(S.guest?avatarBand():'');
+  h+=`<div class="pf-hero"><button class="pf-av" data-a="photoMenu" aria-label="Changer la photo"><img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(name))}" alt=""><i>${I.cam}</i></button><div class="pf-id"><b>${esc(name)}</b>${S.email?`<small>${esc(S.email)}</small>`:''}${S.isOwner?`<span class="pf-chip">${I.shield}ADMIN</span>`:''}</div><button class="pf-ed" data-a="editName" aria-label="Modifier le nom">${I.edit}</button></div>`;
   if(!S.guest){ const pst=S.push, inst0=installCard('profil');
     const dPh=!!me.avatar, dIn=isStandalone()||!!me.pwa, dNt=pst==='on';
     const n=[dPh,dIn,dNt].filter(Boolean).length, pc=Math.round(n*100/3), C0=94.25, arc=Math.round(pc*C0)/100;
@@ -2590,7 +2591,6 @@ function viewProfil(){
       +q(IC.phone,'#FDF3D6','Installe le raccourci','<span class="wm-txt nowm">Survivor</span> en 1 clic','Ajouter',dIn,(!isIOS()&&installEvt)?'install':'toggle',(!isIOS()&&installEvt)?'':'pfInst')
       +q(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.5V11a6 6 0 0 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>`,'#FDECE9','Active les rappels',nSub,pst==='install'?'':nBtn,dNt,'pushOn');
       if(!dIn && S.open.pfInst && inst0) h+=`<div style="margin-top:8px">${inst0}</div>`; } }
-  h+=`<div class="pf-hero"><button class="pf-av" data-a="photoMenu" aria-label="Changer la photo"><img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(name))}" alt=""><i>${I.cam}</i></button><div class="pf-id"><b>${esc(name)}</b>${S.email?`<small>${esc(S.email)}</small>`:''}${S.isOwner?`<span class="pf-chip">${I.shield}ADMIN</span>`:''}</div><button class="pf-ed" data-a="editName" aria-label="Modifier le nom">${I.edit}</button></div>`;
   if(S.mode==='demo') h+=`<div class="card" style="font-size:14px;line-height:1.5;margin-top:14px"><b>Site de test.</b> Nouveau design avec des données fictives : rien n'est enregistré.</div>`;
   if(S.readOnly) h+=`<div class="card" style="background:var(--brand-soft);font-size:14px;line-height:1.5;margin-top:14px"><b>Lecture seule.</b> Pour jouer, l'organisateur doit t'inviter sur le site avec le rôle Éditeur.</div>`;
   if(!S.guest && S.mode!=='demo' || S.mode==='demo'){ const st=refStock(), refs=refsOf(S.me), ok=refs.filter(([,p])=>hasAnyPick(p)).length, op=!!S.open.pfRef;
