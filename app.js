@@ -2413,14 +2413,15 @@ function viewAdmin(){
   if(owner || !mineL.length){
     const d=new Date(now()+864e5); d.setHours(20,0,0,0);
     const k=S.view.newCat, cc=cat(k);
-    h+=`<div class="card"><div class="ctitle" style="margin-bottom:18px">Créer une ligue</div>
+    const ncOpen=!owner||!!S.open.newL;
+    h+=`<div class="card nl-card ${ncOpen?'open':''}">${owner?`<button class="nl-tg" data-a="toggle" data-v="newL"><span class="ctitle">Créer une ligue</span>${I.chev}</button>`:`<div class="ctitle" style="margin-bottom:18px">Créer une ligue</div>`}${ncOpen?`<div class="nl-b">
       <label class="f">Nom</label>${pfxInput('nl-name','','','Ligue des potes', (cc.mode==='pick'&&S.view.newFmt==='points')?'oneshot':(cc.mode==='pick'&&S.view.newFmt==='grill')?'grill':(cc.mode==='pick'&&S.view.newMerguez)?'merguez':'survivor')}
       <label class="f fbig">Catégories</label><div class="chips in">${Object.entries(CATS).filter(([kk])=>!HIDDEN_CATS.includes(kk)).map(([kk,v])=>`<button class="chip ${kk===k?'on':''}" data-a="newCat" data-v="${kk}">${esc(v.label)}</button>`).join('')}</div>
       <div class="help" style="margin:0">${cc.mode==='pick'&&S.view.newFmt==='grill'?'Chaque joueur fait sa grille de pronos à chaque journée.':cc.mode==='pick'?`Chaque joueur choisit UN seul match par journée et parie dessus. Interdit de reprendre une équipe déjà jouée.${cc.draw&&S.view.newFmt!=='points'&&!S.view.newMerguez?' Le match nul peut être parié.':''}`:'Chaque question oppose 2 options : ceux qui votent comme la minorité sont éliminés.'}</div>
       ${cc.mode==='pick'?fmtBlock(S.view.newFmt,'newFmt',null,POINTS_N,false,{gN:S.view.g_gN,target:S.view.g_target,gDraw:S.view.g_gDraw,gRep:S.view.g_gRep}):''}
       ${cc.mode==='pick'&&S.view.newFmt!=='grill'?optionsBlock({merguez:S.view.newMerguez&&S.view.newFmt!=='points',lastRule:S.view.newLast,lives:S.view.newLives,joker:S.view.newJoker,sabotage:S.view.newSabotage,redLantern:S.view.newLantern,picksVis:S.view.newVis},S.view.newFmt==='points','newLives',null,false):''}
       <label class="f">Fin des inscriptions (date + heure)</label><div class="row2"><input class="in" type="date" id="nl-date" value="${dateIn(d)}"><input class="in" type="time" id="nl-time" value="20:00"></div>
-      <button class="btn pop full" style="margin-top:18px" data-a="createLeague">CRÉER LA LIGUE</button></div>`;
+      <button class="btn pop full" style="margin-top:18px" data-a="createLeague">CRÉER LA LIGUE</button></div>`:''}</div>`;
   }
   if(owner){ const LL=Object.values(S.leagues).filter(l=>shownL(l.id)).map(l=>C(l.id)).filter(Boolean);
     const winOf=c=>[...c.winners,...(c.lastRule==='wins'?c.lasts:[])];
