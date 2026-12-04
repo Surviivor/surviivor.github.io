@@ -1866,3 +1866,4 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .pzp-c .ltitle .rest{transform:translateY(-.08em)}
 .pf-hero+.pq-ring{margin-top:14px}
 .nl-tg{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:0;padding:0;cursor:pointer;color:var(--on)}.nl-tg svg{width:18px;height:18px;transition:.2s}.nl-card.open .nl-tg svg{transform:rotate(180deg)}.nl-card.open .nl-b{margin-top:18px}
+.h2-md{display:flex;align-items:center;gap:3px}.h2-md .crw{width:11px;height:8px}.h2-md .crw path{fill:#C99200}
