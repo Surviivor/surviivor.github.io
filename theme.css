@@ -1889,3 +1889,11 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .aw-n .ltitle .rest{transform:translateY(-.14em)!important}.aw-n .ltitle .wm.x{height:12px!important}
 .aw-r{align-items:flex-start}.aw-rr{margin-top:-1px}
 .h2-cn .ltitle .rest{transform:translateY(-.08em)!important}
+/* Comment on joue : même style que les boutons au-dessus */
+.h2-how .how-card{border-radius:18px}.h2-how .how-tg{position:relative;justify-content:center!important;min-height:52px;padding:0 40px!important}
+.h2-how .how-l{display:inline-flex;align-items:center;gap:10px;font:600 14px var(--bold)!important;letter-spacing:0;text-transform:none}
+.h2-how .how-l .ic{width:20px;height:20px}
+.h2-how .how-tg>svg:last-child{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:18px;height:18px}
+.h2-how .how-card.open .how-tg>svg:last-child{transform:translateY(-50%) rotate(180deg)}
+.h2-how .how-card:not(.open) .how{padding:0!important;margin:0!important}.h2-how .how-card:not(.open){padding:0!important;min-height:0}
+.h2-how .how-tg{width:100%;display:flex!important;align-items:center;margin:0!important;background:none;border:0}
