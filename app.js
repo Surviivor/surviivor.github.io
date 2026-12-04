@@ -1267,7 +1267,7 @@ function homeHero(all){
     const faces=c.mem.slice(0,3).map(u=>`<span class="h2-fc"><img src="${(S.players[u]||{}).avatar?blobUrl(S.players[u].avatar):DEFAULT_AVATAR}" alt=""></span>`).join('');
     const cta=mine?`<button class="h2-c1 ok" data-a="open" data-v="${lg.id}">Inscrit ✓</button>`:`<button class="h2-c1" data-a="join" data-v="${lg.id}">Je m’inscris<i>${ARR}</i></button>`;
     return `<div class="h2-sl"><div class="h2-cv" data-a="open" data-v="${lg.id}">${coverHtml(lg)}</div><div class="h2-sh"></div><div class="h2-sb e1">
-      <span class="h2-nl">Nouvelles ligues</span>
+      <span class="h2-nl">Nouvelle ligue</span>
       <div class="h2-tt" data-a="open" data-v="${lg.id}">${whiteTitle(lg.name)}</div>
       <div class="h2-chips"><span>⏱ ${esc(when)}</span><span class="h2-ins">${faces?`<span class="h2-fcs">${faces}</span>`:''}${c.mem.length?`${c.mem.length} inscrit${c.mem.length>1?'s':''}`:'Sois le premier'}</span>${lot?`<span class="h2-lot">${CROWN_S}${esc(lot)}</span>`:''}</div>
       ${cta}</div></div>`; }).join('');
