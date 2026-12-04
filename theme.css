@@ -1915,3 +1915,7 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .h2-mr{grid-template-columns:44px minmax(0,1fr) auto}
 .h2-gbw{max-width:122px}.h2-gc .h2-p{padding:3px 7px}
 .h2-gba{background:#E6E0D3;color:var(--on)}
+.h2-sec3{margin-bottom:10px}
+.h2-pills2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.h2-pills2 .h2-enjeu{padding:4px 11px;font-size:12.5px;height:30px}.h2-pills2 .zp{height:30px}
+.h2-pills2 .h2-enjeu,.h2-pills2 .zp{order:0}
