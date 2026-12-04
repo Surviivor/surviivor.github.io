@@ -816,6 +816,8 @@ const A = {
   },
   toggle(v){ S.open[v]=!S.open[v]; render(); },
   fvc(v){ S.view.fvc=v; render(); },
+  rewardOn(v){ if(!S.isOwner) return; writeLeague(v,{rewardedAt:new Date().toISOString()}).then(()=>toast('Gagnant marqué comme récompensé.')); },
+  rewardOff(v){ if(!S.isOwner) return; writeLeague(v,{rewardedAt:null}).then(()=>toast('Marquage annulé.')); },
   vote(v){ if(S.guest) return window.survivorLogin&&window.survivorLogin('Connecte-toi pour voter.'); const [pid,a]=v.split('|'); const rec={poll:pid,uid:S.me,a:+a,at:Date.now()};
     S.votes[pid+'__'+S.me]=rec; render();
     if(S.mode!=='demo') db.doc('votes/'+pid+'__'+S.me).set(rec).catch(e=>handleErr(e)); },
@@ -1327,6 +1329,8 @@ function homeMatches(myL){
   const grp=(l,lab)=>l.length?`<div class="h2-dh">${lab}</div>`+l.map(row).join(''):'';
   return `<div class="h2-sec"><b>Mes matchs</b></div><div class="h2-mw">${grp(done,'Résultats')}${grp(live,'En direct')}${grp(up,'À venir')}</div>`;
 }
+const CROWN_S='<svg class="crw" viewBox="0 0 48 34" aria-hidden="true"><path d="M3 9.5c-.6-2.6 2.2-4.4 4.3-2.8l6.2 4.7c1.5 1.1 3.6.9 4.8-.5l4.4-5.2c1.3-1.5 3.6-1.5 4.9 0l4.4 5.2c1.2 1.4 3.3 1.6 4.8.5l6.2-4.7c2.1-1.6 4.9.2 4.3 2.8L39.1 30.6c-.3 1.5-1.6 2.4-3.1 2.4H12c-1.5 0-2.8-.9-3.1-2.4z" fill="#F2B84B"/></svg>';
+const lotOf = lg => { const v=prizeValOf(lg), p=prizeOf(lg); return v||p||''; };
 // --- Mes classements
 function homeRanks(myL){
   if(S.guest) return '';
@@ -1344,7 +1348,7 @@ function homeRanks(myL){
       const order=[...(out?[]:[S.me]), ...an.filter(u=>u!==S.me), ...c.mem.filter(u=>!an.includes(u))];
       line=`<div class="h2-trk h2sv">${order.slice(0,24).map(u=>`<i class="${an.includes(u)?'a':''}"></i>`).join('')}</div><span class="h2-lbl"><b>${a}</b> / ${n} en vie</span>`;
       body=`<div class="h2-svs">${an.slice(0,16).map(u=>avatarOf(u)).join('')}</div>`; }
-    return `<div class="h2-clr ${out?'out':''} ${open?'open':''}"><button class="h2-clh" data-a="toggle" data-v="${key}"><span class="h2-r1"><span class="h2-cn">${h2Title(lg,false)}</span><span class="h2-rr">${right}<span class="h2-chv">${HCHV}</span></span></span><span class="h2-l2">${line}</span></button>
+    return `<div class="h2-clr ${out?'out':''} ${open?'open':''}"><button class="h2-clh" data-a="toggle" data-v="${key}"><span class="h2-r1"><span class="h2-cn">${h2Title(lg,false)}</span>${lotOf(lg)&&!out?`<span class="h2-lot">${CROWN_S}${esc(lotOf(lg))}</span>`:''}<span class="h2-rr">${right}<span class="h2-chv">${HCHV}</span></span></span><span class="h2-l2">${line}</span></button>
       ${open?`<div class="h2-clb">${body}<button class="h2-full" data-a="open" data-v="${lg.id}">Classement complet →</button></div>`:''}</div>`; };
   return `<div class="h2-sec"><b>Mes classements</b></div><div class="h2-cl">${L.map(row).join('')}</div>`;
 }
@@ -2404,6 +2408,17 @@ function viewAdmin(){
       <label class="f">Fin des inscriptions (date + heure)</label><div class="row2"><input class="in" type="date" id="nl-date" value="${dateIn(d)}"><input class="in" type="time" id="nl-time" value="20:00"></div>
       <button class="btn pop full" style="margin-top:18px" data-a="createLeague">CRÉER LA LIGUE</button></div>`;
   }
+  if(owner){ const LL=Object.values(S.leagues).filter(l=>shownL(l.id)).map(l=>C(l.id)).filter(Boolean);
+    const winOf=c=>[...c.winners,...(c.lastRule==='wins'?c.lasts:[])];
+    const todo=LL.filter(c=>c.status==='finished'&&winOf(c).length&&!c.lg.rewardedAt), rest=LL.filter(c=>!todo.includes(c));
+    const ord={live:0,upcoming:1,finished:2}; rest.sort((a,b)=>ord[a.status]-ord[b.status]||(!!a.lg.rewardedAt-!!b.lg.rewardedAt));
+    const sub=c=>{ if(c.status==='upcoming') return `À venir · ${esc(startsIn(c.lg.startAt)).toLowerCase()}`;
+      if(c.status==='live') return c.points?`En cours · leader ${esc(c.ranking[0]?nameOf(c.ranking[0].u):'–')} ${c.ranking[0]?c.ranking[0].pts:0} / ${c.N} pts`:`En cours · ${aliveNow(c).length} survivant${aliveNow(c).length>1?'s':''}`;
+      const w=winOf(c).map(u=>esc(nameOf(u))).join(' & ')||'—'; return c.lg.rewardedAt?`🏆 ${w} · récompensé le ${new Date(c.lg.rewardedAt).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})}`:`🏆 <b>${w}</b> a gagné`; };
+    const row=c=>{ const lot=lotOf(c.lg), isT=todo.includes(c);
+      const act=isT?`<button class="aw-b" data-a="rewardOn" data-v="${c.lg.id}">Récompensé ✓</button>`:c.lg.rewardedAt?`<button class="aw-ok" data-a="rewardOff" data-v="${c.lg.id}">✓ Récompensé</button>`:c.status==='finished'?`<span class="aw-m">Terminée</span>`:'';
+      return `<div class="aw-r ${isT?'win':''} ${c.lg.rewardedAt?'done':''}"><div class="aw-l"><div class="aw-n" data-a="open" data-v="${c.lg.id}">${h2Title(c.lg,false)}</div><small>${sub(c)}</small></div><div class="aw-rr">${lot?`<span class="h2-lot">${CROWN_S}${esc(lot)}</span>`:''}${act}</div></div>`; };
+    h+=`<div class="card aw"><div class="aw-h"><b>Suivi des ligues & gagnants</b>${todo.length?`<span class="aw-red">${todo.length}</span>`:''}</div>${todo.map(row).join('')}${rest.map(row).join('')}</div>`; }
   if(mineL.length){
     if(owner){ const PL=Object.values(S.players), n=PL.length, inst=PL.filter(p=>p.pwa).length, ph=PL.filter(p=>p.avatar).length;
       h+=`<div class="card adst"><b>📊 Joueurs</b><div class="adst-g"><div><em>${n}</em><span>comptes</span></div><div><em>${inst}</em><span>appli installée</span></div><div><em>${ph}</em><span>avec photo</span></div></div><small>« Appli installée » = joueurs qui ont ouvert Survivor depuis l'icône de leur écran d'accueil (comptés depuis le 29/11).</small></div>`;
@@ -2653,9 +2668,10 @@ function render(){ if(!pwaMarked && S.me && !S.guest) setTimeout(markPwa,0);
   const todo=countTodo();
   const tabs=[['ligues','Ligues',I.trophy],['paris','Mes paris',I.paris],['sondage','Feedback',IC.qmark],['admin',S.isOwner?'Admin':'Ma ligue',S.isOwner?I.gear:I.plus],['profil','Profil',I.user]];
   const ptodo=pollTodo();
+  const rwTodo=S.isOwner?Object.values(S.leagues).filter(l=>!l.rewardedAt&&shownL(l.id)).map(l=>C(l.id)).filter(c=>c&&c.status==='finished'&&(c.winners.length||(c.lastRule==='wins'&&c.lasts.length))).length:0;
   app.innerHTML=deEmoji((S.mode==='demo'?`<div class="demo"><span><b>MODE DÉMO</b> · données fictives, rien n'est enregistré.</span></div>`:'')+
     (S.stale?`<div class="demo">⚠️ <span>Connexion lente : les données peuvent ne pas être à jour.</span><button class="demo-btn" data-a="reload">Réessayer</button></div>`:'')+
-    (()=>{ if(S.verdict===undefined){ S.verdict=findVerdict(); } return S.verdict?verdictHtml(S.verdict):''; })()+(S.recap?recapHtml(S.recap):'')+`<div class="page">${body}</div><nav class="bottom">${tabs.map(([k,l,ic])=>`<button class="${v.tab===k?'on':''}" data-a="tab" data-v="${k}">${ic}${l}${k==='paris'&&todo?`<span class="nbadge">${todo}</span>`:''}${k==='sondage'&&ptodo?`<span class="nbadge">${ptodo}</span>`:''}</button>`).join('')}</nav>`);
+    (()=>{ if(S.verdict===undefined){ S.verdict=findVerdict(); } return S.verdict?verdictHtml(S.verdict):''; })()+(S.recap?recapHtml(S.recap):'')+`<div class="page">${body}</div><nav class="bottom">${tabs.map(([k,l,ic])=>`<button class="${v.tab===k?'on':''}" data-a="tab" data-v="${k}">${ic}${l}${k==='paris'&&todo?`<span class="nbadge">${todo}</span>`:''}${k==='admin'&&rwTodo?`<span class="nbadge">${rwTodo}</span>`:''}${k==='sondage'&&ptodo?`<span class="nbadge">${ptodo}</span>`:''}</button>`).join('')}</nav>`);
   Object.entries(keep).forEach(([id,val])=>{ const el=document.getElementById(id); if(el&&el.type!=='file') el.value=val; });
   if(focusId){ const el=document.getElementById(focusId); if(el) el.focus(); }
   wmify(app);

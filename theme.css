@@ -1838,3 +1838,20 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .h2-gb{display:flex;gap:6px;align-items:flex-start;justify-content:flex-end}
 .h2-gc{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}.h2-gc .h2-p{padding:3px 8px}
 .h2-p.pt{background:#FDF3D6;color:#8A6410}.h2-p.sv{background:var(--bg);color:var(--on)}
+/* lots */
+.h2-lot{display:inline-flex;align-items:center;gap:4px;background:#FDF3D6;color:var(--on);border-radius:10px;padding:2px 8px;font:700 12px var(--title);white-space:nowrap;flex:none}.crw{width:15px;height:11px;flex:none}
+.h2-r1 .h2-lot{margin-right:auto;margin-left:2px}.h2-r1{justify-content:flex-start}.h2-r1 .h2-rr{margin-left:auto}
+/* admin suivi */
+.aw{padding:6px 14px 6px}.aw-h{display:flex;align-items:center;justify-content:space-between;padding:8px 0}.aw-h b{font:700 16px var(--title)}.aw-red{background:#D9432F;color:#fff;border-radius:10px;padding:1px 8px;font:700 12px var(--title)}
+.aw-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.aw-r.win{background:#FDF3D6;margin:0 -14px;padding:10px 14px}.aw-r.done{opacity:.65}
+.aw-l{min-width:0}.aw-n{cursor:pointer}.aw-n .ltitle{display:flex;align-items:center;gap:5px}.aw-n .ltitle .wm{height:11px;width:auto}.aw-n .ltitle .wm.x{height:9px}.aw-n .ltitle .rest{font:700 14px var(--title);text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw-l small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}.aw-l small b{color:var(--on)}
+.aw-rr{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.aw-b{background:var(--on);color:#fff;border:0;border-radius:9px;padding:4px 9px;font:700 11.5px var(--bold);white-space:nowrap;cursor:pointer}
+.aw-ok{background:none;border:0;padding:0;font:600 11.5px var(--bold);color:#2E8B57;cursor:pointer;white-space:nowrap}.aw-m{font-size:11px;color:var(--muted);white-space:nowrap}
+/* titre du bandeau : nom et type de même hauteur */
+.h2-tt .ltitle .wm{height:22px!important}.h2-tt .ltitle .wm.x{height:19px!important}.h2-tt .ltitle .rest{font-size:30px!important;line-height:1}
+.aw-n .ltitle{align-items:flex-end}.aw-n .ltitle .wm{display:block}.aw-n .ltitle .rest{transform:translateY(-.2em)}
+.h2-tt .ltitle .rest{font-size:28px!important}
+.aw-n .ltitle{align-items:flex-end}.aw-n .ltitle .wm{height:13px}.aw-n .ltitle .wm.x{height:11px}.aw-n .ltitle .rest{font-size:15px;line-height:1;transform:translateY(.05em)}
