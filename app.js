@@ -1248,7 +1248,7 @@ setInterval(()=>{ const s=document.querySelector('.h2-hero .h2-sc'); if(!s||Date
 function homeBar(){
   const me=S.players[S.me]||{}, nm=nameOf(S.me);
   const av=S.guest?'':`<button class="h2-av" data-a="tab" data-v="profil" aria-label="Profil"><img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(nm))}" alt=""></button>`;
-  const hi=S.guest?`<div class="h2-hi"><small>Bienvenue sur</small><b>Survivor</b></div>`:`<div class="h2-hi"><small>Salut,</small><b>${esc(nm)}</b></div>`;
+  const hi=S.guest?`<div class="h2-hi"><small>Bienvenue sur</small><span class="h2-logo g">${WM('survivor',true)}</span></div>`:`<div class="h2-hi"><small>Salut,</small><b>${esc(nm)}</b></div>`;
   const right=S.guest?`<button class="btn sm brand" data-a="tab" data-v="profil">Se connecter</button>`:`<span class="h2-logo">${WM('survivor',true)}</span>`;
   return `<div class="h2-bar">${av}${hi}${right}</div>`;
 }
