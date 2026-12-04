@@ -1261,13 +1261,16 @@ function ruleLine(c){ const lg=c.lg, pz=prizeOf(lg), win=pz?`remporte <b>${esc(p
 function homeHero(all){
   const up=all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt));
   if(!up.length) return '';
-  const sl=up.map(c=>{ const lg=c.lg, mine=isMember(lg.id);
+  const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const sl=up.map(c=>{ const lg=c.lg, mine=isMember(lg.id), lot=lotOf(lg), d=new Date(t(lg.startAt));
+    const when=(()=>{ const dd=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5); const j=dd===0?'Aujourd’hui':dd===1?'Demain':d.toLocaleDateString('fr-FR',{weekday:'long'}); return j.charAt(0).toUpperCase()+j.slice(1)+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); })();
     const faces=c.mem.slice(0,3).map(u=>`<span class="h2-fc"><img src="${(S.players[u]||{}).avatar?blobUrl(S.players[u].avatar):DEFAULT_AVATAR}" alt=""></span>`).join('');
-    const cta=mine?`<button class="h2-cta ok" data-a="open" data-v="${lg.id}">Inscrit ✓</button>`:`<button class="h2-cta" data-a="join" data-v="${lg.id}">Je m’inscris${HCHV}</button>`;
-    return `<div class="h2-sl"><div class="h2-cv" data-a="open" data-v="${lg.id}">${coverHtml(lg)}</div><div class="h2-sh"></div><div class="h2-sb">
-      <span class="h2-kick">Coup d’envoi dans <b class="hk" data-t="${t(lg.startAt)}">${kickText(t(lg.startAt))}</b></span>
-      <div class="h2-tt" data-a="open" data-v="${lg.id}">${whiteTitle(lg.name)}</div><p>${ruleLine(c)}</p>
-      <div class="h2-f">${faces?`<span class="h2-fcs">${faces}</span>`:''}<span>${c.mem.length?`${c.mem.length} inscrit${c.mem.length>1?'s':''}`:'Sois le premier inscrit'}</span>${cta}</div></div></div>`; }).join('');
+    const cta=mine?`<button class="h2-c1 ok" data-a="open" data-v="${lg.id}">Inscrit ✓</button>`:`<button class="h2-c1" data-a="join" data-v="${lg.id}">Je m’inscris<i>${ARR}</i></button>`;
+    return `<div class="h2-sl"><div class="h2-cv" data-a="open" data-v="${lg.id}">${coverHtml(lg)}</div><div class="h2-sh"></div><div class="h2-sb e1">
+      <span class="h2-nl">Nouvelles ligues</span>
+      <div class="h2-tt" data-a="open" data-v="${lg.id}">${whiteTitle(lg.name)}</div>
+      <div class="h2-chips"><span>⏱ ${esc(when)}</span><span class="h2-ins">${faces?`<span class="h2-fcs">${faces}</span>`:''}${c.mem.length?`${c.mem.length} inscrit${c.mem.length>1?'s':''}`:'Sois le premier'}</span>${lot?`<span class="h2-lot">${CROWN_S}${esc(lot)}</span>`:''}</div>
+      ${cta}</div></div>`; }).join('');
   return `<div class="h2-hero"><div class="h2-sc">${sl}</div>${up.length>1?`<div class="h2-dots">${up.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
 }
 // --- Mes ligues en cours : cartes photo qui défilent

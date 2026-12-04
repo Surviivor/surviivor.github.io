@@ -1919,3 +1919,16 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .h2-pills2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .h2-pills2 .h2-enjeu{padding:4px 11px;font-size:12.5px;height:30px}.h2-pills2 .zp{height:30px}
 .h2-pills2 .h2-enjeu,.h2-pills2 .zp{order:0}
+/* Bandeau E1 */
+.h2-sh{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.12) 30%,rgba(10,12,16,.55) 55%,rgba(10,12,16,.94))!important}
+.h2-sb.e1{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.h2-nl{font:700 12px var(--title);letter-spacing:1.6px;text-transform:uppercase;color:var(--yel)}
+.h2-sb.e1 .h2-tt .ltitle{justify-content:center;flex-wrap:nowrap;white-space:nowrap}
+.h2-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.h2-chips>span:not(.h2-lot){display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:10px;padding:4px 9px;font:600 12px var(--bold);color:#fff;height:28px}
+.h2-chips .h2-ins{padding-left:4px!important}.h2-chips .h2-fc{width:22px;height:22px;border-width:1.5px;border-color:rgba(22,24,29,.8)}
+.h2-chips .h2-lot{height:28px;padding:3px 9px}.h2-chips .h2-lot .crw path{fill:#E2B04A}
+.h2-c1{display:inline-flex;align-items:center;gap:12px;background:var(--yel);color:var(--on);border:0;border-radius:999px;padding:6px 6px 6px 22px;font:700 16px var(--bold);box-shadow:0 10px 30px rgba(246,195,67,.35);cursor:pointer;margin-top:2px}
+.h2-c1 i{width:42px;height:42px;border-radius:50%;background:var(--on);color:var(--yel);display:flex;align-items:center;justify-content:center}.h2-c1 i svg{width:18px;height:18px}
+.h2-c1.ok{background:#DDF3E5;color:#2E8B57;padding:12px 22px;box-shadow:none}
+.h2-hero .h2-sl{padding-bottom:44px}
