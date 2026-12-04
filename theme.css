@@ -1827,3 +1827,14 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .h2:not(.has-hero) .h2-bar{color:var(--on)}.h2:not(.has-hero) .h2-hi small{color:var(--muted)}
 .h2{position:relative}
 .h2-bar{left:-18px;right:-18px}
+/* Mes matchs v2 */
+.h2-mr{grid-template-columns:44px minmax(0,1fr) auto;gap:8px;cursor:default}
+.h2-tms{display:flex;flex-direction:column;min-width:0}
+.h2-tms>span{display:flex;align-items:center;gap:7px;font:500 14px var(--bold);line-height:1.8;color:var(--muted);min-width:0;background:none!important;margin:0!important;padding:0!important}
+.h2-tms>span.me{color:var(--on);font-weight:700}
+.h2-tms em{width:14px;flex:none;text-align:center;font:700 15px var(--title);font-style:normal;color:var(--on)}.h2-tms>span:not(.me) em{color:var(--muted);font-weight:500}
+.h2-tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.h2-dot{width:6px;height:6px;border-radius:50%;background:var(--yel);box-shadow:0 0 0 2px #FDF3D6;flex:none}
+.h2-gb{display:flex;gap:6px;align-items:flex-start;justify-content:flex-end}
+.h2-gc{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}.h2-gc .h2-p{padding:3px 8px}
+.h2-p.pt{background:#FDF3D6;color:#8A6410}.h2-p.sv{background:var(--bg);color:var(--on)}

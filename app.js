@@ -1293,31 +1293,38 @@ function homeMine(myL, todo){
       <span class="h2-lb">${whiteTitle(lg.name)}<span class="h2-st">${st}</span><span class="h2-big">${big}</span><span class="h2-bar2"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></span><span class="h2-ft">${ft}</span></span></button>`; };
   return `<div class="h2-sec"><b>Mes ligues en cours</b>${pill}</div><div class="h2-car"><div class="h2-sc">${L.map(card).join('')}</div>${L.length>1?`<div class="h2-dots dk">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
 }
-// --- Tes matchs : résultats récents, direct, à venir (uniquement les matchs où j'ai un pari)
+// --- Mes matchs : un match = une ligne (même parié dans plusieurs ligues), un badge par ligue
 function homeMatches(myL){
   if(S.guest) return '';
-  const rows=[]; const DAY=864e5;
+  const M=new Map(); const DAY=864e5;
   myL.forEach(c=>{ if(c.status==='upcoming') return; const lg=c.lg, md=modeOf(c);
-    c.rounds.forEach(r=>{ const my=pickOf(S.me,lg.id,r.k); if(!my) return; const ri=c.info[r.k]||{};
+    c.rounds.forEach((r,ri)=>{ const my=pickOf(S.me,lg.id,r.k); if(!my) return;
+      // résultats masqués dès que la journée suivante de cette ligue a commencé
+      const nx=c.rounds[ri+1], nextStarted=nx&&t(nx.deadline)<=now();
       const list=c.grill?grillPicks(my).map((x,j)=>({...x,w:Math.max(1,grillN(lg,r)-j)})):pickSides(my);
-      list.forEach(x=>{ const m=(r.matches||{})[x.m]; if(!m) return; const kt=t(m.d); const e=feedEvent(lg,m), res=matchResult(lg,m);
-        let kind=null; if(res) kind=kt>now()-2.5*DAY?'done':null; else if(e&&e.st==='in') kind='live'; else if(kt>now()&&kt<now()+7*DAY) kind='up'; else if(kt<=now()&&kt>now()-DAY) kind='live';
-        if(!kind) return;
-        let hs=res?res.hs:(e&&e.hs!=null?+e.hs:null), as=res?res.as:(e&&e.as!=null?+e.as:null);
+      list.forEach(x=>{ const m=(r.matches||{})[x.m]; if(!m) return; const kt=t(m.d), e=feedEvent(lg,m), res=matchResult(lg,m);
+        let kind; if(res) kind='done'; else if((e&&e.st==='in')||(kt<=now()&&kt>now()-DAY)) kind='live'; else if(kt>now()) kind='up'; else return;
+        if(kind==='done'&&nextStarted) return;
+        const hs=res?res.hs:(e&&e.hs!=null?+e.hs:null), as=res?res.as:(e&&e.as!=null?+e.as:null);
         const cur=res?res.r:(hs!=null&&as!=null?(hs>as?'H':hs<as?'A':'D'):null), ok=cur?cur===x.p:null;
-        let tag;
-        if(kind==='up') tag=`<span class="h2-p nb">Ton pari</span>`;
-        else if(c.grill){ tag=cur==null?`<span class="h2-p nb">En cours</span>`:ok?`<span class="h2-p gq">+${x.w} pt${x.w>1?'s':''}</span>`:`<span class="h2-p rq">0 pt</span>`; }
-        else if(c.points){ const p=cur==null?null:ok?3:cur==='D'?1:0; tag=p==null?`<span class="h2-p nb">En cours</span>`:p?`<span class="h2-p gq">+${p} pt${p>1?'s':''}</span>`:`<span class="h2-p rq">0 pt</span>`; }
-        else tag=cur==null?`<span class="h2-p nb">En cours</span>`:kind==='done'?(ok?`<span class="h2-p gq">Qualifié</span>`:`<span class="h2-p rq">Raté</span>`):(ok?`<span class="h2-p y2">Ça passe</span>`:`<span class="h2-p rq">Ça casse</span>`);
-        const day=new Date(kt), dd=Math.round((new Date(day).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/DAY);
-        let dl=dd===0?'Auj.':dd===-1?'Hier':dd===1?'Demain':day.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'.'; dl=dl.charAt(0).toUpperCase()+dl.slice(1);
-        const tm=kind==='live'?`<span class="h2-live">● LIVE</span>`:kind==='done'?`<b class="${ok?'ok':'ko'}">${ok?'✓':'✕'}</b><small>${dl}</small>`:`<b>${day.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</b><small>${dl.charAt(0).toUpperCase()+dl.slice(1)}</small>`;
-        const tm2=kind==='live'?'':'';
-        rows.push({kind, kt, lid:lg.id, html:`<div class="h2-mr ${kind}" data-a="open" data-v="${lg.id}" role="button"><div class="h2-tm">${tm}${tm2}</div><div class="h2-tms"><span class="${x.p==='H'?'pk':''}">${logoTag(m.h,'h2-lg')||'<i class="h2-lg"></i>'}${esc(shortName(lg,m,m.h))}</span><span class="${x.p==='A'?'pk':''}">${logoTag(m.a,'h2-lg')||'<i class="h2-lg"></i>'}${esc(shortName(lg,m,m.a))}</span></div><div class="h2-scr">${hs!=null&&kind!=='up'?`<b>${hs}</b><b>${as}</b>`:x.p==='D'?'<em>Nul</em>':''}</div><div class="h2-who">${tag}<span class="h2-md">${WM(md)}</span></div></div>`}); }); }); });
-  if(!rows.length) return '';
-  const done=rows.filter(x=>x.kind==='done').sort((a,b)=>b.kt-a.kt).slice(0,3), live=rows.filter(x=>x.kind==='live').sort((a,b)=>a.kt-b.kt), up=rows.filter(x=>x.kind==='up').sort((a,b)=>a.kt-b.kt).slice(0,3);
-  const grp=(l,lab)=>l.length?`<div class="h2-dh">${lab}</div>`+l.map(x=>x.html).join(''):'';
+        let pill;
+        if(kind==='up') pill=c.grill?['pt','×'+x.w]:c.points?['pt','3 pts']:['sv','Survie'];
+        else if(c.grill) pill=cur==null?['sv','×'+x.w]:ok?['gq','+'+x.w+' pt'+(x.w>1?'s':'')]:['rq','0 pt'];
+        else if(c.points){ const p=cur==null?null:ok?3:cur==='D'?1:0; pill=p==null?['sv','3 pts']:p?['gq','+'+p+' pt'+(p>1?'s':'')]:['rq','0 pt']; }
+        else pill=cur==null?['sv','Survie']:kind==='done'?(ok?['gq','Qualifié']:['rq','Éliminé']):(ok?['gq','Ça passe']:['rq','Ça casse']);
+        const key=m.ev?String(m.ev):(m.d+'|'+teamKey(m.h)+'|'+teamKey(m.a));
+        let o=M.get(key); if(!o){ o={kind,kt,lg,m,hs,as,side:x.p,ok,lids:[],items:[]}; M.set(key,o); }
+        if(!o.lids.includes(lg.id)){ o.lids.push(lg.id); o.items.push({md,pill,lid:lg.id,name:lg.name}); }
+        if(kind==='done'&&ok===false) o.ok=false; }); }); });
+  const rows=[...M.values()]; if(!rows.length) return '';
+  const day=kt=>{ const d=new Date(kt), dd=Math.round((new Date(kt).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/DAY); let l=dd===0?'Auj.':dd===-1?'Hier':dd===1?'Demain':d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'.'; return l.charAt(0).toUpperCase()+l.slice(1); };
+  const row=o=>{ const {m,lg}=o, sc=o.kind!=='up'&&o.hs!=null;
+    const tm=o.kind==='live'?`<span class="h2-live">● LIVE</span>`:o.kind==='done'?`<b class="${o.ok===false?'ko':'ok'}">${o.ok===false?'✕':'✓'}</b><small>${day(o.kt)}</small>`:`<b>${new Date(o.kt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</b><small>${day(o.kt)}</small>`;
+    const team=(sd,me,g)=>`<span class="${me?'me':''}"><em>${sc?g:''}</em>${logoTag(sd,'h2-lg')||'<i class="h2-lg"></i>'}<span class="h2-tn">${esc(shortName(lg,m,sd))}</span>${me?'<i class="h2-dot"></i>':''}</span>`;
+    const gb=o.items.map(it=>`<span class="h2-gc" data-a="open" data-v="${it.lid}" title="${esc(it.name)}"><span class="h2-p ${it.pill[0]}">${it.pill[1]}</span><span class="h2-md">${WM(it.md)}</span></span>`).join('');
+    return `<div class="h2-mr ${o.kind}"><div class="h2-tm">${tm}</div><div class="h2-tms">${team(m.h,o.side==='H',o.hs)}${team(m.a,o.side==='A',o.as)}</div><div class="h2-gb">${gb}</div></div>`; };
+  const done=rows.filter(x=>x.kind==='done').sort((a,b)=>b.kt-a.kt), live=rows.filter(x=>x.kind==='live').sort((a,b)=>a.kt-b.kt), up=rows.filter(x=>x.kind==='up').sort((a,b)=>a.kt-b.kt);
+  const grp=(l,lab)=>l.length?`<div class="h2-dh">${lab}</div>`+l.map(row).join(''):'';
   return `<div class="h2-sec"><b>Mes matchs</b></div><div class="h2-mw">${grp(done,'Résultats')}${grp(live,'En direct')}${grp(up,'À venir')}</div>`;
 }
 // --- Mes classements
