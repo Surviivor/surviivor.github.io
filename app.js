@@ -1325,7 +1325,7 @@ function homeMatches(myL){
   const row=o=>{ const {m,lg}=o, sc=o.kind!=='up'&&o.hs!=null;
     const tm=o.kind==='live'?`<span class="h2-live">● LIVE</span>`:o.kind==='done'?`<b class="${o.ok===false?'ko':'ok'}">${o.ok===false?'✕':'✓'}</b><small>${day(o.kt)}</small>`:`<b>${new Date(o.kt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</b><small>${day(o.kt)}</small>`;
     const team=(sd,me,g)=>`<span class="${me?'me':''}"><em>${sc?g:''}</em>${logoTag(sd,'h2-lg')||'<i class="h2-lg"></i>'}<span class="h2-tn">${esc(shortName(lg,m,sd))}</span>${me?'<i class="h2-dot"></i>':''}</span>`;
-    const gb=o.items.map(it=>`<span class="h2-gc" data-a="open" data-v="${it.lid}" title="${esc(it.name)}"><span class="h2-p ${it.pill[0]}">${it.pill[1]}</span><span class="h2-md">${WM(it.md)}${it.lot?CROWN_S:''}</span></span>`).join('');
+    const gb=o.items.map(it=>`<span class="h2-gc" data-a="open" data-v="${it.lid}" title="${esc(it.name)}"><span class="h2-p ${it.pill[0]}">${it.pill[1]}</span><span class="h2-md">${WM(it.md)}</span></span>`).join('');
     return `<div class="h2-mr ${o.kind}"><div class="h2-tm">${tm}</div><div class="h2-tms">${team(m.h,o.side==='H',o.hs)}${team(m.a,o.side==='A',o.as)}</div><div class="h2-gb">${gb}</div></div>`; };
   const done=rows.filter(x=>x.kind==='done').sort((a,b)=>b.kt-a.kt), live=rows.filter(x=>x.kind==='live').sort((a,b)=>a.kt-b.kt), up=rows.filter(x=>x.kind==='up').sort((a,b)=>a.kt-b.kt);
   const grp=(l,lab)=>l.length?`<div class="h2-dh">${lab}</div>`+l.map(row).join(''):'';
