@@ -1249,7 +1249,7 @@ function homeBar(){
   const me=S.players[S.me]||{}, nm=nameOf(S.me);
   const av=S.guest?'':`<button class="h2-av" data-a="tab" data-v="profil" aria-label="Profil"><img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(nm))}" alt=""></button>`;
   const hi=S.guest?`<div class="h2-hi"><small>Bienvenue sur</small><span class="h2-logo g">${WM('survivor',true)}</span></div>`:`<div class="h2-hi"><small>Salut,</small><b>${esc(nm)}</b></div>`;
-  const right=S.guest?`<button class="btn sm brand" data-a="tab" data-v="profil">Se connecter</button>`:`<span class="h2-logo">${WM('survivor',true)}</span>`;
+  const right=S.guest?`<button class="btn sm brand" data-a="tab" data-v="profil">Se connecter</button>`:`<span class="h2-logo">${WM('survivor',!!document.querySelector('.h2-hero')||S._hasHero)}</span>`;
   return `<div class="h2-bar">${av}${hi}${right}</div>`;
 }
 function ruleLine(c){ const lg=c.lg, pz=prizeOf(lg), win=pz?`remporte <b>${esc(pz)}</b>.`:'gagne la ligue.';
@@ -1429,7 +1429,7 @@ ${fmt==='grill'?`    <div class="sl slide "><div class="sl-ph"><div class="il il
   h+=`<button class="nc-join nc-create" data-a="tab" data-v="admin">${I.plus} Créer une ligue et invite tes amis</button>`;
   const showList=S.guest||!myL.length;
   const joinB=`<button class="nc-join" data-a="joinCode">${I.key} Rejoindre une ligue privée avec un code</button><button class="nc-join nc-create" data-a="tab" data-v="admin">${I.plus} Créer une ligue et invite tes amis</button>`;
-  const hero=homeHero(all);
+  const hero=homeHero(all); S._hasHero=!!hero;
   return `<div class="h2 ${hero?'has-hero':''}">`+homeBar()+hero+`<div class="h2-bands">`+installBand()+notifBand()+`</div>`+homeMine(myL,todo)+homeMatches(myL)+homeRanks(myL)+(showList?h:`<div class="h2-join">${joinB}</div>`)+`<div class="h2-how">${howH}</div></div>`;
 }
 

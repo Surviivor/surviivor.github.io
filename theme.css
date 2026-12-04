@@ -1823,3 +1823,7 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .h2-cn .ltitle,.h2-lb .ltitle,.h2-tt .ltitle{align-items:flex-end}.h2 .ltitle .rest{transform:translateY(.17em)}.h2 .ltitle .wm{display:block}
 .h2 .ltitle .rest{transform:translateY(-.12em)}
 .h2 .ltitle .rest{transform:translateY(-.2em)}
+.h2-bar{position:absolute;transform:none;left:0;right:0;width:auto;max-width:none}.h2-bar.solid{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.h2:not(.has-hero) .h2-bar{color:var(--on)}.h2:not(.has-hero) .h2-hi small{color:var(--muted)}
+.h2{position:relative}
+.h2-bar{left:-18px;right:-18px}
