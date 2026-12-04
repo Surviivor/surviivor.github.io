@@ -2437,9 +2437,13 @@ function viewAdmin(){
     const sub=c=>{ if(c.status==='upcoming') return `À venir · ${esc(startsIn(c.lg.startAt)).toLowerCase()}`;
       if(c.status==='live') return c.points?`En cours · leader ${esc(c.ranking[0]?nameOf(c.ranking[0].u):'–')} ${c.ranking[0]?c.ranking[0].pts:0} / ${c.N} pts`:`En cours · ${aliveNow(c).length} survivant${aliveNow(c).length>1?'s':''}`;
       const w=winOf(c).map(u=>esc(nameOf(u))).join(' & ')||'—'; return c.lg.rewardedAt?`🏆 ${w} · récompensé le ${new Date(c.lg.rewardedAt).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})}`:`🏆 <b>${w}</b> a gagné`; };
+    const betStat=c=>{ if(c.status==='finished') return ''; const r=openR(c); if(!r) return ''; const pool=c.points?c.mem:aliveNow(c); if(!pool.length) return '';
+      const done=pool.filter(u=>{ const p=pickOf(u,c.lg.id,r.k); return c.grill?grillPicks(p).length>=grillN(c.lg,r):!!p; }).length, pc=Math.round(done*100/pool.length), n=(c.info[r.k]||{}).n||(c.rounds.indexOf(r)+1);
+      const cls=pc>=80?'ok':pc>=50?'mid':'low';
+      return `<div class="aw-bet ${cls}"><span class="aw-bb"><i style="width:${pc}%"></i></span><b>${pc} %</b><small>ont parié J${n} · ${done}/${pool.length}</small></div>`; };
     const row=c=>{ const lot=lotOf(c.lg), isT=todo.includes(c);
       const act=isT?`<button class="aw-b" data-a="rewardOn" data-v="${c.lg.id}">Récompensé ✓</button>`:c.lg.rewardedAt?`<button class="aw-ok" data-a="rewardOff" data-v="${c.lg.id}">✓ Récompensé</button>`:c.status==='finished'?`<span class="aw-m">Terminée</span>`:'';
-      return `<div class="aw-r ${isT?'win':''} ${c.lg.rewardedAt?'done':''}"><div class="aw-l"><div class="aw-n" data-a="open" data-v="${c.lg.id}">${h2Title(c.lg,false)}</div><small>${sub(c)}</small></div><div class="aw-rr">${lot?`<span class="h2-lot">${CROWN_S}${esc(lot)}</span>`:''}${act}</div></div>`; };
+      return `<div class="aw-r ${isT?'win':''} ${c.lg.rewardedAt?'done':''}"><div class="aw-l"><div class="aw-n" data-a="open" data-v="${c.lg.id}">${h2Title(c.lg,false)}</div><small>${sub(c)}</small>${betStat(c)}</div><div class="aw-rr">${lot?`<span class="h2-lot">${CROWN_S}${esc(lot)}</span>`:''}${act}</div></div>`; };
     h+=`<div class="card aw"><div class="aw-h"><b>Suivi des ligues & gagnants</b>${todo.length?`<span class="aw-red">${todo.length}</span>`:''}</div>${todo.map(row).join('')}${rest.map(row).join('')}</div>`; }
   if(mineL.length){
     if(owner){ const PL=Object.values(S.players), n=PL.length, inst=PL.filter(p=>p.pwa).length, ph=PL.filter(p=>p.avatar).length;
