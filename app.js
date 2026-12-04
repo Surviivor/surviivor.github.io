@@ -1295,7 +1295,7 @@ function homeMine(myL, todo){
     return `<button class="h2-lc ${out?'out':''}" data-a="open" data-v="${lg.id}"><span class="h2-lcv">${coverHtml(lg)}</span><span class="h2-lsh"></span>${lot?`<span class="h2-lotr">${CROWN_S}${esc(lot)}</span>`:''}
       <span class="h2-lb">${whiteTitle(lg.name)}<span class="h2-st">${st}</span><span class="h2-big">${big}</span><span class="h2-bar2"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></span><span class="h2-ft">${ft}</span></span></button>`; };
   const tot=myPrizeTotal();
-  return `<div class="h2-sec"><span class="h2-st2"><b>Mes ligues en cours</b>${tot?`<span class="h2-enjeu">${CROWN_S}${esc(tot)} en jeu</span>`:''}</span>${pill}</div><div class="h2-car"><div class="h2-sc">${L.map(card).join('')}</div>${L.length>1?`<div class="h2-dots dk">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
+  return `<div class="h2-sec h2-sec2"><b>${tot?'Mes ligues':'Mes ligues en cours'}</b><span class="h2-pills">${tot?`<span class="h2-enjeu">${CROWN_S}${esc(tot)}</span>`:''}${pill}</span></div><div class="h2-car"><div class="h2-sc">${L.map(card).join('')}</div>${L.length>1?`<div class="h2-dots dk">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
 }
 // --- Mes matchs : un match = une ligne (même parié dans plusieurs ligues), un badge par ligue
 function homeMatches(myL){
