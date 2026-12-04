@@ -1430,7 +1430,7 @@ ${fmt==='grill'?`    <div class="sl slide "><div class="sl-ph"><div class="il il
   const showList=S.guest||!myL.length;
   const joinB=`<button class="nc-join" data-a="joinCode">${I.key} Rejoindre une ligue privée avec un code</button><button class="nc-join nc-create" data-a="tab" data-v="admin">${I.plus} Créer une ligue et invite tes amis</button>`;
   const hero=homeHero(all);
-  return `<div class="h2 ${hero?'has-hero':''}">`+homeBar()+hero+`<div class="h2-bands">`+installBand()+notifBand()+`</div>`+homeMine(myL,todo)+homeMatches(myL)+homeRanks(myL)+homeFav()+(showList?h:`<div class="h2-join">${joinB}</div>`)+`<div class="h2-how">${howH}</div></div>`;
+  return `<div class="h2 ${hero?'has-hero':''}">`+homeBar()+hero+`<div class="h2-bands">`+installBand()+notifBand()+`</div>`+homeMine(myL,todo)+homeMatches(myL)+homeRanks(myL)+(showList?h:`<div class="h2-join">${joinB}</div>`)+`<div class="h2-how">${howH}</div></div>`;
 }
 
 function dlLine(r){
