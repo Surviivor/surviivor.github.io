@@ -1335,7 +1335,7 @@ function homeRanks(myL){
     else { const an=aliveNow(c), n=c.mem.length, a=an.length, jn=out?(c.info[c.elimAt[S.me]]||{}).n:null;
       right=out?`<span class="h2-sv ko">Éliminé${jn?' J'+jn:''}</span>`:c.winners.includes(S.me)?`<span class="h2-sv al">🏆 Gagné</span>`:`<span class="h2-sv al">● En vie</span>`;
       const order=[...(out?[]:[S.me]), ...an.filter(u=>u!==S.me), ...c.mem.filter(u=>!an.includes(u))];
-      line=`<div class="h2-trk svt">${order.slice(0,24).map(u=>`<i class="${u===S.me&&!out?'me':an.includes(u)?'a':''}"></i>`).join('')}</div><span class="h2-lbl"><b>${a}</b> / ${n} en vie</span>`;
+      line=`<div class="h2-trk h2sv">${order.slice(0,24).map(u=>`<i class="${an.includes(u)?'a':''}"></i>`).join('')}</div><span class="h2-lbl"><b>${a}</b> / ${n} en vie</span>`;
       body=`<div class="h2-svs">${an.slice(0,16).map(u=>avatarOf(u)).join('')}</div>`; }
     return `<div class="h2-clr ${out?'out':''} ${open?'open':''}"><button class="h2-clh" data-a="toggle" data-v="${key}"><span class="h2-r1"><span class="h2-cn">${h2Title(lg,false)}</span><span class="h2-rr">${right}<span class="h2-chv">${HCHV}</span></span></span><span class="h2-l2">${line}</span></button>
       ${open?`<div class="h2-clb">${body}<button class="h2-full" data-a="open" data-v="${lg.id}">Classement complet →</button></div>`:''}</div>`; };

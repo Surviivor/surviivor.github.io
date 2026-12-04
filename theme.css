@@ -1787,7 +1787,7 @@ button.lh-chip.pl:active{transform:scale(.96)}
 .h2-l2{display:flex;align-items:center;gap:10px;margin-top:9px;padding-right:22px}.h2-lbl{font:500 12px var(--bold);color:var(--muted);white-space:nowrap;min-width:78px;text-align:right}.h2-lbl b{font:700 13px var(--title);color:var(--on)}
 .h2-trk{flex:1;position:relative}.h2-trk.pt{height:8px;border-radius:5px;background:#EEEAE1}.h2-trk.pt i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#F6C343,#E9A400)}
 .h2-trk.pt em{position:absolute;top:-3px;width:2px;height:14px;background:var(--on);border-radius:1px}
-.h2-trk.svt{display:flex;gap:4px}.h2-trk.svt i{flex:1;height:8px;border-radius:4px;background:#E2DCCF}.h2-trk.svt i.a{background:#2E8B57}.h2-trk.svt i.me{background:var(--yel)}
+.h2-trk.h2sv{display:flex;gap:4px}.h2-trk.h2sv i{flex:1;height:8px;border-radius:4px;background:#E2DCCF}.h2-trk.h2sv i.a{background:#2E8B57}.h2-trk.h2sv i.me{background:var(--yel)}
 .h2-clr.out .h2-clh{opacity:.5}
 .h2-clb{padding:0 0 12px}
 .h2-cbr{display:grid;grid-template-columns:22px 28px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:12px;font-size:13px}.h2-cbr .rk{font:700 13px var(--title);color:var(--muted);text-align:center}.h2-cbr .av{width:28px;height:28px}.h2-cbr b{font-weight:600}.h2-cbr em{font:700 13px var(--title);font-style:normal}.h2-cbr.mine{background:#FDF3D6}
@@ -1816,3 +1816,10 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .pq-b.ok{background:#DDF3E5;color:#2E8B57;cursor:default}.pq.done{opacity:.6}
 .pq-i svg{width:20px;height:20px;color:#16181D}
 .pq+.pf-hero,.pq-ring.full+.pf-hero{margin-top:14px}.pq-ring{margin-top:0}
+.h2-cn .ltitle,.h2-lb .ltitle,.h2-tt .ltitle{align-items:baseline}.h2 .ltitle .wm{align-self:baseline;vertical-align:baseline}
+.h2-l2{align-items:center}.h2-lbl{line-height:1;display:flex;align-items:center;justify-content:flex-end;gap:3px;height:12px}.h2-lbl b{line-height:1}
+.h2-trk.h2sv{align-items:center;height:12px}
+.h2-cn .ltitle,.h2-lb .ltitle,.h2-tt .ltitle{align-items:center}.h2 .ltitle .rest{line-height:1;display:block;transform:translateY(-.06em)}
+.h2-cn .ltitle,.h2-lb .ltitle,.h2-tt .ltitle{align-items:flex-end}.h2 .ltitle .rest{transform:translateY(.17em)}.h2 .ltitle .wm{display:block}
+.h2 .ltitle .rest{transform:translateY(-.12em)}
+.h2 .ltitle .rest{transform:translateY(-.2em)}
