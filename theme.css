@@ -1878,3 +1878,14 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .h2-hi.en b{line-height:1.05}.h2-ec{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;background:var(--yel);color:var(--on);border-radius:8px;padding:1px 8px;font:700 12px var(--title);margin-top:3px;white-space:nowrap}.h2-ec .crw{width:13px;height:10px}
 .h2-hi.rc b{line-height:1.05}.h2-rc{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;background:var(--yel);color:var(--on);border-radius:8px;padding:1px 8px;font:700 12px var(--title);margin-top:3px;white-space:nowrap}.h2-rc .crw{width:13px;height:10px}
 .h2-hero{height:calc(540px + var(--safe-t))}
+/* lot : couronne dorée, étiquette jaune pâle */
+.h2-lot .crw path,.aw .h2-lot .crw path{fill:#E2B04A}
+.h2-r1 .h2-lot,.aw .h2-lot{padding:3px 9px;font:700 12.5px var(--title);gap:5px}.h2-r1 .h2-lot .crw,.aw .h2-lot .crw{width:15px;height:11px}
+/* g non coupé : plus de hauteur de ligne dans les zones qui coupent */
+.h2-cn .ltitle .rest,.aw-n .ltitle .rest{line-height:1.3!important;padding-bottom:0;margin-bottom:0;transform:translateY(.04em)!important}
+.h2-cn .ltitle,.aw-n .ltitle{align-items:center!important}
+.h2-cn .ltitle .wm,.aw-n .ltitle .wm{align-self:center!important;display:block}
+.h2-cn .ltitle .rest,.aw-n .ltitle .rest{transform:translateY(-.03em)!important}
+.aw-n .ltitle .rest{transform:translateY(-.14em)!important}.aw-n .ltitle .wm.x{height:12px!important}
+.aw-r{align-items:flex-start}.aw-rr{margin-top:-1px}
+.h2-cn .ltitle .rest{transform:translateY(-.08em)!important}
