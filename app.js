@@ -1300,10 +1300,10 @@ function homeMine(myL, todo){
 function homeMatches(myL){
   if(S.guest) return '';
   const M=new Map(); const DAY=864e5;
-  myL.forEach(c=>{ if(c.status==='upcoming') return; const lg=c.lg, md=modeOf(c);
+  myL.forEach(c=>{ const lg=c.lg, md=modeOf(c);
     c.rounds.forEach((r,ri)=>{ const my=pickOf(S.me,lg.id,r.k); if(!my) return;
-      // résultats masqués dès que la journée suivante de cette ligue a commencé
-      const nx=c.rounds[ri+1], nextStarted=nx&&t(nx.deadline)<=now();
+      // résultats masqués dès que j'ai parié sur une journée suivante de cette ligue (ou qu'elle a commencé)
+      const later=c.rounds.slice(ri+1), nextStarted=later.some(x=>t(x.deadline)<=now()||pickOf(S.me,lg.id,x.k));
       const list=c.grill?grillPicks(my).map((x,j)=>({...x,w:Math.max(1,grillN(lg,r)-j)})):pickSides(my);
       list.forEach(x=>{ const m=(r.matches||{})[x.m]; if(!m) return; const kt=t(m.d), e=feedEvent(lg,m), res=matchResult(lg,m);
         let kind; if(res) kind='done'; else if((e&&e.st==='in')||(kt<=now()&&kt>now()-DAY)) kind='live'; else if(kt>now()) kind='up'; else return;
@@ -1332,6 +1332,19 @@ function homeMatches(myL){
 }
 const CROWN_S='<svg class="crw" viewBox="0 0 48 34" aria-hidden="true"><path d="M3 9.5c-.6-2.6 2.2-4.4 4.3-2.8l6.2 4.7c1.5 1.1 3.6.9 4.8-.5l4.4-5.2c1.3-1.5 3.6-1.5 4.9 0l4.4 5.2c1.2 1.4 3.3 1.6 4.8.5l6.2-4.7c2.1-1.6 4.9.2 4.3 2.8L39.1 30.6c-.3 1.5-1.6 2.4-3.1 2.4H12c-1.5 0-2.8-.9-3.1-2.4z" fill="#F2B84B"/></svg>';
 const lotOf = lg => { const v=prizeValOf(lg), p=prizeOf(lg); return v||p||''; };
+// Lots : ce qui reste en jeu pour moi
+function prizeLine(c){ const lg=c.lg, lot=lotOf(lg); if(!lot||!isMember(lg.id)||c.status==='finished') return null;
+  if(c.points){ const me=c.rankOf[S.me]||{}; if(c.status==='upcoming') return {c,lot,txt:`Le premier à <b>${c.N} pts</b> remporte ${esc(lot)}.`};
+    const lead=c.ranking[0]?c.ranking[0].pts:0, gap=lead-(me.pts||0);
+    return {c,lot,txt:me.pos===1?`Tu mènes avec <b>${me.pts||0} pts</b> : encore ${Math.max(0,c.N-(me.pts||0))} pts pour remporter ${esc(lot)}.`:`Tu es <b>${me.pos}${ordS(me.pos)}</b>, à ${gap} pt${gap>1?'s':''} du leader. Le premier à ${c.N} pts remporte ${esc(lot)}.`}; }
+  if(c.status==='upcoming') return {c,lot,txt:`Le dernier en vie remporte ${esc(lot)}.`};
+  if(!c.alive.includes(S.me)) return null; const a=aliveNow(c).length;
+  return {c,lot,txt:a<=1?`Tu es le dernier en course pour ${esc(lot)} !`:`Encore <b>${a} survivants</b> en course pour ${esc(lot)}. Tiens bon !`}; }
+function prizeLeague(c){ const p=prizeLine(c); if(!p) return ''; return `<div class="pzm"><div class="pzm-h">${h2Title(c.lg,false)}<span class="h2-lot">${CROWN_S}${esc(p.lot)}</span></div><div class="pzm-t">${p.txt}</div></div>`; }
+function prizeParis(){ const L=Object.keys(S.leagues).filter(l=>isMember(l)&&shownL(l)).map(C).filter(Boolean).map(prizeLine).filter(Boolean); if(!L.length) return '';
+  let eur=0; const other=[]; L.forEach(x=>{ const m=String(x.lot).replace(/\s/g,'').match(/^(\d+(?:[.,]\d+)?)€$/); if(m) eur+=parseFloat(m[1].replace(',','.')); else other.push(x.lot); });
+  const tot=[...(eur?[`${Math.round(eur*100)/100} €`]:[]), ...[...new Set(other)]].map(esc).join(' + ');
+  return `<div class="pzp"><div class="pzp-t">${CROWN_S}<b>Tu joues pour ${tot}</b></div><div class="pzp-l">${L.map(x=>`<button class="pzp-c" data-a="open" data-v="${x.c.lg.id}">${h2Title(x.c.lg,false)}<em>${esc(x.lot)}</em></button>`).join('')}</div></div>`; }
 // --- Mes classements
 function homeRanks(myL){
   if(S.guest) return '';
@@ -2307,7 +2320,7 @@ function viewLeague(lid){
   else if(c.status==='finished') h+= c.winners.includes(S.me)?`<div class="banner win"><span class="ico">🏆</span>${c.winners.length>1?'Tu fais partie des 2 derniers survivants !':'Tu es le grand gagnant !'}</div>`:`<div class="banner dead"><span class="ico">🏁</span>Ligue terminée · ${c.winners.map(w=>esc(nameOf(w))).join(' & ')} ${c.winners.length>1?'gagnent':'gagne'}</div>`;
   else if(!mine) h+= c.status==='upcoming'?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">Inscriptions ouvertes jusqu'au ${fmtDT(lg.startAt)}</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:lateJoin(c)?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">La ligue a commencé, mais tu peux encore la rejoindre.</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:`<div class="banner info"><span class="ico">🔒</span>Inscriptions closes. Tu suis la ligue en spectateur.</div>`;
   h+=lastBanner(c);
-  h+=prizeTicket(lg)+inviteCard(c)+elimCard(c);
+  h+=prizeLeague(c)+prizeTicket(lg)+inviteCard(c)+elimCard(c);
   const tab=S.view.ltab==='hist'?'surv':S.view.ltab;
   h+=`<div class="seg"><button class="${tab==='paris'?'on':''}" data-a="ltab" data-v="paris">${c.pick?'Paris':'Vote'}</button><button class="${tab==='surv'?'on':''}" data-a="ltab" data-v="surv">${c.points?'Classement':'Survivants'}</button></div>`;
   if(tab==='paris' && c.grill){
@@ -2351,7 +2364,7 @@ function viewLeague(lid){
 }
 
 function viewParis(){
-  let h=`<div class="ptitle">${titleImg('title-mes-paris.png','MES PARIS')}</div>`+notifBand();
+  let h=`<div class="ptitle">${titleImg('title-mes-paris.png','MES PARIS')}</div>`+prizeParis()+notifBand();
   const my=Object.keys(S.leagues).filter(lid=>isMember(lid)&&shownL(lid)).map(C).filter(Boolean);
   if(!my.length) return h+`<div class="empty"><div class="ico">🎟️</div><h3>AUCUNE LIGUE</h3><p>Inscris-toi à une ligue pour jouer.</p><button class="btn" data-a="tab" data-v="ligues">VOIR LES LIGUES</button></div>`;
   const next=[], wait=[], hist=[];
