@@ -1294,7 +1294,8 @@ function homeMine(myL, todo){
     const lot=out?'':lotOf(lg);
     return `<button class="h2-lc ${out?'out':''}" data-a="open" data-v="${lg.id}"><span class="h2-lcv">${coverHtml(lg)}</span><span class="h2-lsh"></span>${lot?`<span class="h2-lotr">${CROWN_S}${esc(lot)}</span>`:''}
       <span class="h2-lb">${whiteTitle(lg.name)}<span class="h2-st">${st}</span><span class="h2-big">${big}</span><span class="h2-bar2"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></span><span class="h2-ft">${ft}</span></span></button>`; };
-  return `<div class="h2-sec"><b>Mes ligues en cours</b>${pill}</div><div class="h2-car"><div class="h2-sc">${L.map(card).join('')}</div>${L.length>1?`<div class="h2-dots dk">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
+  const tot=myPrizeTotal();
+  return `<div class="h2-sec"><span class="h2-st2"><b>Mes ligues en cours</b>${tot?`<span class="h2-enjeu">${CROWN_S}${esc(tot)} en jeu</span>`:''}</span>${pill}</div><div class="h2-car"><div class="h2-sc">${L.map(card).join('')}</div>${L.length>1?`<div class="h2-dots dk">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
 }
 // --- Mes matchs : un match = une ligne (même parié dans plusieurs ligues), un badge par ligue
 function homeMatches(myL){
@@ -1341,6 +1342,9 @@ function prizeLine(c){ const lg=c.lg, lot=lotOf(lg); if(!lot||!isMember(lg.id)||
   if(!c.alive.includes(S.me)) return null; const a=aliveNow(c).length;
   return {c,lot,txt:a<=1?`Tu es le dernier en course pour ${esc(lot)} !`:`Encore <b>${a} survivants</b> en course pour ${esc(lot)}. Tiens bon !`}; }
 function prizeLeague(c){ const p=prizeLine(c); if(!p) return ''; return `<div class="pzm"><div class="pzm-h">${h2Title(c.lg,false)}<span class="h2-lot">${CROWN_S}${esc(p.lot)}</span></div><div class="pzm-t">${p.txt}</div></div>`; }
+function myPrizeTotal(){ const L=Object.keys(S.leagues).filter(l=>isMember(l)&&shownL(l)).map(C).filter(c=>c&&c.status!=='upcoming').map(prizeLine).filter(Boolean); if(!L.length) return '';
+  let eur=0; const other=[]; L.forEach(x=>{ const m=String(x.lot).replace(/\s/g,'').match(/^(\d+(?:[.,]\d+)?)€$/); if(m) eur+=parseFloat(m[1].replace(',','.')); else other.push(x.lot); });
+  return [...(eur?[`${Math.round(eur*100)/100} €`]:[]), ...[...new Set(other)]].join(' + '); }
 function prizeParis(){ const L=Object.keys(S.leagues).filter(l=>isMember(l)&&shownL(l)).map(C).filter(Boolean).map(prizeLine).filter(Boolean); if(!L.length) return '';
   let eur=0; const other=[]; L.forEach(x=>{ const m=String(x.lot).replace(/\s/g,'').match(/^(\d+(?:[.,]\d+)?)€$/); if(m) eur+=parseFloat(m[1].replace(',','.')); else other.push(x.lot); });
   const tot=[...(eur?[`${Math.round(eur*100)/100} €`]:[]), ...[...new Set(other)]].map(esc).join(' + ');
