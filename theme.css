@@ -1855,3 +1855,5 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .aw-n .ltitle{align-items:flex-end}.aw-n .ltitle .wm{display:block}.aw-n .ltitle .rest{transform:translateY(-.2em)}
 .h2-tt .ltitle .rest{font-size:28px!important}
 .aw-n .ltitle{align-items:flex-end}.aw-n .ltitle .wm{height:13px}.aw-n .ltitle .wm.x{height:11px}.aw-n .ltitle .rest{font-size:15px;line-height:1;transform:translateY(.05em)}
+.crw path{fill:#16181D}
+.h2-lotr{position:absolute;top:12px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:var(--yel);color:var(--on);border-radius:20px;padding:3px 10px;font:700 12.5px var(--title);max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
