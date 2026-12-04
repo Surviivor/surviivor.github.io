@@ -67,7 +67,7 @@ const S = {
   open:{}
 };
 // « Comment on joue ? » : déroulé lors des 3 premières visites, puis replié par défaut
-(()=>{ try{ const n=(+localStorage.getItem('survivor-visits')||0)+1; localStorage.setItem('survivor-visits',String(n)); S.visits=n; if(n>3) S.open.howX=true; }catch(e){} })();
+(()=>{ try{ const n=(+localStorage.getItem('survivor-visits')||0)+1; localStorage.setItem('survivor-visits',String(n)); S.visits=n; S.open.howX=true; }catch(e){} })();
 let db=null, user=null, assets=null;
 
 /* ================================================================ Utils */
@@ -612,8 +612,8 @@ function installBand(){
   const how=ios
     ? `Dans Safari, touche <b>Partager</b> <span class="ishare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg></span> puis <b>« Sur l'écran d'accueil »</b>.`
     : `Dans le menu du navigateur <b>⋮</b>, choisis <b>« Ajouter à l'écran d'accueil »</b> ou <b>« Installer l'application »</b>.`;
-  const btn=(!ios&&installEvt)?`<button class="ib-go" data-a="install">Installer</button>`:`<button class="ib-go" data-a="toggle" data-v="instHow">${open?'OK':'Comment ?'}</button>`;
-  return `<div class="iband"><div class="ib-row"><img src="img/icon-192.png" alt=""><div class="ib-tx"><b>Installe le raccourci</b><span>Accès en 1 clic depuis ton écran d'accueil</span></div>${btn}<button class="ib-x" data-a="hideBand" aria-label="Fermer">✕</button></div>${open?`<div class="ib-how">${how}</div>`:''}</div>`;
+  const btn=(!ios&&installEvt)?`<button class="ib-go" data-a="install">Ajouter</button>`:`<button class="ib-go" data-a="toggle" data-v="instHow">${open?'OK':'Ajouter'}</button>`;
+  return `<div class="iband ib2"><div class="ib-row"><img src="img/icon-192.png" alt=""><div class="ib-tx"><b>Ajoute <span class="wm-txt nowm">Survivor</span> sur ton écran d’accueil</b></div>${btn}<button class="ib-x" data-a="hideBand" aria-label="Fermer">✕</button></div>${open?`<div class="ib-how">${how}</div>`:''}</div>`;
 }
 // ---------- Notifications (rappel avant l'heure limite, résultats de la journée)
 const VAPID_PUB='BATv-o3aylzcB3kk6ELJYo1PFgxmvkxi6Bm4YjupdPgNBQ1H4UY1xaRAtQzy4Zh9rLJbALpK4SUBlLTYKkTIgM0';
@@ -815,6 +815,7 @@ const A = {
     writeMe({picks:{[lid]:{[rk]:{m:mk||null,p,m2:null,p2:null,j:false,at}}}}).then(()=>toast(cur?'Choix modifié !':'Choix enregistré !'));
   },
   toggle(v){ S.open[v]=!S.open[v]; render(); },
+  fvc(v){ S.view.fvc=v; render(); },
   vote(v){ if(S.guest) return window.survivorLogin&&window.survivorLogin('Connecte-toi pour voter.'); const [pid,a]=v.split('|'); const rec={poll:pid,uid:S.me,a:+a,at:Date.now()};
     S.votes[pid+'__'+S.me]=rec; render();
     if(S.mode!=='demo') db.doc('votes/'+pid+'__'+S.me).set(rec).catch(e=>handleErr(e)); },
@@ -1224,6 +1225,143 @@ function dashCard(myL, todo){
   if(L.length>3) h+=`<button class="dl-more" data-a="toggle" data-v="dashAll"><span class="dl-mi ${all?'up':''}">${I.chev}</span>${all?'Voir moins':`Voir plus (${L.length-3})`}</button>`;
   return `<div class="dash2">${h}</div>`;
 }
+// ================================================================ Nouvelle page d'accueil (déc. 2026)
+const HCHV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+const modeOf = c => c.grill?'grill':c.points?'oneshot':'survivor';
+function h2Title(lg, white){ const n=String(lg.name||''), sb=splitBrand(n); if(!sb) return `<div class="ltitle"><span class="rest">${esc(n)}</span></div>`; return `<div class="ltitle">${WM(sb.k,white)}<img class="wm x" src="img/x${white?'-white':''}.png" alt="x"><span class="rest">${esc(stripPrefix(n))}</span></div>`; }
+const whiteTitle = name => h2Title({name}, true);
+const ordS = n => n===1?'er':'e';
+function kickText(ms){ const d=ms-now(); if(d<=0) return 'imminent'; const m=Math.floor(d/6e4), h=Math.floor(m/60), j=Math.floor(h/24);
+  return j>=1?`${j} j ${h%24} h ${String(m%60).padStart(2,'0')} min`:h>=1?`${h} h ${String(m%60).padStart(2,'0')} min`:`${Math.max(1,m)} min`; }
+function tickKick(){ document.querySelectorAll('.hk[data-t]').forEach(el=>{ el.textContent=kickText(+el.dataset.t); }); }
+setInterval(tickKick, 20000);
+// barre fixe en haut : transparente sur le bandeau, sombre une fois défilé
+window.addEventListener('scroll',()=>{ const b=document.querySelector('.h2-bar'); if(b) b.classList.toggle('solid', !document.querySelector('.h2-hero') || scrollY>260); },{passive:true});
+// carrousels : pastilles synchronisées
+document.addEventListener('scroll',e=>{ const s=e.target; if(!s.classList||!s.classList.contains('h2-sc')) return; const d=s.parentElement.querySelector('.h2-dots'); if(!d) return;
+  const f=s.firstElementChild; if(!f) return; const w=f.getBoundingClientRect().width+(parseFloat(getComputedStyle(s).columnGap)||0); const i=Math.round(s.scrollLeft/Math.max(1,w));
+  [...d.children].forEach((x,j)=>x.classList.toggle('on',j===i)); s.dataset.i=i; },true);
+// défilement auto du bandeau (pause après un geste)
+let heroTouch=0; document.addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('.h2-hero')) heroTouch=Date.now(); },true);
+setInterval(()=>{ const s=document.querySelector('.h2-hero .h2-sc'); if(!s||Date.now()-heroTouch<12000||s.children.length<2) return; const w=s.clientWidth, i=Math.round(s.scrollLeft/w); s.scrollTo({left:((i+1)%s.children.length)*w,behavior:'smooth'}); },6000);
+
+function homeBar(){
+  const me=S.players[S.me]||{}, nm=nameOf(S.me);
+  const av=S.guest?'':`<button class="h2-av" data-a="tab" data-v="profil" aria-label="Profil"><img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(nm))}" alt=""></button>`;
+  const hi=S.guest?`<div class="h2-hi"><small>Bienvenue sur</small><b>Survivor</b></div>`:`<div class="h2-hi"><small>Salut,</small><b>${esc(nm)}</b></div>`;
+  const right=S.guest?`<button class="btn sm brand" data-a="tab" data-v="profil">Se connecter</button>`:`<span class="h2-logo">${WM('survivor',true)}</span>`;
+  return `<div class="h2-bar">${av}${hi}${right}</div>`;
+}
+function ruleLine(c){ const lg=c.lg, pz=prizeOf(lg), win=pz?`remporte <b>${esc(pz)}</b>.`:'gagne la ligue.';
+  if(c.grill) return `${grillN(lg,null)||5} paris par journée, classés du plus sûr au moins sûr. Le premier à ${c.N} pts ${win}`;
+  if(c.points) return `Une équipe par journée, ses points sont les tiens. Le premier à ${c.N} pts ${win}`;
+  return `Une équipe par journée. Si elle ne gagne pas, tu sors. Le dernier en vie ${win}`; }
+function homeHero(all){
+  const up=all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt));
+  if(!up.length) return '';
+  const sl=up.map(c=>{ const lg=c.lg, mine=isMember(lg.id);
+    const faces=c.mem.slice(0,3).map(u=>`<span class="h2-fc"><img src="${(S.players[u]||{}).avatar?blobUrl(S.players[u].avatar):DEFAULT_AVATAR}" alt=""></span>`).join('');
+    const cta=mine?`<button class="h2-cta ok" data-a="open" data-v="${lg.id}">Inscrit ✓</button>`:`<button class="h2-cta" data-a="join" data-v="${lg.id}">Je m’inscris${HCHV}</button>`;
+    return `<div class="h2-sl"><div class="h2-cv" data-a="open" data-v="${lg.id}">${coverHtml(lg)}</div><div class="h2-sh"></div><div class="h2-sb">
+      <span class="h2-kick">Coup d’envoi dans <b class="hk" data-t="${t(lg.startAt)}">${kickText(t(lg.startAt))}</b></span>
+      <div class="h2-tt" data-a="open" data-v="${lg.id}">${whiteTitle(lg.name)}</div><p>${ruleLine(c)}</p>
+      <div class="h2-f">${faces?`<span class="h2-fcs">${faces}</span>`:''}<span>${c.mem.length?`${c.mem.length} inscrit${c.mem.length>1?'s':''}`:'Sois le premier inscrit'}</span>${cta}</div></div></div>`; }).join('');
+  return `<div class="h2-hero"><div class="h2-sc">${sl}</div>${up.length>1?`<div class="h2-dots">${up.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
+}
+// --- Mes ligues en cours : cartes photo qui défilent
+function homeMine(myL, todo){
+  if(S.guest) return '';
+  const pill=todo?`<button class="zp" data-a="tab" data-v="paris"><span class="n">${todo}</span>pari${todo>1?'s':''} à valider${HCHV}</button>`:`<button class="zp" data-a="tab" data-v="paris">${IC.thumb}0 pari à valider</button>`;
+  const L=myL.filter(c=>c.status!=='finished' && !(isOutNow(c) && (now()-outSince(c)>2*86400e3 || dashHidden().includes(c.lg.id))))
+    .sort((a,b)=>(isOutNow(a)-isOutNow(b))||((a.status==='upcoming')-(b.status==='upcoming')));
+  if(!L.length) return '';
+  const card=c=>{ const lg=c.lg, out=isOutNow(c); let st, big, pct;
+    if(c.status==='upcoming'){ st=`<span class="h2-p y">${esc(startsIn(lg.startAt))}</span>`; big=`${c.mem.length}<small>inscrit${c.mem.length>1?'s':''}</small>`; pct=0; }
+    else if(c.points){ const me=c.rankOf[S.me]||{}, p=me.pts||0; st=`<span class="h2-p y">${me.pos||'–'}${ordS(me.pos)}</span><span>sur ${c.mem.length} joueurs</span>`; big=`${p}<small>/ ${c.N} pts</small>`; pct=p*100/Math.max(1,c.N); }
+    else { const a=aliveNow(c).length, n=c.mem.length; st=out?`<span class="h2-p r">Éliminé</span>`:`<span class="h2-p g">● En vie</span>`; big=`${a}<small>/ ${n} survivant${n>1?'s':''}</small>`; pct=a*100/Math.max(1,n); }
+    let ft='';
+    if(out){ const n=(c.info[c.elimAt[S.me]]||{}).n; ft=`<span>Éliminé${n?' en J'+n:''}</span><span>${HCHV}</span>`; }
+    else if(c.status==='live'){ const r=openR(c);
+      if(r){ const n=(c.info[r.k]||{}).n||(c.rounds.indexOf(r)+1), my=pickOf(S.me,lg.id,r.k);
+        let right;
+        if(c.grill){ const k=grillPicks(my).length, nn=grillN(lg,r); right=k>=nn?`<span class="h2-p g">Grille ✓</span>`:`<span class="h2-p y">${k?k+'/'+nn:'À faire'}</span>`; }
+        else { const sd=pickSides(my).map(x=>pickSide(r,x)).filter(Boolean); right=sd.length?`<span class="h2-lgs">${sd.map(x=>x.sd?logoTag(x.sd,'h2-lg'):'<b>N</b>').join('')}</span>`:`<span class="h2-p y">À faire</span>`; }
+        ft=`<span>Ton pari J${n}</span>${right}`; }
+      else ft=`<span>Prochaine journée bientôt</span><span></span>`; }
+    else ft=`<span>Début ${esc(startsIn(lg.startAt)).toLowerCase()}</span><span></span>`;
+    return `<button class="h2-lc ${out?'out':''}" data-a="open" data-v="${lg.id}"><span class="h2-lcv">${coverHtml(lg)}</span><span class="h2-lsh"></span>
+      <span class="h2-lb">${whiteTitle(lg.name)}<span class="h2-st">${st}</span><span class="h2-big">${big}</span><span class="h2-bar2"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></span><span class="h2-ft">${ft}</span></span></button>`; };
+  return `<div class="h2-sec"><b>Mes ligues en cours</b>${pill}</div><div class="h2-car"><div class="h2-sc">${L.map(card).join('')}</div>${L.length>1?`<div class="h2-dots dk">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
+}
+// --- Tes matchs : résultats récents, direct, à venir (uniquement les matchs où j'ai un pari)
+function homeMatches(myL){
+  if(S.guest) return '';
+  const rows=[]; const DAY=864e5;
+  myL.forEach(c=>{ if(c.status==='upcoming') return; const lg=c.lg, md=modeOf(c);
+    c.rounds.forEach(r=>{ const my=pickOf(S.me,lg.id,r.k); if(!my) return; const ri=c.info[r.k]||{};
+      const list=c.grill?grillPicks(my).map((x,j)=>({...x,w:Math.max(1,grillN(lg,r)-j)})):pickSides(my);
+      list.forEach(x=>{ const m=(r.matches||{})[x.m]; if(!m) return; const kt=t(m.d); const e=feedEvent(lg,m), res=matchResult(lg,m);
+        let kind=null; if(res) kind=kt>now()-2.5*DAY?'done':null; else if(e&&e.st==='in') kind='live'; else if(kt>now()&&kt<now()+7*DAY) kind='up'; else if(kt<=now()&&kt>now()-DAY) kind='live';
+        if(!kind) return;
+        let hs=res?res.hs:(e&&e.hs!=null?+e.hs:null), as=res?res.as:(e&&e.as!=null?+e.as:null);
+        const cur=res?res.r:(hs!=null&&as!=null?(hs>as?'H':hs<as?'A':'D'):null), ok=cur?cur===x.p:null;
+        let tag;
+        if(kind==='up') tag=`<span class="h2-p nb">Ton pari</span>`;
+        else if(c.grill){ tag=cur==null?`<span class="h2-p nb">En cours</span>`:ok?`<span class="h2-p gq">+${x.w} pt${x.w>1?'s':''}</span>`:`<span class="h2-p rq">0 pt</span>`; }
+        else if(c.points){ const p=cur==null?null:ok?3:cur==='D'?1:0; tag=p==null?`<span class="h2-p nb">En cours</span>`:p?`<span class="h2-p gq">+${p} pt${p>1?'s':''}</span>`:`<span class="h2-p rq">0 pt</span>`; }
+        else tag=cur==null?`<span class="h2-p nb">En cours</span>`:kind==='done'?(ok?`<span class="h2-p gq">Qualifié</span>`:`<span class="h2-p rq">Raté</span>`):(ok?`<span class="h2-p y2">Ça passe</span>`:`<span class="h2-p rq">Ça casse</span>`);
+        const day=new Date(kt), dd=Math.round((new Date(day).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/DAY);
+        let dl=dd===0?'Auj.':dd===-1?'Hier':dd===1?'Demain':day.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'.'; dl=dl.charAt(0).toUpperCase()+dl.slice(1);
+        const tm=kind==='live'?`<span class="h2-live">● LIVE</span>`:kind==='done'?`<b class="${ok?'ok':'ko'}">${ok?'✓':'✕'}</b><small>${dl}</small>`:`<b>${day.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</b><small>${dl.charAt(0).toUpperCase()+dl.slice(1)}</small>`;
+        const tm2=kind==='live'?'':'';
+        rows.push({kind, kt, lid:lg.id, html:`<div class="h2-mr ${kind}" data-a="open" data-v="${lg.id}" role="button"><div class="h2-tm">${tm}${tm2}</div><div class="h2-tms"><span class="${x.p==='H'?'pk':''}">${logoTag(m.h,'h2-lg')||'<i class="h2-lg"></i>'}${esc(shortName(lg,m,m.h))}</span><span class="${x.p==='A'?'pk':''}">${logoTag(m.a,'h2-lg')||'<i class="h2-lg"></i>'}${esc(shortName(lg,m,m.a))}</span></div><div class="h2-scr">${hs!=null&&kind!=='up'?`<b>${hs}</b><b>${as}</b>`:x.p==='D'?'<em>Nul</em>':''}</div><div class="h2-who">${tag}<span class="h2-md">${WM(md)}</span></div></div>`}); }); }); });
+  if(!rows.length) return '';
+  const done=rows.filter(x=>x.kind==='done').sort((a,b)=>b.kt-a.kt).slice(0,3), live=rows.filter(x=>x.kind==='live').sort((a,b)=>a.kt-b.kt), up=rows.filter(x=>x.kind==='up').sort((a,b)=>a.kt-b.kt).slice(0,3);
+  const grp=(l,lab)=>l.length?`<div class="h2-dh">${lab}</div>`+l.map(x=>x.html).join(''):'';
+  return `<div class="h2-sec"><b>Mes matchs</b></div><div class="h2-mw">${grp(done,'Résultats')}${grp(live,'En direct')}${grp(up,'À venir')}</div>`;
+}
+// --- Mes classements
+function homeRanks(myL){
+  if(S.guest) return '';
+  const L=myL.filter(c=>c.status!=='upcoming' && !(c.status==='finished' && now()-t(c.lg.startAt)>60*864e5));
+  if(!L.length) return '';
+  const row=c=>{ const lg=c.lg, key='hr'+lg.id, open=!!S.open[key], out=!c.points&&!c.alive.includes(S.me);
+    let right, line, body;
+    if(c.points){ const me=c.rankOf[S.me]||{}, p=me.pts||0, lead=c.ranking[0]?c.ranking[0].pts:0;
+      right=`<span class="h2-rk"><b>${me.pos||'–'}<sup>${ordS(me.pos)}</sup></b><small>/${c.mem.length}</small></span>`;
+      line=`<div class="h2-trk pt"><i style="width:${Math.min(100,p*100/Math.max(1,c.N))}%"></i>${me.pos>1?`<em style="left:${Math.min(100,lead*100/Math.max(1,c.N))}%"></em>`:''}</div><span class="h2-lbl"><b>${p}</b> / ${c.N} pts</span>`;
+      const top=c.ranking.slice(0,3); if(me.pos>3) top.push(me);
+      body=top.map(x=>`<div class="h2-cbr ${x.u===S.me?'mine':''}"><span class="rk">${x.pos}</span>${avatarOf(x.u)}<b>${x.u===S.me?'Toi':esc(nameOf(x.u))}</b><em>${x.pts} pts</em></div>`).join(''); }
+    else { const an=aliveNow(c), n=c.mem.length, a=an.length, jn=out?(c.info[c.elimAt[S.me]]||{}).n:null;
+      right=out?`<span class="h2-sv ko">Éliminé${jn?' J'+jn:''}</span>`:c.winners.includes(S.me)?`<span class="h2-sv al">🏆 Gagné</span>`:`<span class="h2-sv al">● En vie</span>`;
+      const order=[...(out?[]:[S.me]), ...an.filter(u=>u!==S.me), ...c.mem.filter(u=>!an.includes(u))];
+      line=`<div class="h2-trk svt">${order.slice(0,24).map(u=>`<i class="${u===S.me&&!out?'me':an.includes(u)?'a':''}"></i>`).join('')}</div><span class="h2-lbl"><b>${a}</b> / ${n} en vie</span>`;
+      body=`<div class="h2-svs">${an.slice(0,16).map(u=>avatarOf(u)).join('')}</div>`; }
+    return `<div class="h2-clr ${out?'out':''} ${open?'open':''}"><button class="h2-clh" data-a="toggle" data-v="${key}"><span class="h2-r1"><span class="h2-cn">${h2Title(lg,false)}</span><span class="h2-rr">${right}<span class="h2-chv">${HCHV}</span></span></span><span class="h2-l2">${line}</span></button>
+      ${open?`<div class="h2-clb">${body}<button class="h2-full" data-a="open" data-v="${lg.id}">Classement complet →</button></div>`:''}</div>`; };
+  return `<div class="h2-sec"><b>Mes classements</b></div><div class="h2-cl">${L.map(row).join('')}</div>`;
+}
+// --- Les favoris de la journée : équipes les plus jouées par tous les joueurs, par championnat (journée close)
+function homeFav(){
+  const by={};
+  Object.values(S.leagues).filter(lg=>visible(lg)&&lg.comp&&COMP_NAMES[lg.comp]).forEach(lg=>{
+    Object.entries(lg.rounds||{}).forEach(([rk,r])=>{ const dl=t(r.deadline); if(!(dl<=now()) || dl<now()-10*864e5) return; const b=(by[lg.comp]=by[lg.comp]||{}); if(!b.rk||dl>b.dl){ by[lg.comp]={rk,dl,r,n:r.n}; } }); });
+  const comps=Object.keys(by).filter(Boolean);
+  const data={};
+  comps.forEach(comp=>{ const {rk}=by[comp]; const cnt={}, info={}; let tot=0, mine=new Set();
+    Object.values(S.leagues).filter(lg=>lg.comp===comp&&lg.rounds&&lg.rounds[rk]).forEach(lg=>{ const r=lg.rounds[rk];
+      Object.keys(S.players).forEach(u=>{ if(!(S.players[u].leagues||{})[lg.id]) return; const p=pickOf(u,lg.id,rk); if(!p) return;
+        const xs=Array.isArray(p.g)?p.g:pickSides(p);
+        xs.forEach(x=>{ if(x.p==='D') return; const m=(r.matches||{})[x.m]; if(!m) return; const sd=x.p==='H'?m.h:m.a, op=x.p==='H'?m.a:m.h, k=teamKey(sd);
+          cnt[k]=(cnt[k]||0)+1; tot++; if(!info[k]) info[k]={sd,op,d:m.d,lg,m}; if(u===S.me) mine.add(k); }); }); });
+    if(tot) data[comp]={tot, top:Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3).map(k=>({k,c:cnt[k],...info[k],me:mine.has(k)})), n:by[comp].n}; });
+  const keys=Object.keys(data).sort((a,b)=>data[b].tot-data[a].tot); if(!keys.length) return '';
+  const cur=keys.includes(S.view.fvc)?S.view.fvc:keys[0], d=data[cur];
+  const when=iso=>{ const x=new Date(t(iso)); return x.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'. '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','h'); };
+  return `<div class="h2-sec"><b>Favoris de la journée</b></div><div class="h2-fv"><div class="h2-fvt">${keys.map(k=>`<button class="${k===cur?'on':''}" data-a="fvc" data-v="${k}">${esc(COMP_NAMES[k])}${data[k].n?' · J'+data[k].n:''}</button>`).join('')}</div>
+    ${d.top.map((x,i)=>`<div class="h2-fr ${x.me?'me':''}"><span class="rk">${i+1}</span>${logoTag(x.sd,'h2-flg')||'<i class="h2-flg"></i>'}<div class="h2-fi"><b>${esc(shortName(x.lg,x.m,x.sd))}${x.me?' <span class="h2-tp">Ton pari</span>':''}</b><small>vs ${esc(shortName(x.lg,x.m,x.op))} · ${when(x.d)}</small></div><div class="h2-fb"><div class="h2-pcb"><i style="width:${Math.round(x.c*100/d.tot)}%"></i></div><em>${Math.round(x.c*100/d.tot)} %</em></div></div>`).join('')}</div>`;
+}
+
 function viewHome(){
   const all=Object.values(S.leagues).filter(visible).map(l=>C(l.id)).filter(Boolean);
   const order={upcoming:0,live:1,finished:2};
@@ -1249,9 +1387,7 @@ function viewHome(){
   let nextDl=null; myL.forEach(c=>{ if(c.status==='finished'||!c.alive.includes(S.me)) return; const r=openR(c); if(!r) return; const done=!!pickOf(S.me,c.lg.id,r.k); const cand={t:t(r.deadline), name:stripPrefix(c.lg.name), done};
     if(!nextDl || (nextDl.done && !done) || (nextDl.done===done && cand.t<nextDl.t)) nextDl=cand; });
   const avImg=`<img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(nm))}" alt="">`;
-  let h=(S.guest?`<div class="nh-top"><div class="nh-hi"><small>Bienvenue sur</small><span class="nh-logo">${WM()}</span></div><button class="btn sm brand" data-a="tab" data-v="profil">Se connecter</button></div>`:`<div class="nh-top"><button class="nh-av" data-a="tab" data-v="profil" aria-label="Profil">${avImg}</button><div class="nh-hi"><small>Salut,</small><b>${esc(nm)}</b></div><span class="nh-logo">${WM()}</span></div>`)+installBand()+notifBand()+`
-  ${dashCard(myL,todo)}
-  <div class="how-card ${howOpen?'open':''}"><div class="how"><button class="how-t how-tg" data-a="toggle" data-v="howX" aria-expanded="${howOpen}"><span>Comment on joue&nbsp;?</span>${I.chev}</button>${howOpen?`
+  let howH=`<div class="how-card ${howOpen?'open':''}"><div class="how"><button class="how-t how-tg" data-a="toggle" data-v="howX" aria-expanded="${howOpen}"><span>Comment on joue&nbsp;?</span>${I.chev}</button>${howOpen?`
     <div class="how-sw" role="tablist"><button role="tab" class="${fmt==='survivor'?'on':''}" data-a="fmt" data-v="survivor" aria-label="Survivor">${WM('survivor', false)}</button><button role="tab" class="${fmt==='oneshot'?'on':''}" data-a="fmt" data-v="oneshot" aria-label="Race">${WM('oneshot', false)}</button><button role="tab" class="${fmt==='grill'?'on':''}" data-a="fmt" data-v="grill" aria-label="Grill">${WM('grill', false)}</button></div></div>
   <div class="how-d">${fmt==='grill'?'– Range tes pronos –':fmt==='oneshot'?'– Cumule des points –':'– Le dernier en vie gagne –'}</div>
   <div class="slider"><div class="slides" id="slides">
@@ -1280,8 +1416,8 @@ ${fmt==='grill'?`    <div class="sl slide "><div class="sl-ph"><div class="il il
 <div class="il-res ko"><div class="il-sc"><img src="data/logos/soccer_160.png" alt=""><b>0 - 1</b><img src="data/logos/soccer_273.png" alt=""></div><div class="il-st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Éliminé</div></div></div><span class="sl-k">2<small>/4</small></span></div><div class="sl-tx nobtn"><div class="sl-h">Ton équipe gagne → <mark class="g">tu survis</mark>.<br>Sinon, tu es éliminé.</div></div></div>
     <div class="sl slide yel"><div class="sl-ph"><div class="il il3"><div class="il3-big"><img src="data/logos/soccer_160.png" alt=""><span>Déjà joué</span></div><div class="il3-row"><b><img src="data/logos/soccer_176.png" alt=""></b><b><img src="data/logos/soccer_175.png" alt=""></b><b><img src="data/logos/soccer_167.png" alt=""></b><b><img src="data/logos/soccer_174.png" alt=""></b><b><img src="data/logos/soccer_166.png" alt=""></b></div></div><span class="sl-k">3<small>/4</small></span></div><div class="sl-tx nobtn"><div class="sl-h"><span class="sl-bub" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.2c5.6 0 9.8 3.7 9.8 8.9s-4.2 8.9-9.8 8.9c-1 0-2-.1-2.9-.4l-4.3 2.6c-.6.4-1.4-.1-1.3-.8l.5-3.6C2.6 16.2 2.2 13.8 2.2 11.1 2.2 5.9 6.4 2.2 12 2.2z"/><rect x="10.7" y="6" width="2.6" height="7" rx="1.3" fill="#fff"/><circle cx="12" cy="15.9" r="1.45" fill="#fff"/></svg></span>Une équipe ne peut pas être sélectionnée 2&nbsp;fois&nbsp;!</div></div></div>
     <div class="sl slide dark mid full"><img class="sl-bgimg" src="img/slide-supporter.jpg" alt=""><div class="sl-ph"><div class="il il4p"></div><span class="sl-k">4<small>/4</small></span></div><div class="sl-tx nobtn"><div class="sl-h">Le dernier en vie <mark>gagne</mark>.</div></div></div>
-`}  </div><div class="sdots">${[0,1,2,3].map(i=>`<button data-a="slide" data-v="${i}" aria-label="Écran ${i+1}"></button>`).join('')}</div></div>`:`</div>`}</div>
-  <div class="nh-sec" id="ligues"><span>Les ligues</span><small>${list.length} ligue${list.length>1?'s':''}</small></div>`;
+`}  </div><div class="sdots">${[0,1,2,3].map(i=>`<button data-a="slide" data-v="${i}" aria-label="Écran ${i+1}"></button>`).join('')}</div></div>`:`</div>`}</div>`;
+  let h=`<div class="nh-sec" id="ligues"><span>Les ligues</span><small>${list.length} ligue${list.length>1?'s':''}</small></div>`;
   const ft=[['all','Toutes'],...(S.guest?[]:[['mine','Mes ligues']]),['up','À venir'],['live','En cours']];
   h+=`<div class="lft" role="tablist">`+ft.map(([k,l])=>`<button role="tab" class="${f===k?'on':''}" data-a="filter" data-v="${k}">${l}${k==='mine'&&nMine?`<em>${nMine}</em>`:''}${k==='up'&&nUp?`<em class="gr">${nUp}</em>`:''}</button>`).join('')+`</div>`;
   h+=`<div class="lfc"><button class="lch wmc ${ty==='survivor'?'on':''}" data-a="ltype" data-v="survivor" aria-label="Survivor">${WM('survivor',ty==='survivor')}</button><button class="lch wmc ${ty==='oneshot'?'on':''}" data-a="ltype" data-v="oneshot" aria-label="Race">${WM('oneshot',ty==='oneshot')}</button><button class="lch wmc ${ty==='grill'?'on':''}" data-a="ltype" data-v="grill" aria-label="Grill">${WM('grill',ty==='grill')}</button><span class="ldv"></span>`+cats.map(k=>`<button class="lch ${sp===k?'on':''}" data-a="lsport" data-v="${k}">${cat(k).emo} ${esc(k==='basket'?'Basket':k==='football'?'Foot':cat(k).label)}</button>`).join('')+`</div>`;
@@ -1291,7 +1427,10 @@ ${fmt==='grill'?`    <div class="sl slide "><div class="sl-ph"><div class="il il
   list.forEach(c=>{ h+=leagueCardNew(c); });
   h+=`<button class="nc-join" data-a="joinCode">${I.key} Rejoindre une ligue privée avec un code</button>`;
   h+=`<button class="nc-join nc-create" data-a="tab" data-v="admin">${I.plus} Créer une ligue et invite tes amis</button>`;
-  return h;
+  const showList=S.guest||!myL.length;
+  const joinB=`<button class="nc-join" data-a="joinCode">${I.key} Rejoindre une ligue privée avec un code</button><button class="nc-join nc-create" data-a="tab" data-v="admin">${I.plus} Créer une ligue et invite tes amis</button>`;
+  const hero=homeHero(all);
+  return `<div class="h2 ${hero?'has-hero':''}">`+homeBar()+hero+`<div class="h2-bands">`+installBand()+notifBand()+`</div>`+homeMine(myL,todo)+homeMatches(myL)+homeRanks(myL)+homeFav()+(showList?h:`<div class="h2-join">${joinB}</div>`)+`<div class="h2-how">${howH}</div></div>`;
 }
 
 function dlLine(r){
@@ -2211,7 +2350,8 @@ function viewParis(){
     if(alive && pendR(c) && canPick(c,pendR(c)) && !(pickOf(S.me,c.lg.id,pendR(c).k)&&!c.grill&&pickLocked(pendR(c),pickOf(S.me,c.lg.id,pendR(c).k)))) next.push([c,pendR(c)]);
     c.rounds.forEach(r=>{ const ri=c.info[r.k]||{}; const p=pickOf(S.me,c.lg.id,r.k); if(t(r.deadline)<=now() && p){ if(ri.state==='waiting'){ if(!next.some(x=>x[1]===r)) wait.push([c,r]); } else if(ri.state==='done'||ri.state==='cancelled') hist.push([c,r,p,ri]); } });
   });
-  next.sort((a,b)=>t(a[1].deadline)-t(b[1].deadline));
+  const isTodo=([c,r])=>{ const my=pickOf(S.me,c.lg.id,r.k); return c.grill?grillPicks(my).length<grillN(c.lg,r):!my; };
+  next.sort((a,b)=>(isTodo(b)-isTodo(a))||t(a[1].deadline)-t(b[1].deadline));
   const hdr=(c,r)=>{ const n=(c.info[r.k]||{}).n; const sb=splitBrand(c.lg.name), m=sb?[0,sb.rest]:null;
     return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><span style="font-family:var(--bold);font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;min-width:0">${m?`<span style="font-size:15px">${WM(sb.k)}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center">${xify(esc(m[1]))}</span>`:esc(c.lg.name)}</span><span class="muted hdr-r" style="font-size:14px;white-space:nowrap">${c.pick?'JOURNÉE':'QUESTION'} ${n||''} · ${fmtD(r.deadline)}</span></div>`; };
   h+=`<div class="sec" style="margin-top:4px">Prochaine journée (${next.length})</div>`;
@@ -2501,8 +2641,9 @@ function render(){ if(!pwaMarked && S.me && !S.guest) setTimeout(markPwa,0);
   Object.entries(keep).forEach(([id,val])=>{ const el=document.getElementById(id); if(el&&el.type!=='file') el.value=val; });
   if(focusId){ const el=document.getElementById(focusId); if(el) el.focus(); }
   wmify(app);
-  tickCountdowns();
+  tickCountdowns(); tickKick();
   syncSlider();
+  { const b=document.querySelector('.h2-bar'); if(b) b.classList.toggle('solid', !document.querySelector('.h2-hero') || scrollY>260); }
 }
 document.addEventListener('change',e=>{
   const m=/^aq-(a|b)$/.exec(e.target.id||''); if(!m) return; const k=m[1];
