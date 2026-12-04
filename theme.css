@@ -1940,3 +1940,4 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .aw-bb{flex:1;max-width:120px;height:6px;border-radius:4px;background:#EEEAE1;overflow:hidden}.aw-bb i{display:block;height:100%;border-radius:4px}
 .aw-bet b{font:700 13px var(--title)}.aw-bet small{font-size:11px;color:var(--muted);margin:0!important;white-space:nowrap}
 .aw-bet.ok i{background:#2E8B57}.aw-bet.ok b{color:#2E8B57}.aw-bet.mid i{background:#E9A400}.aw-bet.mid b{color:#B07F00}.aw-bet.low i{background:#D9432F}.aw-bet.low b{color:#D9432F}
+.mp-top+.mp-lot{margin-top:-6px}.mp-top .mp-nm{margin-bottom:0}
