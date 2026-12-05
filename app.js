@@ -438,7 +438,8 @@ function computePoints(lg, mem, rounds){
 // Option « le dernier » (ligues privées) : lastRule = 'wins' (le dernier gagne aussi) | 'drink' (le dernier doit un verre au premier)
 function lastsOf(c){
   if(c.mem.length<2 || c.status!=='finished') return [];
-  if(c.points){ const rest=c.ranking.filter(x=>!c.firsts.includes(x.u)); if(!rest.length) return [];
+  if(c.points){ const full=u=>c.rounds.every(r=>{ const p=pickOf(u,c.lg.id,r.k); return c.grill?grillPicks(p).length>0:!!p; });
+    const rest=c.ranking.filter(x=>!c.firsts.includes(x.u)&&full(x.u)); if(!rest.length) return [];
     const lo=rest[rest.length-1]; return rest.filter(x=>x.pts===lo.pts&&x.ga===lo.ga).map(x=>x.u); }
   for(const r of c.rounds){ const ri=c.info[r.k]; if(ri&&ri.out&&ri.out.length) return ri.out.filter(u=>!c.winners.includes(u)); }
   return [];
@@ -1738,7 +1739,7 @@ function optionsBlock(lg, pts, act, lid, locked){
   const opt=(k,on,title,desc,extra)=>`<button class="lopt-b ${on?'on':''}" ${locked?'disabled':`data-a="${act}" data-v="${v}${k}"`}><i></i><span><b>${title}</b><small>${desc}</small>${extra?`<em class="lopt-x">${extra}</em>`:''}</span></button>`;
   let o='', j='';
   if(pts){
-    o+=opt('lastwins', lg.lastRule==='wins', `${TI('trophy')}Le dernier gagne aussi`, 'Le dernier du classement à la fin remporte lui aussi la ligue.', 'Deux courses en une : les joueurs décrochés ne lâchent rien et misent sur les équipes qui vont perdre. Tout le monde reste à fond jusqu’au bout.');
+    o+=opt('lastwins', lg.lastRule==='wins', `${TI('trophy')}Le dernier gagne aussi`, 'Le dernier du classement à la fin remporte lui aussi la ligue, s’il a parié à chaque journée.', 'Deux courses en une : les joueurs décrochés ne lâchent rien et misent sur les équipes qui vont perdre. Tout le monde reste à fond jusqu’au bout.');
   } else {
     o+=opt('merguez', !!lg.merguez, `<span class="lopt-wm">${WM('merguez')}</span>`, 'Tout à l’envers : pour survivre, les joueurs doivent parier sur un club qui va PERDRE. Le nom de la ligue change en conséquence.');
     o+=opt('lives', +lg.lives>0, `${TI('heart')}Une vie en réserve`, 'Chaque joueur a droit à une erreur : si son pari est raté, il perd sa vie mais reste en jeu.');
@@ -1793,7 +1794,7 @@ function rulesCard(lg){
   const jkH=jk.length?`<div class="rsec">Les jokers</div>${jk.join('')}<div class="rnote">Chaque joker s’utilise une seule fois par ligue, depuis l’encart « Jokers » au-dessus de « Mon choix ». Il ne se récupère pas.</div>`:'';
   // options
   const o=[];
-  if(pts && lg.lastRule==='wins') o.push([TI('trophy'),'Le dernier gagne aussi','Le dernier du classement remporte lui aussi la ligue.']);
+  if(pts && lg.lastRule==='wins') o.push([TI('trophy'),'Le dernier gagne aussi','Le dernier du classement remporte lui aussi la ligue. Seuls les joueurs qui ont parié à chaque journée peuvent y prétendre.']);
   if(pts && lg.lastRule==='drink') o.push([TI('beer'),'Le dernier paie un verre','Le dernier doit un verre au premier.']);
   if(isPickMode(lg)) o.push([TI(picksVisible(lg)?'eye':'eyeOff'), picksVisible(lg)?'Paris visibles':'Paris cachés', picksVisible(lg)?'On voit les choix des autres avant l’heure limite.':'Les choix sont dévoilés à l’heure limite.']);
   if(pz) o.push([TI('gift'),'À gagner',esc(pz)]);
