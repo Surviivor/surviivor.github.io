@@ -445,7 +445,7 @@ function lastsOf(c){
   return [];
 }
 const LAST_RULES={wins:{ico:'🏆',t:'Le dernier gagne aussi'}, drink:{ico:'🍺',t:'Le dernier doit un verre au premier'}};
-const C = lid => { const c=compute(lid); if(!c) return c; c.lastRule=(c.points&&LAST_RULES[c.lg.lastRule])?c.lg.lastRule:null; c.lasts=c.lastRule?lastsOf(c):[]; c.firstsW=c.points?c.firsts:c.winners; return c; };
+const C = lid => { const c=compute(lid); if(!c) return c; c.lastRule=(c.points&&c.lg.lastRule==='drink')?'drink':null; c.lasts=c.lastRule?lastsOf(c):[]; c.firstsW=c.points?c.firsts:c.winners; return c; };
 const wonBy=(c,u)=>c.winners.includes(u)||(c.lastRule==='wins'&&c.lasts.includes(u));
 function lastBanner(c){
   if(!c.lastRule) return '';
@@ -872,7 +872,7 @@ const A = {
     const id=S.isOwner ? 'l'+rid() : S.me;
     const gr=cc.mode==='pick'&&S.view.newFmt==='grill', grC=gr?{scoring:'grill',target:+S.view.g_target||GRILL_T,gN:S.view.g_gN===0?0:(+S.view.g_gN||5),gDraw:S.view.g_gDraw!==false,gRep:S.view.g_gRep!==false,picksVis:'hidden'}:null;
     const pts=cc.mode==='pick'&&S.view.newFmt==='points'; const nr=Math.min(40,Math.max(10,+((g('nl-nr')||{}).value)||POINTS_N));
-    const lg={...(pts?{scoring:'points',target:nr}:{}),name:name.slice(0,60),category:k,mode:cc.mode,comp:(cc.comps.includes(compFromName(name))?compFromName(name):cc.comps[0])||null,startAt:new Date(d+'T'+h).toISOString(),createdAt:new Date().toISOString(),createdBy:S.me,private:!S.isOwner,...(pts&&S.view.newLast==='wins'?{lastRule:'wins'}:{}),...(!pts&&!gr&&cc.mode==='pick'?{lives:S.view.newLives?1:0,joker:!!S.view.newJoker,...(mz?{merguez:true}:{})}:{}),...(cc.mode==='pick'&&!gr?{sabotage:!!S.view.newSabotage,redLantern:!!S.view.newLantern,picksVis:S.view.newVis==='visible'?'visible':'hidden'}:{}),code:genCode(),cover:'auto',rules:'',rounds:{},...(grC||{})};
+    const lg={...(pts?{scoring:'points',target:nr}:{}),name:name.slice(0,60),category:k,mode:cc.mode,comp:(cc.comps.includes(compFromName(name))?compFromName(name):cc.comps[0])||null,startAt:new Date(d+'T'+h).toISOString(),createdAt:new Date().toISOString(),createdBy:S.me,private:!S.isOwner,...(!pts&&!gr&&cc.mode==='pick'?{lives:S.view.newLives?1:0,joker:!!S.view.newJoker,...(mz?{merguez:true}:{})}:{}),...(cc.mode==='pick'&&!gr?{sabotage:!!S.view.newSabotage,redLantern:!!S.view.newLantern,picksVis:S.view.newVis==='visible'?'visible':'hidden'}:{}),code:genCode(),cover:'auto',rules:'',rounds:{},...(grC||{})};
     writeLeague(id,lg,'set').then(()=>{ if(!isMember(id)) writeMe({leagues:{[id]:new Date().toISOString()}}); toast('Ligue créée ! Code : '+lg.code); A.manage(id); setTimeout(()=>autoImport(id),400); });
   },
   saveInfo(lid){
@@ -1738,9 +1738,7 @@ function optionsBlock(lg, pts, act, lid, locked){
   lg=lg||{}; const v=lid?lid+'|':'';
   const opt=(k,on,title,desc,extra)=>`<button class="lopt-b ${on?'on':''}" ${locked?'disabled':`data-a="${act}" data-v="${v}${k}"`}><i></i><span><b>${title}</b><small>${desc}</small>${extra?`<em class="lopt-x">${extra}</em>`:''}</span></button>`;
   let o='', j='';
-  if(pts){
-    o+=opt('lastwins', lg.lastRule==='wins', `${TI('trophy')}Le dernier gagne aussi`, 'Le dernier du classement à la fin remporte lui aussi la ligue, s’il a parié à chaque journée.', 'Deux courses en une : les joueurs décrochés ne lâchent rien et misent sur les équipes qui vont perdre. Tout le monde reste à fond jusqu’au bout.');
-  } else {
+  if(!pts){
     o+=opt('merguez', !!lg.merguez, `<span class="lopt-wm">${WM('merguez')}</span>`, 'Tout à l’envers : pour survivre, les joueurs doivent parier sur un club qui va PERDRE. Le nom de la ligue change en conséquence.');
     o+=opt('lives', +lg.lives>0, `${TI('heart')}Une vie en réserve`, 'Chaque joueur a droit à une erreur : si son pari est raté, il perd sa vie mais reste en jeu.');
   }
@@ -1794,7 +1792,6 @@ function rulesCard(lg){
   const jkH=jk.length?`<div class="rsec">Les jokers</div>${jk.join('')}<div class="rnote">Chaque joker s’utilise une seule fois par ligue, depuis l’encart « Jokers » au-dessus de « Mon choix ». Il ne se récupère pas.</div>`:'';
   // options
   const o=[];
-  if(pts && lg.lastRule==='wins') o.push([TI('trophy'),'Le dernier gagne aussi','Le dernier du classement remporte lui aussi la ligue. Seuls les joueurs qui ont parié à chaque journée peuvent y prétendre.']);
   if(pts && lg.lastRule==='drink') o.push([TI('beer'),'Le dernier paie un verre','Le dernier doit un verre au premier.']);
   if(isPickMode(lg)) o.push([TI(picksVisible(lg)?'eye':'eyeOff'), picksVisible(lg)?'Paris visibles':'Paris cachés', picksVisible(lg)?'On voit les choix des autres avant l’heure limite.':'Les choix sont dévoilés à l’heure limite.']);
   if(pz) o.push([TI('gift'),'À gagner',esc(pz)]);
