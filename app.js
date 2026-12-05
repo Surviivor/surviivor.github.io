@@ -1357,6 +1357,8 @@ function homeRanks(myL){
   if(S.guest) return '';
   const L=myL.filter(c=>c.status!=='upcoming' && !(c.status==='finished' && now()-t(c.lg.startAt)>60*864e5));
   if(!L.length) return '';
+  const isOut=c=>!c.points&&!c.alive.includes(S.me);
+  L.sort((x,y)=>isOut(x)-isOut(y));
   const row=c=>{ const lg=c.lg, key='hr'+lg.id, open=!!S.open[key], out=!c.points&&!c.alive.includes(S.me);
     let right, line, body;
     if(c.points){ const me=c.rankOf[S.me]||{}, p=me.pts||0, lead=c.ranking[0]?c.ranking[0].pts:0;
