@@ -1942,3 +1942,6 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .aw-bet.ok i{background:#2E8B57}.aw-bet.ok b{color:#2E8B57}.aw-bet.mid i{background:#E9A400}.aw-bet.mid b{color:#B07F00}.aw-bet.low i{background:#D9432F}.aw-bet.low b{color:#D9432F}
 .mp-top+.mp-lot{margin-top:-6px}.mp-top .mp-nm{margin-bottom:0}
 .h2-trk.pt em{display:none}
+
+.h2-cd{background:none;border:0;color:#fff;font:600 13px var(--bold);text-decoration:underline;text-underline-offset:3px;opacity:.85;margin-top:-2px;cursor:pointer}
+.h2-empty .h2-sh{background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 20%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.9) 100%)}

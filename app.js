@@ -1261,8 +1261,12 @@ function ruleLine(c){ const lg=c.lg, pz=prizeOf(lg), win=pz?`remporte <b>${esc(p
   return `Une équipe par journée. Si elle ne gagne pas, tu sors. Le dernier en vie ${win}`; }
 function homeHero(all){
   const up=all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt));
-  if(!up.length) return '';
   const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  if(!up.length){ const last=[...all].sort((x,y)=>t(y.lg.startAt)-t(x.lg.startAt))[0];
+    return `<div class="h2-hero h2-empty"><div class="h2-sc"><div class="h2-sl">${last?`<div class="h2-cv">${coverHtml(last.lg)}</div>`:''}<div class="h2-sh"></div><div class="h2-sb e1">
+      <span class="h2-nl">Pas de nouvelle ligue pour l’instant</span>
+      <button class="h2-c1" data-a="tab" data-v="admin">Créer ma ligue<i>${ARR}</i></button>
+      <button class="h2-cd" data-a="joinCode">J’ai un code d’invitation</button></div></div></div></div>`; }
   const sl=up.map(c=>{ const lg=c.lg, mine=isMember(lg.id), lot=lotOf(lg), d=new Date(t(lg.startAt));
     const when=(()=>{ const dd=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5); const j=dd===0?'Aujourd’hui':dd===1?'Demain':d.toLocaleDateString('fr-FR',{weekday:'long'}); return j.charAt(0).toUpperCase()+j.slice(1)+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); })();
     const faces=c.mem.slice(0,3).map(u=>`<span class="h2-fc"><img src="${(S.players[u]||{}).avatar?blobUrl(S.players[u].avatar):DEFAULT_AVATAR}" alt=""></span>`).join('');
