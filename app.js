@@ -2879,12 +2879,13 @@ function grillRanking(c){
   const before=u=>(c.pts[u]||0)-(cur&&cur.pts?cur.pts[u]||0:0);
   const prevPos={}; if(cur){ const s=[...c.mem].sort((a,b)=>before(b)-before(a)); c.mem.forEach(u=>prevPos[u]=s.filter(v=>before(v)>before(u)).length+1); }
   const nPlayed=rl?matchesOf(rl).filter(m=>matchResult(lg,m)).length:0, nAll=rl?matchesOf(rl).length:0;
-  const sub=rl?`J${cur.n} en direct · ${nPlayed}/${nAll} matchs joués`:`${c.played} journée${c.played>1?'s':''} jouée${c.played>1?'s':''}`;
+  const sub=rl?`J${cur.n} en direct`:`${c.played} journée${c.played>1?'s':''} jouée${c.played>1?'s':''}`;
   let h=`<div class="card grk"><div class="g-hd"><b>Classement</b><small>${sub}</small></div>`;
   if(!c.ranking.length) h+=`<div class="muted" style="font-size:14px">Personne n'est encore inscrit.</div>`;
   h+=c.ranking.map(x=>{ const u=x.u, lv=cur&&cur.pts?cur.pts[u]||0:0, b=before(u), mv=cur?prevPos[u]-x.pos:0;
     const key='gp'+lg.id+'|'+u, op=!!S.open[key];
-    return `<div class="grk-r ${u===S.me?'me':''} ${op?'op':''}" data-a="toggle" data-v="${key}"><span class="grk-n">${x.pos}</span>${avatarOf(u,'grk-av')}<div class="grk-nm"><span>${esc(nameOf(u))}${u===S.me?' <em>(toi)</em>':''}${mv?`<i class="grk-mv ${mv>0?'up':'dn'}">${mv>0?'▲':'▼'}${Math.abs(mv)}</i>`:''}</span><div class="grk-bar"><i style="width:${Math.min(100,b*100/T)}%"></i><i class="lv" style="width:${Math.max(0,Math.min(100-b*100/T,lv*100/T))}%"></i></div></div><div class="grk-p">${x.pts}${rl?`<small class="${lv?'':'z'}">+${lv}</small>`:''}</div></div>${op?grkPicks(c,u):''}`; }).join('');
+    let wait=[], wp=0; if(rl){ const g=grillPicks(pickOf(u,lg.id,rl.k)), n=grillN(lg,rl); g.forEach((x,j)=>{ const m=(rl.matches||{})[x.m]; if(m&&!matchResult(lg,m)){ const sd=x.p==='D'?null:(x.p==='H'?m.h:m.a); wait.push(sd?(logoTag(sd,'gw-im')||`<span class="gw-d">${esc(initials(sd.n).slice(0,2))}</span>`):'<span class="gw-d">=</span>'); wp+=n-j; } }); var badge=g.length?(wait.length?`<span class="gw">${wait.join('')}<b>+${wp} ?</b></span>`:'<span class="gw done">✓ fini</span>'):''; } else var badge='';
+    return `<div class="grk-r ${u===S.me?'me':''} ${op?'op':''}" data-a="toggle" data-v="${key}"><span class="grk-n">${x.pos}</span>${avatarOf(u,'grk-av')}<div class="grk-nm"><span>${esc(nameOf(u))}${u===S.me?' <em>(toi)</em>':''}${mv?`<i class="grk-mv ${mv>0?'up':'dn'}">${mv>0?'▲':'▼'}${Math.abs(mv)}</i>`:''}${badge}</span><div class="grk-bar"><i style="width:${Math.min(100,b*100/T)}%"></i><i class="lv" style="width:${Math.max(0,Math.min(100-b*100/T,lv*100/T))}%"></i>${wp?`<i class="pot" style="width:${Math.max(0,Math.min(100-(b+lv)*100/T,wp*100/T))}%"></i>`:''}</div></div><div class="grk-p">${x.pts}${rl?`<small class="${lv?'':'z'}">+${lv}</small>`:''}</div></div>${op?grkPicks(c,u):''}`; }).join('');
   h+='</div>';
   if(rl && isMember(lg.id) && grillPicks(pickOf(S.me,lg.id,rl.k)).length){
     const me=c.rankOf[S.me]||{}, n=grillN(lg,rl); let left=0; grillPicks(pickOf(S.me,lg.id,rl.k)).forEach((x,j)=>{ const m=(rl.matches||{})[x.m]; if(m&&!matchResult(lg,m)) left+=n-j; });

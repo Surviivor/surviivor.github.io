@@ -1954,3 +1954,9 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .rpk-wr{position:relative;display:inline-flex}
 .rpk-w{position:absolute;right:-6px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #fff;display:grid;place-items:center;color:var(--muted)}
 .rpk-w svg{width:15px;height:15px}
+
+.grk-bar i.pot{background:repeating-linear-gradient(135deg,#D9D3C6 0 3px,transparent 3px 6px)}
+.gw{display:inline-flex;align-items:center;margin-left:6px;background:#F2EFE8;border-radius:999px;padding:2px 8px 2px 3px;vertical-align:middle;font:700 12px var(--bold);color:var(--on);white-space:nowrap}
+.gw .gw-im,.gw .gw-d{width:20px;height:20px;border-radius:50%;object-fit:contain;background:#fff;font-size:8px!important;margin-right:-6px;box-shadow:0 0 0 2px #F2EFE8;display:inline-grid;place-items:center;font:700 11px var(--bold)}
+.gw b{margin-left:10px;font-weight:700}
+.gw.done{background:#DDF3E5;color:#17834A;padding:2px 8px}
