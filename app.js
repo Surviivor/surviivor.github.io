@@ -1939,7 +1939,10 @@ function raceRanking(c){
   const done=c.rounds.filter(x=>['done','cancelled'].includes((c.info[x.k]||{}).state)).length;
   const sides=[]; if(r) matchesOf(r).forEach(m=>{ sides.push(m.h, m.a); }); const F=i=>sides[i%Math.max(1,sides.length)]||{n:'Équipe'};
   const showPk=r && c.status!=='finished';
-  const pill=(u,i)=>{ const p=pickOf(u,lid,r.k); if(!p) return `<span class="rpk none">–</span>`;
+  const pill=(u,i)=>{ const h0=pill0(u,i), p=pickOf(u,lid,r.k); if(!p||(!vis&&u!==S.me)) return h0;
+    const wait=pickSides(p).some(x=>{ const m=(r.matches||{})[x.m]; return m&&!matchResult(lg,m); });
+    return wait?`<span class="rpk-wr">${h0}<i class="rpk-w" title="Match pas encore joué">${IC.clock}</i></span>`:h0; };
+  const pill0=(u,i)=>{ const p=pickOf(u,lid,r.k); if(!p) return `<span class="rpk none">–</span>`;
     if(!vis && u!==S.me) return `<span class="rpk hid" title="Parié">${LOCK}</span>`;
     if(pickSides(p).length>1){ const one=x=>{ const m=(r.matches||{})[x.m]; if(!m) return ''; return x.p==='D'?`<b>=</b>`:logoTag(x.p==='H'?m.h:m.a,'rpk-im'); }; return `<span class="rpk dr jk" title="Joker double choix">${pickSides(p).map(one).join('')}</span>`; }
     const x=pickSides(p)[0]; const m=(r.matches||{})[x.m]; if(!m) return `<span class="rpk none">–</span>`;

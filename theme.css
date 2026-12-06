@@ -1950,3 +1950,7 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .gp{background:#F7F4EE;border-radius:16px;padding:10px 12px 12px;margin:0 0 10px}
 .gp-k{display:flex;align-items:center;gap:6px;font:700 11px var(--title);letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:6px 0 8px}.gp-k b{margin-left:auto;color:#17834A;letter-spacing:0}
 .gp-e{font:500 13px var(--bold);color:var(--muted);padding:2px 0 4px}
+
+.rpk-wr{position:relative;display:inline-flex}
+.rpk-w{position:absolute;right:-6px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #fff;display:grid;place-items:center;color:var(--muted)}
+.rpk-w svg{width:15px;height:15px}
