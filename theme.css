@@ -1945,3 +1945,8 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 
 .h2-cd{background:none;border:0;color:#fff;font:600 13px var(--bold);text-decoration:underline;text-underline-offset:3px;opacity:.85;margin-top:-2px;cursor:pointer}
 .h2-empty .h2-sh{background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 20%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.9) 100%)}
+
+.grk-r{cursor:pointer}.grk-r.op{border-bottom-color:transparent}
+.gp{background:#F7F4EE;border-radius:16px;padding:10px 12px 12px;margin:0 0 10px}
+.gp-k{display:flex;align-items:center;gap:6px;font:700 11px var(--title);letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:6px 0 8px}.gp-k b{margin-left:auto;color:#17834A;letter-spacing:0}
+.gp-e{font:500 13px var(--bold);color:var(--muted);padding:2px 0 4px}

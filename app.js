@@ -2880,13 +2880,26 @@ function grillRanking(c){
   let h=`<div class="card grk"><div class="g-hd"><b>Classement</b><small>${sub}</small></div>`;
   if(!c.ranking.length) h+=`<div class="muted" style="font-size:14px">Personne n'est encore inscrit.</div>`;
   h+=c.ranking.map(x=>{ const u=x.u, lv=cur&&cur.pts?cur.pts[u]||0:0, b=before(u), mv=cur?prevPos[u]-x.pos:0;
-    return `<div class="grk-r ${u===S.me?'me':''}"><span class="grk-n">${x.tie&&x.pos>1?'=':x.pos}</span>${avatarOf(u,'grk-av')}<div class="grk-nm"><span>${esc(nameOf(u))}${u===S.me?' <em>(toi)</em>':''}${mv?`<i class="grk-mv ${mv>0?'up':'dn'}">${mv>0?'▲':'▼'}${Math.abs(mv)}</i>`:''}</span><div class="grk-bar"><i style="width:${Math.min(100,b*100/T)}%"></i><i class="lv" style="width:${Math.max(0,Math.min(100-b*100/T,lv*100/T))}%"></i></div></div><div class="grk-p">${x.pts}${rl?`<small class="${lv?'':'z'}">+${lv}</small>`:''}</div></div>`; }).join('');
+    const key='gp'+lg.id+'|'+u, op=!!S.open[key];
+    return `<div class="grk-r ${u===S.me?'me':''} ${op?'op':''}" data-a="toggle" data-v="${key}"><span class="grk-n">${x.pos}</span>${avatarOf(u,'grk-av')}<div class="grk-nm"><span>${esc(nameOf(u))}${u===S.me?' <em>(toi)</em>':''}${mv?`<i class="grk-mv ${mv>0?'up':'dn'}">${mv>0?'▲':'▼'}${Math.abs(mv)}</i>`:''}</span><div class="grk-bar"><i style="width:${Math.min(100,b*100/T)}%"></i><i class="lv" style="width:${Math.max(0,Math.min(100-b*100/T,lv*100/T))}%"></i></div></div><div class="grk-p">${x.pts}${rl?`<small class="${lv?'':'z'}">+${lv}</small>`:''}</div></div>${op?grkPicks(c,u):''}`; }).join('');
   h+='</div>';
   if(rl && isMember(lg.id) && grillPicks(pickOf(S.me,lg.id,rl.k)).length){
     const me=c.rankOf[S.me]||{}, n=grillN(lg,rl); let left=0; grillPicks(pickOf(S.me,lg.id,rl.k)).forEach((x,j)=>{ const m=(rl.matches||{})[x.m]; if(m&&!matchResult(lg,m)) left+=n-j; });
     h+=`<div class="card"><div class="g-hd"><b>Ta journée</b><small>${me.pos||'–'}${me.pos===1?'er':'e'} en direct</small></div>${grillTiles(c,rl,S.me)}<div class="g-hint"><b>+${(cur.pts||{})[S.me]||0} pts</b> pour l'instant · encore <b>${left} pts</b> possibles</div></div>`;
   }
   return h+grillGrids(c);
+}
+function grkPicks(c,u){
+  const lg=c.lg, lid=lg.id, me=u===S.me; let h='';
+  const op=c.status!=='finished'&&c.rounds.find(r=>t(r.deadline)>now());
+  const rl=pendR(c)||[...c.rounds].reverse().find(r=>(c.info[r.k]||{}).state==='done');
+  const num=r=>(c.info[r.k]||{}).n||(c.rounds.indexOf(r)+1);
+  if(op && op!==rl){ const k=grillPicks(pickOf(u,lid,op.k)).length, N=grillN(lg,op);
+    if(me||picksVisible(lg)) h+= k?`<div class="gp-k">J${num(op)} · ${me?'ta grille':'sa grille'}</div>${grillTiles(c,op,u)}`:`<div class="gp-k">J${num(op)}</div><div class="gp-e">${me?'Tu n’as':'Pas'} encore joué</div>`;
+    else h+=`<div class="gp-k">J${num(op)}</div><div class="gp-e">🔒 ${k>=N?'Grille prête':k?k+' / '+N+' pronos':'Pas encore joué'} · dévoilée au coup d’envoi</div>`; }
+  if(rl){ const k=grillPicks(pickOf(u,lid,rl.k)).length, pts=((c.info[rl.k]||{}).pts||{})[u]||0;
+    h= `<div class="gp-k">J${num(rl)} · ${pendR(c)===rl?'en direct':'terminée'} <b>+${pts} pts</b></div>`+(k?grillTiles(c,rl,u):`<div class="gp-e">Pas de grille</div>`)+h; }
+  return `<div class="gp">${h||'<div class="gp-e">Aucun pari pour l’instant</div>'}</div>`;
 }
 function grillGrids(c){
   const lg=c.lg, lid=lg.id; let h='';
