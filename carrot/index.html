@@ -390,7 +390,7 @@ function render(){
   h+=`<div class="mk-end"><button class="new" data-a="new">＋ Proposer un deal</button></div>`;
  } else if(S.tab==='du'){
   const cur=S.duels.filter(d=>d.state==='live'||d.state==='wait'), done=S.duels.filter(d=>!(d.state==='live'||d.state==='wait'));
-  const pendCard=d=>{const m=MT[d.m]; return `<div class="pend"><div class="dh">${av('me',30)}<span class="dh-t"><b>Ton deal</b></span><span class="dh-m"><span class="dh-l">${Ls(m.h)}</span>${m.hn} – ${m.an}<span class="dh-l r">${Ls(m.a)}</span></span></div>${ocRow(d,'g','g',d.win,'On te donne')+ocRow(d,'b','r',d.lose,'Tu donnes')}${d.offers.length?d.offers.map(([u,x])=>`<div class="off"><b>${P[u].n}</b> veut négocier : il veut ${x} 🥕 au lieu de ${d.lose}</div>`).join(''):''}<div class="ft"><span>⏱ Expire au coup d’envoi</span><span class="sp"></span><button data-a="edm" data-v="${d.id}">Modifier</button><button data-a="mwa" data-v="${d.id}">Partager</button></div></div>`};
+  const pendCard=d=>{const m=MT[d.m]; return `<div class="pend"><div class="dh">${av('me',30)}<span class="dh-t"><b>Ton deal</b></span><span class="dh-m">${d.combo?`<span class="dh-c">Combiné · ${[...new Set(d.combo.map(c=>c.m))].length} matchs</span>`:`<span class="dh-l">${Ls(m.h)}</span>${m.hn} – ${m.an}<span class="dh-l r">${Ls(m.a)}</span>`}</span></div>${d.combo?comboRows(d,'Tu me donnes','Je te donne',d.win,d.lose,'','',false,'Je parie que :'):ocRow(d,'g','g',d.win,'Tu me donnes')+ocRow(d,'b','r',d.lose,'Je te donne')}${d.offers.length?d.offers.map(([u,x])=>`<div class="off"><b>${P[u].n}</b> veut négocier : il veut ${x} 🥕 au lieu de ${d.lose}</div>`).join(''):''}<div class="ft"><span>⏱ Expire au coup d’envoi</span><span class="sp"></span><button data-a="edm" data-v="${d.id}">Modifier</button><button data-a="mwa" data-v="${d.id}">Partager</button></div></div>`};
   const gain=cur.reduce((a,d)=>a+d.win,0), loss=cur.reduce((a,d)=>a+d.lose,0);
   h+=`<div class="tsum"><div class="g">À gagner<b>+${gain} 🥕</b></div><div class="r">À perdre<b>−${loss} 🥕</b></div><div>Duels<b>${cur.length}</b></div></div>`;
   const row=(k,d,isMine)=>{ const m=MT[d.m], st=isMine?'pend':d.state, live=st==='live', open=S.open[k];
@@ -422,6 +422,7 @@ function render(){
   <div class="ru"><span class="ri">⏱</span><p>Un deal non accepté expire au coup d’envoi.</p></div>
   <div class="ru"><span class="ri" style="font:800 15px G">10</span><p>On ne peut pas miser plus de <b>10 🥕</b> par deal.</p></div>
   <div class="ru"><span class="ri">🤝</span><p>Proposer un deal est gratuit. Mais à ton <b>3ᵉ deal expiré</b> sans preneur, tu prends <b>1 🥕</b> de pénalité.</p></div>
+  <div class="ru"><span class="ri">📅</span><p>Propose au moins <b>1 deal par semaine</b>, sinon tu perds <b>1 🥕</b>.</p></div>
   <div class="ru"><span class="ri">🎁</span><p><b>Solidarité :</b> chaque lundi matin, les 10 derniers du classement reçoivent <b>10 🥕</b>.</p></div>
   <div class="ru"><span class="ri">🛟</span><p><b>Personne n’est exclu :</b> si tu tombes à <b>0 🥕</b>, la ligue t’en redonne automatiquement <b>1 🥕</b> pour continuer à jouer.</p></div></div>`;
  }
@@ -535,7 +536,7 @@ function newDeal(to){ NW={combo:[],to:to&&to!=='me'?to:null,m:Object.keys(MT).fi
   <div class="stp r"><span>Si j’ai tort, je donne</span><div class="ctl"><button data-a="nw" data-v="give|-1">−</button><b>${NW.give}</b><button data-a="nw" data-v="give|1">+</button></div></div>
   <div class="hint" style="margin-top:10px">On ne peut pas miser plus de 10 🥕 par deal. Proposer est gratuit. Mais à ton 3ᵉ deal expiré sans preneur, tu prends 1 🥕 de pénalité.</div>
   <div class="hint" style="margin-top:12px">${NW.combo.length?'Ton deal :':'Ce que verront les autres :'}</div>
-  ${NW.combo.length?(()=>{const cd={combo:[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]};return `<div class="prev"><div class="dh">${av('me',30)}<span class="dh-t"><b>Tu</b> proposes</span><span class="dh-m"><span class="dh-c">Combiné · ${[...new Set(cd.combo.map(c=>c.m))].length} matchs</span></span></div>${comboRows(cd,'On te donne','Tu donnes',NW.want,NW.give,'','',false,'Tu paries que :')}</div>`})():`<div class="prev">${hdr({m:NW.m})}<div class="who">${av('me')}<p class="ph">Je te propose ce deal</p></div>
+  ${NW.combo.length?(()=>{const cd={combo:[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]};return `<div class="prev"><div class="dh">${av('me',30)}<span class="dh-t"><b>Tu</b> proposes</span><span class="dh-m"><span class="dh-c">Combiné · ${[...new Set(cd.combo.map(c=>c.m))].length} matchs</span></span></div>${comboRows(cd,'Tu me donnes','Je te donne',NW.want,NW.give,'','',false,'Je parie que :')}</div>`})():`<div class="prev">${hdr({m:NW.m})}<div class="who">${av('me')}<p class="ph">Je te propose ce deal</p></div>
    ${ocRow({g:b,b:g},'g','g',NW.give,'Je te donne')+ocRow({g:b,b:g},'b','r',NW.want,'Tu me donnes')}</div>`}
   <div class="cta"><button data-a="nwok">Publier le deal</button></div>
   `); };
@@ -683,7 +684,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwm'){ const x=MT[v]; NW.m=v; NW.sp=x.sp; NW.lg=x.lg; NW.pl=null; NW.n=null; if(!TY_[NW.t].sp.includes(x.sp)) NW.t='win'; NW.draw(); }
  else if(a==='nwbr'){ if(NW.br&&NW.sp===v){ NW.br=0; } else { NW.br=1; NW.sp=v; NW.lg=Object.values(MT).find(x=>x.sp===v).lg; } NW.draw(); }
  else if(a==='nwqx'){ NW.q=''; NW.draw(); }
- else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[]}); S.open.mine=true; const sd={m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
+ else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
@@ -772,7 +773,7 @@ document.addEventListener('click',async e=>{ const el=e.target.closest('[data-a]
  if(a==='settle'){ stop(); const d=RD.duels[v]; if(!d) return; const can=OWNER||d.a===MYID||d.b===MYID; if(!can) return toast('Seuls les deux joueurs ou l’admin peuvent régler ce duel');
   window.__settle=v; sheet(`<div class="ac-big">Régler le duel</div><div class="ac-sub">${escH(MT[d.m].hn)} – ${escH(MT[d.m].an)} · en attendant le règlement automatique</div>
   <div class="ac-sec">Score final (facultatif)</div><input class="stin" id="stsc" placeholder="ex. 2 – 1">
-  <div class="ac-sec">Qu’est-ce qui s’est passé ?</div><div class="rpr"><button data-a="settleok" data-v="g">${escH(G(d.cg)[1])}</button><button data-a="settleok" data-v="b">${escH(G(d.cb)[1])}</button></div>`); return; }
+  <div class="ac-sec">Qu’est-ce qui s’est passé ?</div><div class="rpr"><button data-a="settleok" data-v="g">${d.combo?'Tout s’est réalisé':escH(G(d.cg)[1])}</button><button data-a="settleok" data-v="b">${d.combo?'Au moins une condition est fausse':escH(G(d.cb)[1])}</button></div>`); return; }
  if(a==='settleok'){ stop(); const id=window.__settle; const sc=(document.getElementById('stsc')||{}).value||''; try{ await DB.doc('duels/'+id).update({res:v,score:sc.slice(0,12),settledBy:MYID,settledAt:Date.now()}); close(); toast('Duel réglé'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
  if(a==='edok'){ stop(); if(busy()) return; const e=window.ED, raw=RD.deals[e.id]; if(!raw||raw.st!=='open') { close(); return toast('Trop tard : ton deal a déjà été accepté'); }
   try{ await dealDoc(e.id).update({want:e.want,give:e.give,editedAt:Date.now()}); close(); toast('Deal modifié'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
