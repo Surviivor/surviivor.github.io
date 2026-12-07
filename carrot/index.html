@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207171019"></script>
+<script src="../firebase-config.js?v=20261207195402"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207171019"></script>
+<script type="module" src="fb.js?v=20261207195402"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -356,14 +356,14 @@ function dealCard(d){ const sent=S.sent[d.id], fr=S.friends[d.u];
  ${d.combo?comboRows(d,VG(d.u),VL(d.u),d.win,d.lose,'','',!!d.cv,d.cv?P[d.u].n+' parie que :':'Si tu acceptes, tu paries que :'):ocRow(d,'g','g',d.win,VG(d.u))+ocRow(d,'b','r',d.lose,VL(d.u))+DNB(d)}
  ${sent?`<div class="tagw">⏳ Ta contre-offre : +${sent[0]} / −${sent[1]} · en attente de ${P[d.u].n}</div><div class="ac"><button class="y" data-a="acc" data-v="${d.id}">J’accepte tel quel</button>${share}</div>`
  :`<div class="ac"><button class="y" data-a="acc" data-v="${d.id}">J’accepte</button><button data-a="neg" data-v="${d.id}">Négocier</button>${share}</div>`}</div>`;}
-function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${d.score} · ${d.min}</span>`,wait:`<span class="st wait">⏱ ${m.w}</span>`,won:`<span class="st won">✓ Gagné · ${d.score}</span>`,lost:`<span class="st lost">Perdu · ${d.score}</span>`,off:`<span class="st wait">Annulé</span>`}[d.state];
- const cg=d.state==='live'?(d.now==='g'?'now':'fade'):d.state==='won'?'now':d.state==='lost'?'fade':'';
- const cb=d.state==='live'?(d.now==='b'?'now':'fade'):d.state==='lost'?'now':d.state==='won'?'fade':'';
- const nb=d.state==='live'?'<span class="nowb">● en ce moment</span>':'';
+function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${d.score} · ${d.min}</span>`,wait:d.chk?`<span class="st wait">⏳ Résultat en cours de vérification</span>`:`<span class="st wait">⏱ ${m.w}</span>`,won:`<span class="st won">✓ Gagné · ${d.score}</span>`,lost:`<span class="st lost">Perdu · ${d.score}</span>`,off:`<span class="st wait">Annulé</span>`}[d.state];
+ const cg=d.state==='live'?(d.now==null?'':d.now==='g'?'now':'fade'):d.state==='won'?'now':d.state==='lost'?'fade':'';
+ const cb=d.state==='live'?(d.now==null?'':d.now==='b'?'now':'fade'):d.state==='lost'?'now':d.state==='won'?'fade':'';
+ const nb=d.state==='live'&&d.now!=null?'<span class="nowb">● en ce moment</span>':'';
  let extra='';
  if(d.state==='live'&&d.buyIn) extra=`<div class="buy"><span><b>${P[d.u].n}</b> te donne <b>${d.buyIn} 🥕</b> pour annuler le duel</span><button data-a="buyok" data-v="${d.id}">Accepter</button><button class="n" data-a="buyno" data-v="${d.id}">Non</button></div>`;
  else if(d.state==='live'&&d.buySent) extra=`<div class="tagw">⏳ Rachat proposé : tu donnes ${d.buySent} 🥕 pour annuler · en attente de ${P[d.u].n}</div>`;
- else if(d.state==='live') extra=`<div class="ac"><button data-a="buy" data-v="${d.id}">💸 Proposer un rachat</button></div>`;
+ 
  else if(d.state==='wait') extra='';
  else if(0) extra=`<div class="buy" style="background:#FBF3DA;color:#16181D"><span><b>${P[d.u].n}</b> a mordu à ton deal. Tu le reproposes à d’autres ?</span><button data-a="repro" data-v="${d.id}">↻ Reproposer</button></div>`;
  return `<div class="card du">${d.combo?comboHdr(d).replace('</div>',st+'</div>').replace(/<small>[^<]*<\/small>/,''):`<div class="h1r">${L(m.h)}${m.hn} – ${m.an}${L(m.a)}${st}</div>`}
@@ -401,16 +401,16 @@ function render(){
   h+=`<div class="tsum"><div class="g">À gagner<b>+${gain} 🥕</b></div><div class="r">À perdre<b>−${loss} 🥕</b></div><div>Duels<b>${cur.length}</b></div></div>`;
   const row=(k,d,isMine)=>{ const m=MT[d.m], st=isMine?'pend':d.state, live=st==='live', open=S.open[k];
     const side=d.g&&d.g[0]===m.a?'a':d.g&&d.g[0]===m.h?'h':''; const sc=(live||st==='won'||st==='lost')&&(d.score||'').includes('–')?(d.score||'').split('–').map(x=>x.trim()):null;
-    const tm=live?`<div class="tt live">${d.min}<small>live</small></div>`:st==='won'||st==='lost'?`<div class="tt">${(d.score||'').includes('–')?d.score.replace(/\s/g,''):'✓'}<small>fini</small></div>`:`<div class="tt">${m.w.split(' ')[1]}<small>${m.w.split(' ')[0].replace('.','')}.</small></div>`;
+    const tm=live?`<div class="tt live">${d.min}<small>live</small></div>`:st==='won'||st==='lost'||d.chk?`<div class="tt">${(d.score||'').includes('–')?d.score.replace(/\s/g,''):'✓'}<small>fini</small></div>`:`<div class="tt">${m.w.split(' ')[1]}<small>${m.w.split(' ')[0].replace('.','')}.</small></div>`;
     const tl=(t,n,x,i)=>`<div class="${side===x?'':'d'}">${Ls(t)}${n}${side===x?'<span class="ydot"></span>':''}${sc?`<b>${sc[i]}</b>`:''}</div>`;
     let pill; if(isMine) pill=`<span class="tp n"><img class="dgr" src="danger.png" alt="">sans preneur</span>`;
-    else if(live) pill=`<span class="tp ${d.now==='g'?'g':'r'}">${av(d.u,18)}${d.now==='g'?'+'+d.win:'−'+d.lose} 🥕</span>`;
+    else if(live) pill=d.now==null?`<span class="tp y">${av(d.u,18)}+${d.win} / −${d.lose}</span>`:`<span class="tp ${d.now==='g'?'g':'r'}">${av(d.u,18)}${d.now==='g'?'+'+d.win:'−'+d.lose} 🥕</span>`;
     else if(st==='won') pill=`<span class="tp g">${av(d.u,18)}✓ +${d.win} 🥕</span>`;
     else if(st==='lost') pill=`<span class="tp r">${av(d.u,18)}−${d.lose} 🥕</span>`;
     else if(st==='off') pill=`<span class="tp n">${av(d.u,18)}annulé</span>`;
     else pill=`<span class="tp y">${av(d.u,18)}+${d.win} / −${d.lose}</span>`;
-    const blk=d.combo?(()=>{ const ms=[...new Set(d.combo.map(c=>c.m))].filter(x=>MT[x]); return `<div class="tmc">${ms.map(x=>{ const mm=MT[x], c=d.combo.find(y=>y.m===x), sd=c.ic===mm.h?'h':c.ic===mm.a?'a':'', fin=st==='won'||st==='lost'||mm.past;
-      const t2=fin?`<div class="tt">✓<small>fini</small></div>`:`<div class="tt">${mm.w.split(' ')[1]}<small>${mm.w.split(' ')[0].replace('.','')}.</small></div>`;
+    const blk=d.combo?(()=>{ const ms=[...new Set(d.combo.map(c=>c.m))].filter(x=>MT[x]); return `<div class="tmc">${ms.map(x=>{ const mm=MT[x], c=d.combo.find(y=>y.m===x), sd=c.ic===mm.h?'h':c.ic===mm.a?'a':'', fin=st==='won'||st==='lost'||mm.st==='post'||(mm.past&&mm.st!=='in');
+      const t2=mm.st==='in'?`<div class="tt live">${typeof lmin==='function'?lmin(mm):'live'}<small>live</small></div>`:fin?`<div class="tt">${mm.hs!=null&&mm.st==='post'?mm.hs+'-'+mm.as:'✓'}<small>fini</small></div>`:`<div class="tt">${mm.w.split(' ')[1]}<small>${mm.w.split(' ')[0].replace('.','')}.</small></div>`;
       const l2=(t,n,y)=>`<div class="${sd===y?'':'d'}">${Ls(t)}${n}${sd===y?'<span class="ydot"></span>':''}</div>`;
       return `<div class="tmb">${t2}<div class="tms">${l2(mm.h,mm.hn,'h')}${l2(mm.a,mm.an,'a')}</div></div>`; }).join('')}</div>`; })():`${tm}<div class="tms">${tl(m.h,m.hn,'h',0)}${tl(m.a,m.an,'a',1)}</div>`;
     return `<div class="trw ${open?'op':''}"><button class="tr" data-a="coll" data-v="${k}">${blk}<span class="tpw">${pill}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${open?`<div class="rx">${isMine?pendCard(d):duelCard(d)}</div>`:''}</div>`; };
@@ -708,16 +708,16 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207171019'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207195402'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
  const fmt=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});
  const code=tm=>{ const b=(tm.logo||'').split('/').pop().replace(/\.[a-z]+$/i,'').toLowerCase(); const c='t'+b.replace(/[^a-z0-9_]/g,'_'); if(tm.logo) LOGO[c]='../'+tm.logo; return c; };
  await Promise.all(['fra.1','eng.1','esp.1','ita.1','ger.1','uefa.champions','nba','top14'].map(async fk=>{ try{ const d=await (await fetch('../data/feeds/'+fk+'.json',{cache:'no-cache'})).json(); const T=d.teams||{}, od=d.odds||{};
-  for(const [eid,e] of Object.entries(d.events||{})){ if(e.st!=='pre') continue; const t=Date.parse(e.d); if(!(t>now&&t<end)) continue; const h=T[e.h], a=T[e.a]; if(!h||!a||!SP[d.sport]) continue;
+  for(const [eid,e] of Object.entries(d.events||{})){ const t=Date.parse(e.d); if(!(t<end&&(e.st==='pre'?t>now-3*36e5:t>now-3*864e5))) continue; const h=T[e.h], a=T[e.a]; if(!h||!a||!SP[d.sport]) continue;
    const p=Object.fromEntries(fmt.formatToParts(new Date(t)).map(x=>[x.type,x.value])); const o=od[e.h+'_'+e.a]||{};
-   M['e'+eid]={h:code(h),a:code(a),hn:h.sn||h.n,an:a.sn||a.n,w:`${p.weekday} ${p.hour}:${p.minute}`,o:[o.h||2.2,o.n||3.3,o.a||3.0],sp:SP[d.sport],lg:d.name,d:t}; } }catch(err){ console.warn(fk,err); } }));
+   M['e'+eid]={h:code(h),a:code(a),hn:h.sn||h.n,an:a.sn||a.n,w:`${p.weekday} ${p.hour}:${p.minute}`,o:[o.h||2.2,o.n||3.3,o.a||3.0],sp:SP[d.sport],lg:d.name,d:t,st:e.st,hs:e.hs,as:e.as}; } }catch(err){ console.warn(fk,err); } }));
  return Object.fromEntries(Object.entries(M).sort((x,y)=>x[1].d-y[1].d)); }
 const COLS=['#7C6CF2','#3A6FD8','#9B59D0','#2E9E8F','#B04A8C','#D9661F','#2F8F57','#C2412D','#5F7D69','#8A6A1F'];
 const RD={players:{},deals:{},duels:{}}; let DB=null, USR=null, MYID=null, OWNER=false, NAMES={}, IMGS={}, K2ID={}, ID2K={}, READY=false;
@@ -730,6 +730,10 @@ function resetStatic(){ for(const k in MT) delete MT[k]; Object.assign(MT,JSON.p
  Object.assign(S,{deals:[],duels:[],mine:[],notifs:[],past:[],refused:[],sent:{},friends:{},rep:{}}); MOV=[]; }
 resetStatic();
 function ensureMT(m,snap){ if(!MT[m]&&snap) MT[m]={...snap,past:1}; else if(MT[m]&&MT[m].d<Date.now()) MT[m].past=1; }
+// Matchs en cours : minute estimée et condition « en ce moment » (scores des flux, mis à jour toutes les 15 min)
+function lmin(x){ const e=Math.max(1,Math.floor((Date.now()-x.d)/6e4)); if(x.sp==='basket') return 'live'; const h=x.sp==='rugby'?40:45; return e<=h?e+"'":e<=h+15?'MT':Math.min(e-15,2*h)+"'"; }
+function liveEval(t,sd,n,x){ if(x.hs==null) return null; const me=sd==='a'?x.as:x.hs, ot=sd==='a'?x.hs:x.as, df=me-ot, tot=x.hs+x.as; n=n==null?0:+n;
+ if(t==='win') return df>0; if(t==='dnb') return df===0?null:df>0; if(t==='btts') return x.hs>0&&x.as>0; if(t==='o25'||t==='pts') return tot>n; if(t==='big'||t==='ecr') return df>=n; return null; }
 function sync(){
  const now=Date.now(), bal={}, wl={};
  const ids=new Set([MYID,...Object.keys(RD.players)].filter(Boolean));
@@ -749,8 +753,11 @@ function sync(){
    past.push({id:'p'+d.id,a:K(d.a),b:K(d.b),m:d.m,t:escH(G(d.cg)[1]),win:amt,w:won===d.a?'a':'b'});
    P[wk]&&P[wk].h.push([lk,`${MT[d.m].hn} – ${MT[d.m].an}`,amt]); P[lk]&&P[lk].h.push([wk,`${MT[d.m].hn} – ${MT[d.m].an}`,-amt]); }
   if(!iamA&&!iamB) return;
-  const st=d.res==='x'?'off':d.res?((d.res==='g')===iamA?'won':'lost'):'wait';
-  const x={id:d.id,t:d.t,m:d.m,u:K(oth),g:iamA?G(d.cg):G(d.cb),b:iamA?G(d.cb):G(d.cg),win:iamA?d.want:d.give,lose:iamA?d.give:d.want,state:st,score:sc,combo:d.combo||null,cv:d.combo&&iamB?1:0,mine:iamA?1:0};
+  const mts=(d.combo?d.combo.map(c=>c.m):[d.m]).map(k=>MT[k]).filter(Boolean), isLive=!d.res&&mts.some(x=>x.st==='in'), isDone=!d.res&&mts.length&&mts.every(x=>x.st==='post');
+  const st=d.res==='x'?'off':d.res?((d.res==='g')===iamA?'won':'lost'):isLive?'live':'wait';
+  const M0=MT[d.m]; let lnow=null, lsc='', lmn='';
+  if(isLive&&M0){ lmn=lmin(M0); if(!d.combo&&M0.hs!=null){ lsc=`${M0.hs} – ${M0.as}`; const v=liveEval(d.t,d.side,d.n,M0); if(v!=null) lnow=(v===iamA)?'g':'b'; } }
+  const x={id:d.id,t:d.t,m:d.m,u:K(oth),g:iamA?G(d.cg):G(d.cb),b:iamA?G(d.cb):G(d.cg),win:iamA?d.want:d.give,lose:iamA?d.give:d.want,state:st,score:isLive?lsc:(isDone&&!d.combo&&M0&&M0.hs!=null?`${M0.hs} – ${M0.as}`:sc),min:lmn,now:lnow,chk:isDone?1:0,combo:d.combo||null,cv:d.combo&&iamB?1:0,mine:iamA?1:0};
   mine.push(x); const ok=P[x.u]; if(ok&&won){ if(st==='won'){ ok.vs[1]++; } else ok.vs[0]++; }
   if(won) MOV.push([x.u,(st==='won'?'Gagné':'Perdu')+' contre '+P[x.u].n,`${MT[d.m].hn} – ${MT[d.m].an}${sc?' · '+sc:''}`,st==='won'?x.win:-x.lose]); });
  MOV=MOV.slice(0,6); S.duels=mine; S.past=past;
@@ -788,6 +795,7 @@ function setUnavailable(msg){ const b=document.querySelector('.demo'); if(b){ b.
  const tm=setTimeout(()=>setUnavailable('Connexion aux données impossible pour l’instant'),10000);
  const api=await window.__fbReady; if(api.error){ clearTimeout(tm); setUnavailable(api.error); return; } DB=api.db; USR=api.user; window.__lid=api.lid;
  try{ MATCHES=await loadMatches(); }catch(e){} resetStatic(); render();
+ setInterval(async()=>{ try{ const M=await loadMatches(); for(const k in M){ MT[k]=Object.assign(MT[k]||{},M[k]); if(MT[k].d<Date.now()) MT[k].past=1; } if(READY) sync(); }catch(e){} },120000);
  MYID=await USR.id(); OWNER=!!(await USR.isOwner()); window.__OWNER=OWNER;
  if(!MYID){ clearTimeout(tm); setUnavailable('Connecte-toi sur Survivor pour jouer'); return; }
  ID2K[MYID]='me'; K2ID.me=MYID;
