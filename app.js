@@ -1375,15 +1375,30 @@ function prizeParis(){ const L=Object.keys(S.leagues).filter(l=>isMember(l)&&sho
   const tot=[...(eur?[`${Math.round(eur*100)/100} €`]:[]), ...[...new Set(other)]].map(esc).join(' + ');
   return `<div class="pzp"><div class="pzp-t">${CROWN_S}<b>Tu joues pour ${tot}</b></div><div class="pzp-l">${L.map(x=>`<button class="pzp-c" data-a="open" data-v="${x.c.lg.id}">${h2Title(x.c.lg,false)}<em>${esc(x.lot)}</em></button>`).join('')}</div></div>`; }
 // --- Mes classements
+// Carottes de chaque joueur d'une ligue Carrot (50 + duels réglés), lues dans carrot/{ligue}/duels
+const CRB={};
+function carrotBal(lid){
+  if(CRB[lid]) return CRB[lid].bal;
+  CRB[lid]={bal:null};
+  if(S.mode==='demo'||!db){ CRB[lid].bal={[S.me]:7}; return CRB[lid].bal; }
+  try{ db.collection('carrot/'+lid+'/duels').onSnapshot(sn=>{ const b={};
+    sn.docs.forEach(d=>{ const x=d.data&&d.data(); if(!x||!x.res) return; const add=(u,v)=>{ b[u]=(b[u]||0)+v; };
+      if(x.res==='g'){ add(x.a,+x.want||0); add(x.b,-(+x.want||0)); } else if(x.res==='b'){ add(x.a,-(+x.give||0)); add(x.b,+x.give||0); } });
+    CRB[lid].bal=b; render(); }, ()=>{}); }catch(e){}
+  return null; }
 function homeRanks(myL){
   if(S.guest) return '';
   const L=myL.filter(c=>c.status!=='upcoming' && !(c.status==='finished' && now()-t(c.lg.startAt)>60*864e5));
   if(!L.length) return '';
-  const isOut=c=>!c.points&&!c.alive.includes(S.me);
+  const isOut=c=>!c.points&&c.lg.scoring!=='carrot'&&!c.alive.includes(S.me);
   L.sort((x,y)=>isOut(x)-isOut(y));
-  const row=c=>{ const lg=c.lg, key='hr'+lg.id, open=!!S.open[key], out=!c.points&&!c.alive.includes(S.me);
+  const row=c=>{ const lg=c.lg, key='hr'+lg.id, open=!!S.open[key], out=!c.points&&lg.scoring!=='carrot'&&!c.alive.includes(S.me);
     let right, line, body;
-    if(c.points){ const me=c.rankOf[S.me]||{}, p=me.pts||0, lead=c.ranking[0]?c.ranking[0].pts:0;
+    if(lg.scoring==='carrot'){ const b=carrotBal(lg.id)||{}, v=u=>50+(b[u]||0), mine=v(S.me), srt=[...c.mem].sort((x,y)=>v(y)-v(x)), pos=1+c.mem.filter(u=>v(u)>mine).length, top=Math.max(...c.mem.map(v),50);
+      right=`<span class="h2-sv crt">${mine} <img src="carrot/carrot.png" alt=""></span>`;
+      line=`<div class="h2-trk crt"><i style="width:${Math.max(4,Math.min(100,mine*100/Math.max(1,top)))}%"></i></div><span class="h2-lbl"><b>${pos}${ordS(pos)}</b> / ${c.mem.length}</span>`;
+      body=srt.slice(0,3).map((u,i)=>`<div class="h2-cbr ${u===S.me?'mine':''}"><span class="rk">${1+c.mem.filter(x=>v(x)>v(u)).length}</span>${avatarOf(u)}<b>${u===S.me?'Toi':esc(nameOf(u))}</b><em class="crt">${v(u)} <img src="carrot/carrot.png" alt=""></em></div>`).join(''); }
+    else if(c.points){ const me=c.rankOf[S.me]||{}, p=me.pts||0, lead=c.ranking[0]?c.ranking[0].pts:0;
       right=`<span class="h2-rk"><b>${me.pos||'–'}<sup>${ordS(me.pos)}</sup></b><small>/${c.mem.length}</small></span>`;
       line=`<div class="h2-trk pt"><i style="width:${Math.min(100,p*100/Math.max(1,c.N))}%"></i>${me.pos>1?`<em style="left:${Math.min(100,lead*100/Math.max(1,c.N))}%"></em>`:''}</div><span class="h2-lbl"><b>${p}</b> / ${c.N} pts</span>`;
       const top=c.ranking.slice(0,3); if(me.pos>3) top.push(me);

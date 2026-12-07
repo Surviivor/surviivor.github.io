@@ -2005,3 +2005,6 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .crs-sub{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:500 15px var(--bold);color:rgba(255,255,255,.92)}
 .h2-cv .crs-hd img.crs-av{position:static;width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
 .nc-join.nc-carrot{margin-top:10px;background:#F07A2A;color:#fff;border-color:#F07A2A}.nc-join.nc-carrot img{width:22px;height:22px;object-fit:contain}
+.h2-sv.crt{color:#E0661C;display:inline-flex;align-items:center;gap:3px;font-weight:800}.h2-sv.crt img{width:18px;height:18px}
+.h2-trk.crt{height:8px;border-radius:5px;background:#F7E3D2;overflow:hidden;position:relative}.h2-trk.crt i{position:absolute;left:0;top:0;bottom:0;background:#F07A2A;border-radius:6px}
+.h2-cbr em.crt{display:inline-flex;align-items:center;gap:3px}.h2-cbr em.crt img{width:16px;height:16px}
