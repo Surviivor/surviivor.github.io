@@ -1263,8 +1263,18 @@ function ruleLine(c){ const lg=c.lg, pz=prizeOf(lg), win=pz?`remporte <b>${esc(p
   return `Une équipe par journée. Si elle ne gagne pas, tu sors. Le dernier en vie ${win}`; }
 function homeHero(all){
   const feat=all.filter(c=>c.grill&&/ligue\s*1/i.test(c.lg.name)&&c.status!=='finished'&&(c.status==='upcoming'||isMember(c.lg.id)||lateJoin(c)));
-  const up=[...feat, ...[...all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt)), ...all.filter(c=>lateJoin(c)&&!isMember(c.lg.id))].filter(c=>!feat.includes(c))];
+  const isCr=c=>c.lg.scoring==='carrot';
+  const up=[...feat, ...[...all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt)), ...all.filter(c=>lateJoin(c)&&!isMember(c.lg.id))].filter(c=>!feat.includes(c))].filter(c=>!isCr(c));
   const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  // Carrot : une slide dédiée en tête (ligue dont je suis membre, sinon une ligue publique)
+  const cr=all.filter(c=>isCr(c)&&c.status!=='finished').sort((a,b)=>isMember(b.lg.id)-isMember(a.lg.id)||(!!a.lg.private)-(!!b.lg.private)).find(c=>isMember(c.lg.id)||!c.lg.private);
+  const CI='<img src="carrot/carrot.png" alt="">';
+  const crSl=cr?`<div class="h2-sl crs"><div class="h2-cv" data-a="open" data-v="${cr.lg.id}"><div class="crs-bg"><img class="crs-s" src="carrot/carrot.png" alt="" style="left:18px;top:62px;--r:25deg"><img class="crs-s" src="carrot/carrot.png" alt="" style="right:20px;top:72px;width:40px;--r:-40deg"><img class="crs-s" src="carrot/carrot.png" alt="" style="left:24px;top:272px;width:34px;--r:60deg"><img class="crs-s" src="carrot/carrot.png" alt="" style="right:28px;top:282px;width:40px;--r:10deg"><div class="crs-card"><div class="crs-hd"><span class="crs-av">M</span><span><b>Manu</b> te propose</span><span class="crs-m"><img src="data/logos/soccer_160.png" alt=""><img src="data/logos/soccer_7868.png" alt=""></span></div><div class="crs-g">Il te donne 4 ${CI} si le PSG ne gagne pas</div><div class="crs-r">Tu lui donnes 1 ${CI} si le PSG gagne</div><div class="crs-bt"><span class="y">J’accepte</span><span>Négocier</span></div></div></div></div><div class="h2-sh"></div><div class="h2-sb e1">
+      <span class="h2-nl">Nouveau jeu</span>
+      <div class="h2-tt" data-a="open" data-v="${cr.lg.id}">${whiteTitle('Carrot')}</div>
+      <div class="crs-sub">Parie des carottes contre tes potes<span class="h2-lot">${CROWN_S}150€</span></div>
+      <button class="h2-c1" data-a="open" data-v="${cr.lg.id}">Je joue<i>${ARR}</i></button></div></div>`:'';
+  if(!up.length&&crSl) return `<div class="h2-hero"><div class="h2-sc">${crSl}</div></div>`;
   if(!up.length){ const last=[...all].sort((x,y)=>t(y.lg.startAt)-t(x.lg.startAt))[0];
     return `<div class="h2-hero h2-empty"><div class="h2-sc"><div class="h2-sl">${last?`<div class="h2-cv">${coverHtml(last.lg)}</div>`:''}<div class="h2-sh"></div><div class="h2-sb e1">
       <span class="h2-nl">Pas de nouvelle ligue pour l’instant</span>
@@ -1279,7 +1289,8 @@ function homeHero(all){
       <div class="h2-tt" data-a="open" data-v="${lg.id}">${whiteTitle(lg.name)}</div>
       <div class="h2-chips">${late?`<span>${jn?'J'+jn+' à parier':'En cours'}</span>`:`<span>⏱ ${esc(when)}</span>`}<span class="h2-ins">${faces?`<span class="h2-fcs">${faces}</span>`:''}${c.mem.length?`${c.mem.length} ${late?'joueur':'inscrit'}${c.mem.length>1?'s':''}`:'Sois le premier'}</span>${lot?`<span class="h2-lot">${CROWN_S}${esc(lot)}</span>`:''}</div>
       ${cta}</div></div>`; }).join('');
-  return `<div class="h2-hero"><div class="h2-sc">${sl}</div>${up.length>1?`<div class="h2-dots">${up.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
+  const n=up.length+(crSl?1:0);
+  return `<div class="h2-hero"><div class="h2-sc">${crSl}${sl}</div>${n>1?`<div class="h2-dots">${Array.from({length:n},(_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
 }
 // --- Mes ligues en cours : cartes photo qui défilent
 function homeMine(myL, todo){
