@@ -824,7 +824,13 @@ const A = {
   fvc(v){ S.view.fvc=v; render(); },
   rewardOn(v){ if(!S.isOwner) return; writeLeague(v,{rewardedAt:new Date().toISOString()}).then(()=>toast('Gagnant marqué comme récompensé.')); },
   rewardOff(v){ if(!S.isOwner) return; writeLeague(v,{rewardedAt:null}).then(()=>toast('Marquage annulé.')); },
-  vote(v){ if(S.guest) return window.survivorLogin&&window.survivorLogin('Connecte-toi pour voter.'); const [pid,a]=v.split('|'); const rec={poll:pid,uid:S.me,a:+a,at:Date.now()};
+  vote(v){ if(S.guest) return window.survivorLogin&&window.survivorLogin('Connecte-toi pour voter.'); const [pid,a]=v.split('|'); let rec={poll:pid,uid:S.me,a:+a,at:Date.now()};
+    const P=POLLS.find(p=>p.id===pid), old=S.votes[pid+'__'+S.me];
+    if(P&&P.max>1&&old){ let sel=[old.a,old.b].filter(x=>x!=null); const i=+a;
+      if(sel.includes(i)){ if(sel.length<2) return; sel=sel.filter(x=>x!==i); }
+      else if(sel.length>=P.max) return toast(`${P.max} choix maximum : retire d’abord un de tes choix.`,true);
+      else sel.push(i);
+      rec={poll:pid,uid:S.me,a:sel[0],at:Date.now()}; if(sel[1]!=null) rec.b=sel[1]; }
     S.votes[pid+'__'+S.me]=rec; render();
     if(S.mode!=='demo') db.doc('votes/'+pid+'__'+S.me).set(rec).catch(e=>handleErr(e)); },
   verdictClose(){ const v=S.verdict; if(v){ try{ localStorage.setItem(vKey(v.lid,v.r.k),'1'); }catch(e){} } S.verdict=null; render(); },
@@ -2663,7 +2669,7 @@ function viewManage(lid){
 
 // ---------- Sondages (questions de l'organisateur ; ajouter les nouvelles en haut de la liste)
 const POLLS=[
-  {id:'fav', q:'Mon format préféré', a:[['Tu perds, tu sors','', 'survivor'],['Je choisis 1 équipe, je marque autant de points qu’elle, je ne peux plus la choisir ensuite','', 'race'],['5 équipes par journée, je les classe de 1 à 5','', 'grill'],['Je propose des deals aux autres','', 'carrot']]},
+  {id:'fav', q:'Mon format préféré', max:2, a:[['Tu perds, tu sors','', 'survivor'],['Je choisis 1 équipe, je marque autant de points qu’elle, je ne peux plus la choisir ensuite','', 'race'],['5 équipes par journée, je les classe de 1 à 5','', 'grill'],['Je propose des deals aux autres','', 'carrot']]},
   {id:'looser', q:'Pouvoir créer des ligues LOOSER : tu dois parier sur une équipe qui va perdre pour survivre.', a:[['J’aime l’idée !','thumb'],['Non merci','x']]},
   {id:'formats', q:'As-tu vu qu’il y avait des ligues SUR​VIVOR (tu rates, tu sors) et des ligues RA​CE, où le premier à X points gagne la ligue ?', a:[['Ja','thumb'],['Nein','x']]},
   {id:'vis', q:'Les paris des autres joueurs…', a:[['Je veux pouvoir les voir tout de suite','eye'],['C’est mieux de les garder secrets jusqu’au début de la journée','eyeOff']]},
@@ -2672,18 +2678,18 @@ S.votes=S.votes||{};
 const myVote=pid=>{ const v=S.votes[pid+'__'+S.me]; return v?v.a:null; };
 const pollTodo=()=>S.guest||!S.me?0:POLLS.filter(p=>myVote(p.id)===null).length;
 function pollCard(p){
-  const mine=myVote(p.id), done=mine!==null;
+  const mine=myVote(p.id), done=mine!==null, mv=S.votes[p.id+'__'+S.me], isMine=i=>!!mv&&(mv.a===i||mv.b===i);
   // les votes de l'organisateur (créateur des ligues publiques) ne comptent pas
   const own=new Set(Object.values(S.leagues).filter(l=>!l.private&&l.createdBy).map(l=>l.createdBy)); if(S.isOwner&&S.me) own.add(S.me);
   const votes=Object.values(S.votes).filter(v=>v.poll===p.id&&!own.has(v.uid)), n=votes.length;
-  const cnt=p.a.map((_,i)=>votes.filter(v=>v.a===i).length), max=Math.max(...cnt);
+  const cnt=p.a.map((_,i)=>votes.filter(v=>v.a===i||v.b===i).length), max=Math.max(...cnt);
   const ic=k=>IC[k]||'';
   const lab=(l,w,d)=>w?`<span class="po-w ${d?'d':''}"><img src="img/${w}${d?'':'-white'}.png" alt="${w}"><small>${esc(l)}</small></span>`:esc(l);
   const ii=k=>k?`<i>${ic(k)}</i>`:'';
   let body;
   if(!done) body=p.a.map(([l,k,w],i)=>`<button class="po-op ${w?'wm':''}" data-a="vote" data-v="${p.id}|${i}">${ii(k)}<span>${lab(l,w)}</span></button>`).join('')+`<div class="po-ft">Vote pour voir les résultats${n?` · ${n} vote${n>1?'s':''}`:''}</div>`;
-  else body=p.a.map(([l,k,w],i)=>{ const pc=n?Math.round(cnt[i]*100/n):0; return `<button class="po-rr" data-a="vote" data-v="${p.id}|${i}"><div class="po-rl">${ii(k)}<span>${lab(l,w,1)}${mine===i?`<span class="po-me" aria-label="Ton vote">${IC.heart}</span>`:''}</span><b>${pc} %</b></div><div class="po-rb"><span class="${cnt[i]===max&&cnt[i]>0?'w':''}" style="width:${pc}%"></span></div></button>`; }).join('')+`<div class="po-ft">${n} vote${n>1?'s':''} · touche une autre réponse pour changer d'avis</div>`;
-  return `<div class="po ${done?'done':''}"><div class="po-q">${esc(p.q)}</div>${body}</div>`;
+  else body=p.a.map(([l,k,w],i)=>{ const pc=n?Math.round(cnt[i]*100/n):0; return `<button class="po-rr" data-a="vote" data-v="${p.id}|${i}"><div class="po-rl">${ii(k)}<span>${lab(l,w,1)}${isMine(i)?`<span class="po-me" aria-label="Ton vote">${IC.heart}</span>`:''}</span><b>${pc} %</b></div><div class="po-rb"><span class="${cnt[i]===max&&cnt[i]>0?'w':''}" style="width:${pc}%"></span></div></button>`; }).join('')+`<div class="po-ft">${n} vote${n>1?'s':''} · ${p.max>1?(mv&&mv.b!=null?'touche un de tes choix pour le retirer':'touche une 2e réponse pour l’ajouter'):'touche une autre réponse pour changer d\'avis'}</div>`;
+  return `<div class="po ${done?'done':''}"><div class="po-q">${esc(p.q)}</div>${p.max>1?`<div class="po-mx">${p.max} choix possibles</div>`:''}${body}</div>`;
 }
 function viewSondage(){
   if(S.mode==='demo' && !S.votesSeeded){ S.votesSeeded=true; Object.keys(S.players).filter(u=>u!==S.me).forEach((u,i)=>{ POLLS.forEach((p,j)=>{ S.votes[p.id+'__'+u]={poll:p.id,uid:u,a:(i*7+j*3)%5<3?0:1,at:0}; }); }); }

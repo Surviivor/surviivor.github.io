@@ -2026,3 +2026,4 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .h2-more .ncwm{display:inline-block;width:58px;height:12px;margin-left:2px;background:#C2410C;-webkit-mask:url(img/carrot.png) left center/contain no-repeat;mask:url(img/carrot.png) left center/contain no-repeat;vertical-align:-1px}
 .po-op.wm{height:auto}
 .gfoot{position:static}
+.po-mx{font:500 13px var(--bold);color:var(--muted);margin:-4px 0 12px}
