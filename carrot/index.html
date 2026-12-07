@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207214114"></script>
+<script src="../firebase-config.js?v=20261207214909"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207214114"></script>
+<script type="module" src="fb.js?v=20261207214909"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -717,7 +717,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207214114'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207214909'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
@@ -810,7 +810,6 @@ function buildNotifs(open,duels,negsOn){ const out=[], sn=seen(), nm=u=>P[K(u)]?
    add('Tes duels',oth,won?`Duel gagné contre <b>${nm(oth)}</b> : +${amt} 🥕`:`Duel perdu contre <b>${nm(oth)}</b> : −${amt} 🥕`,d.settledAt); } });
  open.forEach(d=>{ if(d.by===MYID){ negsOn(d.id).forEach(([u,n])=>add('Tes deals',u,`<b>${nm(u)}</b> veut négocier ton deal ${d.combo?'combiné':mt(d.m)} : il veut ${n.win} 🥕 au lieu de ${d.give}`,n.at)); return; }
   const pg=(RD.players[d.by]||{}).pings||{}; if(d.to===MYID||(pg[d.id]||[]).includes(MYID)) add('Tes potes',d.by,`<b>${nm(d.by)}</b> te propose un deal ${d.combo?'combiné':mt(d.m)}`,d.at);
-  else if(S.friends[K(d.by)]) add('Tes potes',d.by,`<b>${nm(d.by)}</b> a proposé un deal ${d.combo?'combiné':mt(d.m)}`,d.at);
   const mn=((RD.players[MYID]||{}).negs||{})[d.id]; if(mn&&d.editedAt&&d.editedAt>=mn.at&&d.want===mn.lose&&d.give===mn.win) add('Tes deals',d.by,`<b>${nm(d.by)}</b> a accepté ta contre-offre : accepte son deal avant les autres !`,d.editedAt); });
  S.notifs=out.sort((a,b)=>b.at-a.at).slice(0,30); }
 async function names(){ if(!USR) return; const ids=[MYID,...Object.keys(RD.players),...Object.values(RD.duels).flatMap(d=>[d.a,d.b]),...Object.values(RD.deals).map(d=>d.by)].filter(Boolean);
