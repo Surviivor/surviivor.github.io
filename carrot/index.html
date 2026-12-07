@@ -221,6 +221,7 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .ttab{background:#fff;border-radius:22px;padding:4px 14px;margin-bottom:10px}.trw{border-top:1px solid #F0ECE3}.trw:first-child{border-top:0}
 .tr{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:12px 0;cursor:pointer;text-align:left;color:#16181D}
 .tt{width:46px;text-align:center;font:800 15px G;line-height:1.1;flex:none}.tt small{display:block;font:600 11px P;color:#8A8F98}.tt.live,.tt.live small{color:#E5483B}
+.tmc{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}.tmb{display:flex;align-items:center;gap:10px}.tmb+.tmb{border-top:1px dashed #E6E1D6;padding-top:12px}
 .tms{flex:1;display:flex;flex-direction:column;gap:5px;font:600 14px P;min-width:0}.tms div{display:flex;align-items:center;gap:7px}.tms .d{color:#8A8F98}.tms b{margin-left:auto;font:800 14px G;color:#16181D}.tms img{width:20px!important;height:20px!important}
 .ydot{width:8px;height:8px;border-radius:50%;background:#F6C343;box-shadow:0 0 0 3px #FBF3DA}
 .tpw{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.tp{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px 3px 3px;font:800 13px G;white-space:nowrap}.tp .ci{width:14px;height:14px}.tp.g{background:#DDF3E5;color:#17834A}.tp.r{background:#FBE3DF;color:#C2412D}.tp.y{background:#FBF3DA;color:#8A6A1F}.tp.n{background:#F2EFE8;color:#5F636B;padding:4px 10px}
@@ -403,7 +404,11 @@ function render(){
     else if(st==='lost') pill=`<span class="tp r">${av(d.u,18)}−${d.lose} 🥕</span>`;
     else if(st==='off') pill=`<span class="tp n">${av(d.u,18)}annulé</span>`;
     else pill=`<span class="tp y">${av(d.u,18)}+${d.win} / −${d.lose}</span>`;
-    return `<div class="trw ${open?'op':''}"><button class="tr" data-a="coll" data-v="${k}">${tm}<div class="tms">${tl(m.h,m.hn,'h',0)}${tl(m.a,m.an,'a',1)}</div><span class="tpw">${pill}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${open?`<div class="rx">${isMine?pendCard(d):duelCard(d)}</div>`:''}</div>`; };
+    const blk=d.combo?(()=>{ const ms=[...new Set(d.combo.map(c=>c.m))].filter(x=>MT[x]); return `<div class="tmc">${ms.map(x=>{ const mm=MT[x], c=d.combo.find(y=>y.m===x), sd=c.ic===mm.h?'h':c.ic===mm.a?'a':'', fin=st==='won'||st==='lost'||mm.past;
+      const t2=fin?`<div class="tt">✓<small>fini</small></div>`:`<div class="tt">${mm.w.split(' ')[1]}<small>${mm.w.split(' ')[0].replace('.','')}.</small></div>`;
+      const l2=(t,n,y)=>`<div class="${sd===y?'':'d'}">${Ls(t)}${n}${sd===y?'<span class="ydot"></span>':''}</div>`;
+      return `<div class="tmb">${t2}<div class="tms">${l2(mm.h,mm.hn,'h')}${l2(mm.a,mm.an,'a')}</div></div>`; }).join('')}</div>`; })():`${tm}<div class="tms">${tl(m.h,m.hn,'h',0)}${tl(m.a,m.an,'a',1)}</div>`;
+    return `<div class="trw ${open?'op':''}"><button class="tr" data-a="coll" data-v="${k}">${blk}<span class="tpw">${pill}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${open?`<div class="rx">${isMine?pendCard(d):duelCard(d)}</div>`:''}</div>`; };
   const list=[...cur.filter(d=>d.state==='live').map(d=>row('r'+d.id,d)),...cur.filter(d=>d.state==='wait').map(d=>row('r'+d.id,d)),...S.mine.map(d=>row('r'+d.id,d,1))];
   h+=`<div class="ttab">${list.join('')||'<div class="empty">Aucun duel en cours. Accepte un deal !</div>'}</div>`;
   if(done.length) h+=`<div class="secT"><b>Terminés</b><small>${done.length}</small></div><div class="ttab">${done.map(d=>row('r'+d.id,d)).join('')}</div>`;
@@ -713,7 +718,7 @@ function sync(){
  const ids=new Set([MYID,...Object.keys(RD.players)].filter(Boolean));
  ids.forEach(id=>{ bal[id]=50; wl[id]={w:0,l:0}; });
  const duels=Object.entries(RD.duels).map(([id,d])=>({id,...d})).sort((a,b)=>(b.at||0)-(a.at||0));
- duels.forEach(d=>{ ensureMT(d.m,d.mt); [d.a,d.b].forEach(x=>{ if(!(x in bal)){ bal[x]=50; wl[x]={w:0,l:0}; ids.add(x);} });
+ duels.forEach(d=>{ ensureMT(d.m,d.mt); (d.combo||[]).forEach(c=>ensureMT(c.m,c.mt)); [d.a,d.b].forEach(x=>{ if(!(x in bal)){ bal[x]=50; wl[x]={w:0,l:0}; ids.add(x);} });
   if(d.res==='g'){ bal[d.a]+=d.want; bal[d.b]-=d.want; wl[d.a].w++; wl[d.b].l++; }
   else if(d.res==='b'){ bal[d.a]-=d.give; bal[d.b]+=d.give; wl[d.a].l++; wl[d.b].w++; } });
  // joueurs
@@ -734,7 +739,7 @@ function sync(){
  MOV=MOV.slice(0,6); S.duels=mine; S.past=past;
  // deals ouverts
  const open=Object.entries(RD.deals).map(([id,d])=>({id,...d})).filter(d=>d.st==='open'&&(!MT[d.m]||MT[d.m].d>now)).sort((a,b)=>(b.at||0)-(a.at||0));
- open.forEach(d=>ensureMT(d.m,d.mt));
+ open.forEach(d=>{ ensureMT(d.m,d.mt); (d.combo||[]).forEach(c=>ensureMT(c.m,c.mt)); });
  S.deals=open.filter(d=>d.by!==MYID&&MT[d.m]).map(d=>({id:d.id,m:d.m,u:K(d.by),t:d.t,vs:d.side,g:G(d.cb),b:G(d.cg),win:d.give,lose:d.want,combo:d.combo||null,cv:d.combo?1:0}));
  S.mine=open.filter(d=>d.by===MYID&&MT[d.m]).map(d=>({id:d.id,m:d.m,g:G(d.cg),b:G(d.cb),win:d.want,lose:d.give,offers:[],combo:d.combo||null}));
  const me=RD.players[MYID]; S.friends={}; if(me&&me.friends) Object.keys(me.friends).forEach(id=>{ if(me.friends[id]) S.friends[K(id)]=1; });
@@ -762,7 +767,8 @@ document.addEventListener('click',async e=>{ const el=e.target.closest('[data-a]
  const stop=()=>{ e.stopImmediatePropagation(); e.preventDefault(); };
  if(a==='nwok'){ stop(); if(busy()) return; const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc);
   const [g,b]=NW.lab(); const cg=NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g;
-  const combo=NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null;
+  const snap=k=>{ const x=MT[k]; return x?{h:x.h,a:x.a,hn:x.hn,an:x.an,w:x.w,o:x.o,sp:x.sp,lg:x.lg,d:x.d}:null; };
+  const combo=NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l,mt:snap(c.m)})),{m:NW.m,ic:g[0],l:g[1],mt:snap(NW.m)}]:null;
   const m=MT[NW.m]; if(!m||m.d<Date.now()) return toast('Ce match a déjà commencé');
   const ref=DB.collection('deals').doc(); const body={by:MYID,m:NW.m,mt:{h:m.h,a:m.a,hn:m.hn,an:m.an,w:m.w,o:m.o,sp:m.sp,lg:m.lg,d:m.d},t:NW.t,side:NW.side,cg:GO(cg),cb:GO(b),want:NW.want,give:NW.give,st:'open',at:Date.now(),...(combo?{combo}:{})};
   try{ await ref.set(body); }catch(err){ return toast('Impossible de publier ('+(err.code||'erreur')+')'); }
