@@ -819,7 +819,7 @@ const A = {
   },
   toggle(v){ S.open[v]=!S.open[v]; render(); },
   hideL(v){ const [ids,on]=v.split('|'), cur={...((S.players[S.me]||{}).hiddenL||{})}; ids.split(',').forEach(id=>{ cur[id]=on==='1'; });
-    writeMe({hiddenL:cur}); toast(on==='1'?(ids.includes(',')?'Ligues retirées de tes classements.':'Ligue retirée de tes classements.'):'Ligue réaffichée.'); },
+    writeMe({hiddenL:cur}); toast(on==='1'?'Ligue supprimée de tes classements.':'Ligue réaffichée.'); },
   showHid(){ S.view.showHid=!S.view.showHid; render(); },
   fvc(v){ S.view.fvc=v; render(); },
   rewardOn(v){ if(!S.isOwner) return; writeLeague(v,{rewardedAt:new Date().toISOString()}).then(()=>toast('Gagnant marqué comme récompensé.')); },
@@ -1391,7 +1391,9 @@ function homeMatches(myL){
     return `<div class="h2-mr ${o.kind}"><div class="h2-tm">${tm}</div><div class="h2-tms">${team(m.h,o.side==='H',o.hs)}${team(m.a,o.side==='A',o.as)}</div><div class="h2-gbw ${o.items.length>2?'more':''}"><div class="h2-gb">${gb}</div>${o.items.length>2?`<button class="h2-gba" aria-label="Voir les autres ligues" onclick="const g=this.previousElementSibling;g.scrollBy({left:g.scrollLeft+g.clientWidth>=g.scrollWidth-4?-g.scrollWidth:70,behavior:'smooth'})">${HCHV}</button>`:''}</div></div>`; };
   const done=rows.filter(x=>x.kind==='done').sort((a,b)=>b.kt-a.kt), live=rows.filter(x=>x.kind==='live').sort((a,b)=>a.kt-b.kt), up=rows.filter(x=>x.kind==='up').sort((a,b)=>a.kt-b.kt);
   const grp=(l,lab)=>l.length?`<div class="h2-dh">${lab}</div>`+l.map(row).join(''):'';
-  return `<div class="h2-sec"><b>Mes matchs</b></div><div class="h2-mw">${grp(done,'Résultats')}${grp(live,'En direct')}${grp(up,'À venir')}</div>`;
+  const crL=myL.find(c=>c.lg.scoring==='carrot'&&c.status!=='finished'&&isMember(c.lg.id));
+  const more=crL?`<button class="h2-more" data-a="open" data-v="${crL.lg.id}">Plus de match ? <b>Voir les deals <i class="ncwm" role="img" aria-label="Carrot"></i></b></button>`:'';
+  return `<div class="h2-sec"><b>Mes matchs</b></div><div class="h2-mw">${grp(done,'Résultats')}${grp(live,'En direct')}${grp(up,'À venir')}${more}</div>`;
 }
 const CROWN_S='<svg class="crw" viewBox="0 0 48 34" aria-hidden="true"><path d="M3 9.5c-.6-2.6 2.2-4.4 4.3-2.8l6.2 4.7c1.5 1.1 3.6.9 4.8-.5l4.4-5.2c1.3-1.5 3.6-1.5 4.9 0l4.4 5.2c1.2 1.4 3.3 1.6 4.8.5l6.2-4.7c2.1-1.6 4.9.2 4.3 2.8L39.1 30.6c-.3 1.5-1.6 2.4-3.1 2.4H12c-1.5 0-2.8-.9-3.1-2.4z" fill="#F2B84B"/></svg>';
 const lotOf = lg => { const v=prizeValOf(lg), p=prizeOf(lg); return v||p||''; };
@@ -1429,8 +1431,8 @@ function homeRanks(myL){
   const isOut=c=>!c.points&&c.lg.scoring!=='carrot'&&!c.alive.includes(S.me);
   const canHide=c=>isOut(c)||c.status==='finished';
   const L0=myL.filter(c=>c.status!=='upcoming' && !(c.status==='finished' && now()-t(c.lg.startAt)>60*864e5));
-  const hid=L0.filter(c=>HID[c.lg.id]), L=S.view.showHid?L0:L0.filter(c=>!HID[c.lg.id]);
-  if(!L.length&&!hid.length) return '';
+  const L=L0.filter(c=>!HID[c.lg.id]);
+  if(!L.length) return '';
   L.sort((x,y)=>isOut(x)-isOut(y));
   const row=c=>{ const lg=c.lg, key='hr'+lg.id, open=!!S.open[key], out=!c.points&&lg.scoring!=='carrot'&&!c.alive.includes(S.me);
     let right, line, body;
@@ -1448,12 +1450,9 @@ function homeRanks(myL){
       const order=[...(out?[]:[S.me]), ...an.filter(u=>u!==S.me), ...c.mem.filter(u=>!an.includes(u))];
       line=`<div class="h2-trk h2sv">${order.slice(0,24).map(u=>`<i class="${an.includes(u)?'a':''}"></i>`).join('')}</div><span class="h2-lbl"><b>${a}</b> / ${n} en vie</span>`;
       body=`<div class="h2-svs">${an.slice(0,16).map(u=>avatarOf(u)).join('')}</div>`; }
-    return `<div class="h2-clr ${out?'out':''} ${open?'open':''}"><button class="h2-clh" data-a="toggle" data-v="${key}"><span class="h2-r1"><span class="h2-cn">${h2Title(lg,false)}</span>${lotOf(lg)&&!out?`<span class="h2-lot">${CROWN_S}${esc(lotOf(lg))}</span>`:''}<span class="h2-rr">${right}<span class="h2-chv">${HCHV}</span></span></span><span class="h2-l2">${line}</span></button>
-      ${open?`<div class="h2-clb">${body}<button class="h2-full" data-a="open" data-v="${lg.id}">Classement complet →</button>${HID[lg.id]?`<button class="h2-hid" data-a="hideL" data-v="${lg.id}|0">Réafficher dans mes classements</button>`:canHide(c)?`<button class="h2-hid" data-a="hideL" data-v="${lg.id}|1">Retirer de mes classements</button>`:''}</div>`:''}</div>`; };
-  const todo=L.filter(c=>canHide(c)&&!HID[c.lg.id]);
-  const foot=(todo.length?`<button class="h2-hidall" data-a="hideL" data-v="${todo.map(c=>c.lg.id).join(',')}|1">Retirer ${todo.length>1?`les ${todo.length} ligues terminées ou perdues`:'la ligue terminée ou perdue'}</button>`:'')
-    +(hid.length?`<button class="h2-hidall" data-a="showHid">${S.view.showHid?'Cacher':'Afficher'} les ligues retirées (${hid.length})</button>`:'');
-  return `<div class="h2-sec"><b>Mes classements</b></div>${L.length?`<div class="h2-cl">${L.map(row).join('')}</div>`:''}${foot?`<div class="h2-hidf">${foot}</div>`:''}`;
+    return `<div class="h2-clr ${out?'out':''} ${open?'open':''}"><button class="h2-clh" data-a="toggle" data-v="${key}"><span class="h2-r1"><span class="h2-cn">${h2Title(lg,false)}</span>${lotOf(lg)&&!out?`<span class="h2-lot">${CROWN_S}${esc(lotOf(lg))}</span>`:''}<span class="h2-rr">${right}${canHide(c)?`<span class="h2-x" role="button" aria-label="Supprimer de mes classements" data-a="hideL" data-v="${lg.id}|1">✕</span>`:`<span class="h2-chv">${HCHV}</span>`}</span></span><span class="h2-l2">${line}</span></button>
+      ${open?`<div class="h2-clb">${body}<button class="h2-full" data-a="open" data-v="${lg.id}">Classement complet →</button></div>`:''}</div>`; };
+  return `<div class="h2-sec"><b>Mes classements</b></div><div class="h2-cl">${L.map(row).join('')}</div>`;
 }
 // --- Les favoris de la journée : équipes les plus jouées par tous les joueurs, par championnat (journée close)
 function homeFav(){
@@ -2664,6 +2663,7 @@ function viewManage(lid){
 
 // ---------- Sondages (questions de l'organisateur ; ajouter les nouvelles en haut de la liste)
 const POLLS=[
+  {id:'fav', q:'Mon format préféré', a:[['Tu perds, tu sors','', 'survivor'],['Je choisis 1 équipe, je marque autant de points qu’elle, je ne peux plus la choisir ensuite','', 'race'],['5 équipes par journée, je les classe de 1 à 5','', 'grill'],['Je propose des deals aux autres','', 'carrot']]},
   {id:'looser', q:'Pouvoir créer des ligues LOOSER : tu dois parier sur une équipe qui va perdre pour survivre.', a:[['J’aime l’idée !','thumb'],['Non merci','x']]},
   {id:'formats', q:'As-tu vu qu’il y avait des ligues SUR​VIVOR (tu rates, tu sors) et des ligues RA​CE, où le premier à X points gagne la ligue ?', a:[['Ja','thumb'],['Nein','x']]},
   {id:'vis', q:'Les paris des autres joueurs…', a:[['Je veux pouvoir les voir tout de suite','eye'],['C’est mieux de les garder secrets jusqu’au début de la journée','eyeOff']]},
@@ -2678,9 +2678,11 @@ function pollCard(p){
   const votes=Object.values(S.votes).filter(v=>v.poll===p.id&&!own.has(v.uid)), n=votes.length;
   const cnt=p.a.map((_,i)=>votes.filter(v=>v.a===i).length), max=Math.max(...cnt);
   const ic=k=>IC[k]||'';
+  const lab=(l,w,d)=>w?`<span class="po-w ${d?'d':''}"><img src="img/${w}${d?'':'-white'}.png" alt="${w}"><small>${esc(l)}</small></span>`:esc(l);
+  const ii=k=>k?`<i>${ic(k)}</i>`:'';
   let body;
-  if(!done) body=p.a.map(([l,k],i)=>`<button class="po-op" data-a="vote" data-v="${p.id}|${i}"><i>${ic(k)}</i><span>${esc(l)}</span></button>`).join('')+`<div class="po-ft">Vote pour voir les résultats${n?` · ${n} vote${n>1?'s':''}`:''}</div>`;
-  else body=p.a.map(([l,k],i)=>{ const pc=n?Math.round(cnt[i]*100/n):0; return `<button class="po-rr" data-a="vote" data-v="${p.id}|${i}"><div class="po-rl"><i>${ic(k)}</i><span>${esc(l)}${mine===i?`<span class="po-me" aria-label="Ton vote">${IC.heart}</span>`:''}</span><b>${pc} %</b></div><div class="po-rb"><span class="${cnt[i]===max&&cnt[i]>0?'w':''}" style="width:${pc}%"></span></div></button>`; }).join('')+`<div class="po-ft">${n} vote${n>1?'s':''} · touche une autre réponse pour changer d'avis</div>`;
+  if(!done) body=p.a.map(([l,k,w],i)=>`<button class="po-op ${w?'wm':''}" data-a="vote" data-v="${p.id}|${i}">${ii(k)}<span>${lab(l,w)}</span></button>`).join('')+`<div class="po-ft">Vote pour voir les résultats${n?` · ${n} vote${n>1?'s':''}`:''}</div>`;
+  else body=p.a.map(([l,k,w],i)=>{ const pc=n?Math.round(cnt[i]*100/n):0; return `<button class="po-rr" data-a="vote" data-v="${p.id}|${i}"><div class="po-rl">${ii(k)}<span>${lab(l,w,1)}${mine===i?`<span class="po-me" aria-label="Ton vote">${IC.heart}</span>`:''}</span><b>${pc} %</b></div><div class="po-rb"><span class="${cnt[i]===max&&cnt[i]>0?'w':''}" style="width:${pc}%"></span></div></button>`; }).join('')+`<div class="po-ft">${n} vote${n>1?'s':''} · touche une autre réponse pour changer d'avis</div>`;
   return `<div class="po ${done?'done':''}"><div class="po-q">${esc(p.q)}</div>${body}</div>`;
 }
 function viewSondage(){
