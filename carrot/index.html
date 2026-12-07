@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207195903"></script>
+<script src="../firebase-config.js?v=20261207200118"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207195903"></script>
+<script type="module" src="fb.js?v=20261207200118"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -662,7 +662,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='buyno'){ const d=S.duels.find(x=>x.id==v); d.buyIn=0; render(); toast('Rachat refusé : le duel continue'); }
  else if(a==='new'){ newDeal(v); }
  else if(a==='nw'){ const [k,s]=v.split('|'); if(k==='want'||k==='give') NW[k]=Math.max(1,Math.min(10,NW[k]+(+s))); else if(k==='max') NW.max=+s; else if(k==='n'){ const r=TY_[NW.t].num; NW.n=Math.max(r[0],Math.min(r[1],(NW.n??r[2])+(+s)*(NW.t==='pts'?5:1))); }
-   else if(k==='sp'){ NW.sp=s; NW.lg=Object.values(MT).find(x=>x.sp===s).lg; NW.m=Object.keys(MT).find(x=>MT[x].lg===NW.lg); NW.t='win'; NW.pl=null; NW.n=null; }
+   else if(k==='sp'){ NW.sp=s; NW.lg=Object.values(MT).find(x=>x.sp===s).lg; NW.m=Object.keys(MT).find(x=>MT[x].lg===NW.lg); NW.t=TY_.dnb.sp.includes(s)?'dnb':'win'; NW.pl=null; NW.n=null; }
    else if(k==='lg'){ NW.lg=s; NW.m=Object.keys(MT).find(x=>MT[x].lg===s); NW.pl=null; }
    else if(k==='t'){ NW.t=s; NW.n=null; NW.pl=null; }
    else { NW[k]=s; if(k==='m') NW.pl=null; } NW.draw(); }
@@ -695,20 +695,20 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='rpr'){ RP.r=+v; RP.draw(); }
  else if(a==='rpok'){ S.rep[RP.id]=1; close(); render(); const x=S.past.find(y=>y.id===RP.id); toast((x.reps||0)+1>=3?'Signalé. Le deal passe en vérification':'Signalé, merci. Ton signalement est anonyme'); }
  else if(a==='simacc'){ close(); setTimeout(()=>{ const b=document.createElement('button'); b.dataset.a='acc'; b.dataset.v=v; document.body.appendChild(b); b.click(); b.remove(); },250); }
- else if(a==='nwpick'){ const x=MT[v]; NW.m=v; NW.sp=x.sp; NW.lg=x.lg; NW.pl=null; NW.n=null; if(!TY_[NW.t].sp.includes(x.sp)) NW.t='win'; NW.pk=1; NW.so=0; NW.q=''; NW.draw(); $('#sheet').scrollTop=0; }
+ else if(a==='nwpick'){ const x=MT[v]; NW.m=v; NW.sp=x.sp; NW.lg=x.lg; NW.pl=null; NW.n=null; NW.t=TY_.dnb.sp.includes(x.sp)?'dnb':'win'; NW.pk=1; NW.so=0; NW.q=''; NW.draw(); $('#sheet').scrollTop=0; }
  else if(a==='nwpk'){ NW.pk=0; NW.draw(); $('#sheet').scrollTop=0; }
  else if(a==='nwsp'){ NW.sp=v; NW.draw(); }
  else if(a==='nwso'){ NW.so=1; NW.draw(); setTimeout(()=>{const q=$('#nwq'); q&&q.focus();},50); }
  else if(a==='nwsx'){ NW.so=0; NW.q=''; NW.draw(); }
  else if(a==='pubsel'){ PUB.sel[v]=!PUB.sel[v]; const sc=$('#sheet').scrollTop; pubDraw(); $('#sheet').scrollTop=sc; }
  else if(a==='pubsend'){ const nm=Object.keys(PUB.sel).filter(k=>PUB.sel[k]).map(k=>P[k].n); if(!nm.length) return toast('Coche au moins un copain'); toast(`Notification envoyée à ${nm.join(', ')}`); PUB.sel={}; pubDraw(); }
- else if(a==='nwm'){ const x=MT[v]; NW.m=v; NW.sp=x.sp; NW.lg=x.lg; NW.pl=null; NW.n=null; if(!TY_[NW.t].sp.includes(x.sp)) NW.t='win'; NW.draw(); }
+ else if(a==='nwm'){ const x=MT[v]; NW.m=v; NW.sp=x.sp; NW.lg=x.lg; NW.pl=null; NW.n=null; NW.t=TY_.dnb.sp.includes(x.sp)?'dnb':'win'; NW.draw(); }
  else if(a==='nwbr'){ if(NW.br&&NW.sp===v){ NW.br=0; } else { NW.br=1; NW.sp=v; NW.lg=Object.values(MT).find(x=>x.sp===v).lg; } NW.draw(); }
  else if(a==='nwqx'){ NW.q=''; NW.draw(); }
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207195903'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207200118'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
