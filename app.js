@@ -108,8 +108,8 @@ document.addEventListener('error', e=>{
 }, true);
 
 // Logos : « Survivor » (élimination) et « Race » (ligue aux points)
-const BRANDS = { survivor:{img:'survivor', txt:'SURVIVOR', alt:'Survivor'}, oneshot:{img:'race', txt:'RACE', alt:'Race'}, merguez:{img:'merguez', txt:'MERGUEZ', alt:'Merguez'}, grill:{img:'grill', txt:'GRILL', alt:'Grill'} };
-const brandOf = s => /^(one\s*shot|race)$/i.test(String(s).trim()) ? 'oneshot' : /^grill$/i.test(String(s).trim()) ? 'grill' : /^merguez$/i.test(String(s).trim()) ? 'merguez' : 'survivor';
+const BRANDS = { survivor:{img:'survivor', txt:'SURVIVOR', alt:'Survivor'}, oneshot:{img:'race', txt:'RACE', alt:'Race'}, merguez:{img:'merguez', txt:'MERGUEZ', alt:'Merguez'}, grill:{img:'grill', txt:'GRILL', alt:'Grill'}, carrot:{img:'carrot', txt:'CARROT', alt:'Carrot'} };
+const brandOf = s => /^(one\s*shot|race)$/i.test(String(s).trim()) ? 'oneshot' : /^grill$/i.test(String(s).trim()) ? 'grill' : /^carrot$/i.test(String(s).trim()) ? 'carrot' : /^merguez$/i.test(String(s).trim()) ? 'merguez' : 'survivor';
 const WM = (k='survivor', white=false) => { const b=BRANDS[k]||BRANDS.survivor; return `<img class="wm" src="img/${b.img}${white?'-white':''}.png" data-fb="${esc('<span class="wm-txt">'+b.txt+'</span>')}" alt="${b.alt}">`; };
 const WM_RE=/survivor|one shot|\bRACE\b|\bRace\b|\bmerguez\b|\bGRILL\b|\bGrill\b/i;
 function isLight(el){ try{ const c=getComputedStyle(el).color.match(/\d+(\.\d+)?/g); if(!c) return false; const [r,g,b]=c.map(Number); return (0.299*r+0.587*g+0.114*b)>160; }catch(e){ return false; } }
@@ -132,10 +132,10 @@ function unaccent(root){
 }
 const _obs=new MutationObserver(ms=>{ ms.forEach(m=>m.addedNodes.forEach(nd=>{ if(nd.nodeType===1){ wmify(nd); } else if(nd.nodeType===3 && nd.parentElement) wmify(nd.parentElement); })); });
 document.addEventListener('DOMContentLoaded',()=>{});
-const stripPrefix = n => String(n||'').replace(/^\s*(survivor|one\s*shot|race|merguez|grill)\s*(x\b)?\s*/i,'').trim();
+const stripPrefix = n => String(n||'').replace(/^\s*(survivor|one\s*shot|race|merguez|grill|carrot)\s*(x\b)?\s*/i,'').trim();
 const fmtBrand = f => f==='points' ? 'oneshot' : 'survivor';
-const fullName = (rest, f) => (f==='points'?'Race X ':f==='grill'?'Grill X ':f==='merguez'?'Merguez X ':'Survivor X ')+stripPrefix(rest);
-const splitBrand = name => { const m=String(name||'').match(/^\s*(survivor|one\s*shot|race|merguez|grill)\b\s*(.*)$/i); return m?{k:brandOf(m[1]), rest:m[2]}:null; };
+const fullName = (rest, f) => (f==='points'?'Race X ':f==='grill'?'Grill X ':f==='carrot'?'Carrot X ':f==='merguez'?'Merguez X ':'Survivor X ')+stripPrefix(rest);
+const splitBrand = name => { const m=String(name||'').match(/^\s*(survivor|one\s*shot|race|merguez|grill|carrot)\b\s*(.*)$/i); return m?{k:brandOf(m[1]), rest:m[2]}:null; };
 const XI = () => `<img class="xm" src="img/x.png" data-fb="X" alt="X">`;
 const xify = h => { const m=String(h).match(/^\s*x(\s+|$)(.*)$/i); return m ? `${XI()}<span>${m[2]}</span>` : h; };
 const pfxInput = (id, cls, val, ph, k='survivor') => `<div class="pfx-in ${cls} ${k}"><span class="pfx">${WM(k)}${XI()}</span><input class="in ${cls}" id="${id}" maxlength="48" value="${esc(val||'')}" placeholder="${esc(ph)}"></div>`;
@@ -744,7 +744,8 @@ const A = {
   pushX(){ try{ localStorage.setItem('survivor-push-x',String(Date.now())); }catch(e){} render(); },
   ltype(v){ S.view.ltype=S.view.ltype===v?null:v; render(); },
   lsport(v){ S.view.lsport=S.view.lsport===v?null:v; render(); },
-  open(v){ S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; if(rcpDue(v)) S.recap=v; render(); scrollTo(0,0); celebrate(v); },
+  open(v){ const lg_=S.leagues[v]; if(lg_&&lg_.scoring==='carrot'){ const go=()=>{ location.href='carrot/index.html?l='+encodeURIComponent(v); }; if(isMember(v)) return go(); if(guard()) return; return writeMe({leagues:{[v]:new Date().toISOString()}}).then(go); }
+    S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; if(rcpDue(v)) S.recap=v; render(); scrollTo(0,0); celebrate(v); },
   openSurv(v){ A.open(v); S.view.ltab='surv'; render(); scrollTo(0,0); },
   back(){ S.view.league=null; render(); scrollTo(0,0); },
   rhj(v){ S.view.rhj=v; render(); },
@@ -864,7 +865,7 @@ const A = {
     writeLeague(lid, f==='points'?{scoring:'points', target:+lg.target||POINTS_N, name, merguez:false}:{scoring:'survivor', name:lg.merguez?fullName(stripPrefix(lg.name),'merguez').slice(0,60):name}).then(()=>toast(f==='points'?'Ligue passée au format Race.':'Ligue passée au format Survivor.')); },
   createLeague(){
     const g=id=>document.getElementById(id);
-    const rest=stripPrefix(g('nl-name').value), mz=cat(S.view.newCat).mode==='pick'&&S.view.newFmt!=='points'&&!!S.view.newMerguez, name=fullName(rest, (cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='points')?'points':(cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='grill')?'grill':mz?'merguez':'survivor'), d=g('nl-date').value, h=g('nl-time').value||'20:00';
+    const rest=stripPrefix(g('nl-name').value), mz=cat(S.view.newCat).mode==='pick'&&S.view.newFmt!=='points'&&!!S.view.newMerguez, name=fullName(rest, (cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='carrot')?'carrot':(cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='points')?'points':(cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='grill')?'grill':mz?'merguez':'survivor'), d=g('nl-date').value, h=g('nl-time').value||'20:00';
     if(rest.length<2) return toast('Complète le nom de la ligue.',true);
     if(!d) return toast('Choisis la date de fin des inscriptions.',true);
     if(!S.isOwner && S.leagues[S.me]) return toast('Tu as déjà créé ta ligue.',true);
@@ -872,9 +873,9 @@ const A = {
     const k=S.view.newCat, cc=cat(k);
     const id=S.isOwner ? 'l'+rid() : S.me;
     const gr=cc.mode==='pick'&&S.view.newFmt==='grill', grC=gr?{scoring:'grill',target:+S.view.g_target||GRILL_T,gN:S.view.g_gN===0?0:(+S.view.g_gN||5),gDraw:S.view.g_gDraw!==false,gRep:S.view.g_gRep!==false,picksVis:'hidden'}:null;
-    const pts=cc.mode==='pick'&&S.view.newFmt==='points'; const nr=Math.min(40,Math.max(10,+((g('nl-nr')||{}).value)||POINTS_N));
-    const lg={...(pts?{scoring:'points',target:nr}:{}),name:name.slice(0,60),category:k,mode:cc.mode,comp:(cc.comps.includes(compFromName(name))?compFromName(name):cc.comps[0])||null,startAt:new Date(d+'T'+h).toISOString(),createdAt:new Date().toISOString(),createdBy:S.me,private:!S.isOwner,...(!pts&&!gr&&cc.mode==='pick'?{lives:S.view.newLives?1:0,joker:!!S.view.newJoker,...(mz?{merguez:true}:{})}:{}),...(cc.mode==='pick'&&!gr?{sabotage:!!S.view.newSabotage,redLantern:!!S.view.newLantern,picksVis:S.view.newVis==='visible'?'visible':'hidden'}:{}),code:genCode(),cover:'auto',rules:'',rounds:{},...(grC||{})};
-    writeLeague(id,lg,'set').then(()=>{ if(!isMember(id)) writeMe({leagues:{[id]:new Date().toISOString()}}); toast('Ligue créée ! Code : '+lg.code); A.manage(id); setTimeout(()=>autoImport(id),400); });
+    const cr=cc.mode==='pick'&&S.view.newFmt==='carrot'; const pts=cc.mode==='pick'&&S.view.newFmt==='points'; const nr=Math.min(40,Math.max(10,+((g('nl-nr')||{}).value)||POINTS_N));
+    const lg={...(pts?{scoring:'points',target:nr}:{}),name:name.slice(0,60),category:k,mode:cc.mode,comp:(cc.comps.includes(compFromName(name))?compFromName(name):cc.comps[0])||null,startAt:new Date(d+'T'+h).toISOString(),createdAt:new Date().toISOString(),createdBy:S.me,private:!S.isOwner,...(cr?{scoring:'carrot',startCarrots:50}:{}),...(!pts&&!gr&&!cr&&cc.mode==='pick'?{lives:S.view.newLives?1:0,joker:!!S.view.newJoker,...(mz?{merguez:true}:{})}:{}),...(cc.mode==='pick'&&!gr&&!cr?{sabotage:!!S.view.newSabotage,redLantern:!!S.view.newLantern,picksVis:S.view.newVis==='visible'?'visible':'hidden'}:{}),code:genCode(),cover:'auto',rules:'',rounds:{},...(grC||{})};
+    writeLeague(id,lg,'set').then(()=>{ if(!isMember(id)) writeMe({leagues:{[id]:new Date().toISOString()}}); toast('Ligue créée ! Code : '+lg.code); A.manage(id); if(!cr) setTimeout(()=>autoImport(id),400); });
   },
   saveInfo(lid){
     const g=id=>document.getElementById(id);
@@ -1177,13 +1178,13 @@ function leagueCardNew(c){ let h='';
       const meter=c.points?`<div class="nci-m"><div class="nci-mt">Objectif <b>${c.N}</b> pts · leader à ${c.ranking[0]?c.ranking[0].pts:0}</div><div class="nci-bar"><i style="width:${Math.min(100,Math.round((c.ranking[0]?c.ranking[0].pts:0)*100/Math.max(1,c.N)))}%"></i></div></div>`
         :`<div class="nci-m"><div class="nci-mt"><b>${aliveNow(c).length}</b> survivant${aliveNow(c).length>1?'s':''} sur ${c.mem.length} inscrit${c.mem.length>1?'s':''}</div><div class="nci-bar"><i style="width:${Math.round(aliveNow(c).length*100/Math.max(1,c.mem.length))}%"></i></div></div>`;
       const win=[c.winners.length?`<div class="nc-win w">🏆 ${[...c.winners,...(c.lastRule==='wins'?c.lasts:[])].map(w=>esc(nameOf(w))).join(' & ')}</div>`:'', c.lastRule==='drink'&&c.lasts.length?`<div class="nc-win w">🍺 ${c.lasts.map(w=>esc(nameOf(w))).join(' & ')} ${c.lasts.length>1?'doivent':'doit'} un verre</div>`:''].join('');
-      const title=leagueTitle(lg.name).replace(/src="img\/(survivor|race|oneshot|merguez|grill|x)\.png/g,'src="img/$1-white.png');
+      const title=leagueTitle(lg.name).replace(/src="img\/(survivor|race|oneshot|merguez|grill|carrot|x)\.png/g,'src="img/$1-white.png');
       h+=`<div class="ncard h"><div class="nci" data-a="open" data-v="${lg.id}" role="button" aria-label="Ouvrir la ligue">${coverHtml(lg)}<div class="nci-sh"></div>
         <div class="nci-top"><span class="nc-p cat">${esc(cat(lg.category).label)}</span><span class="nc-stk">${st}${mine?(isOutNow(c)?`<button class="nc-p ko" data-a="open" data-v="${lg.id}">Éliminé</button>`:`<button class="nc-p ok" data-a="open" data-v="${lg.id}">Inscrit ✓</button>`):''}</span></div>
         <div class="nci-b">${title}${win}${meter}</div></div>${pz?`<div class="nc-lot" data-a="open" data-v="${lg.id}" role="button"><span class="nc-lot-v"><svg class="crown" viewBox="0 0 48 34" aria-hidden="true"><path d="M3 9.5c-.6-2.6 2.2-4.4 4.3-2.8l6.2 4.7c1.5 1.1 3.6.9 4.8-.5l4.4-5.2c1.3-1.5 3.6-1.5 4.9 0l4.4 5.2c1.2 1.4 3.3 1.6 4.8.5l6.2-4.7c2.1-1.6 4.9.2 4.3 2.8L39.1 30.6c-.3 1.5-1.6 2.4-3.1 2.4H12c-1.5 0-2.8-.9-3.1-2.4z" fill="#F2B84B"/></svg>${esc(pv||'')}</span><span class="nc-lot-t">à gagner ${esc(pz)}</span></div>`:''}</div>`;
       return h;
     }
-    { const title=leagueTitle(lg.name).replace(/src="img\/(survivor|race|oneshot|merguez|grill|x)\.png/g,'src="img/$1-white.png');
+    { const title=leagueTitle(lg.name).replace(/src="img\/(survivor|race|oneshot|merguez|grill|carrot|x)\.png/g,'src="img/$1-white.png');
       const fc=c.mem.slice(0,3).map(u=>`<span class="nc-face">${(S.players[u]||{}).avatar?`<img src="${blobUrl(S.players[u].avatar)}" alt="">`:`<img src="${DEFAULT_AVATAR}" alt="">`}</span>`).join('');
       const cta=mine?`<button class="nc-p ok" data-a="open" data-v="${lg.id}">Inscrit ✓</button>`:`<button class="nc-go" data-a="join" data-v="${lg.id}">Je m'inscris<i>›</i></button>`;
       const tick=pz?`<div class="nc-lot" data-a="open" data-v="${lg.id}" role="button"><span class="nc-lot-v"><svg class="crown" viewBox="0 0 48 34" aria-hidden="true"><path d="M3 9.5c-.6-2.6 2.2-4.4 4.3-2.8l6.2 4.7c1.5 1.1 3.6.9 4.8-.5l4.4-5.2c1.3-1.5 3.6-1.5 4.9 0l4.4 5.2c1.2 1.4 3.3 1.6 4.8.5l6.2-4.7c2.1-1.6 4.9.2 4.3 2.8L39.1 30.6c-.3 1.5-1.6 2.4-3.1 2.4H12c-1.5 0-2.8-.9-3.1-2.4z" fill="#F2B84B"/></svg>${esc(pv||'')}</span><span class="nc-lot-t">à gagner ${esc(pz)}</span></div>`:'';
@@ -2314,7 +2315,7 @@ function standingRows(c){
 // En-tête de page ligue : carte noire (retour, gérer, titre, 3 infos, jauge)
 function leagueHero(c, lid){
   const lg=c.lg, mine=isMember(lid), alive=c.alive.includes(S.me);
-  const title=leagueTitle(lg.name).replace(/src="img\/(survivor|race|oneshot|merguez|grill|x)\.png/g,'src="img/$1-white.png');
+  const title=leagueTitle(lg.name).replace(/src="img\/(survivor|race|oneshot|merguez|grill|carrot|x)\.png/g,'src="img/$1-white.png');
   const curR=c.rounds.find(r=>t(r.deadline)>now())||c.rounds[c.rounds.length-1];
   const jn=curR?((c.info[curR.k]||{}).n||(c.rounds.indexOf(curR)+1)):0;
   const cal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
@@ -2351,6 +2352,10 @@ function viewLeague(lid){
   else if(mine && c.status!=='upcoming') pill = wonBy(c,S.me)?'<span class="pill round" style="background:var(--brand)">🏆 GAGNANT</span>':alive?'<span class="pill round green"><span class="dot"></span>EN VIE</span>':'<span class="pill round red"><span class="dot"></span>ÉLIMINÉ</span>';
   else if(mine) pill='<span class="pill round green">INSCRIT</span>';
   let h=leagueHero(c,lid);
+  if(lg.scoring==='carrot'){
+    if(!mine) h+=`<div class="banner info"><span class="ico">🥕</span><div style="flex:1">Rejoins la ligue pour proposer et accepter des deals.</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`;
+    h+=`<div class="crt-card"><img class="crt-wm" src="img/carrot.png" alt="Carrot"><p>Chacun part de <b>50 carottes</b>. Propose des deals sur les matchs de ton choix, accepte ceux des autres. Le plus riche au 31/12 gagne <b>150 €</b> en bon d’achat Decathlon.</p><a class="btn crt-go" href="carrot/index.html?l=${encodeURIComponent(lid)}">Ouvrir Carrot</a></div>`;
+    return h; }
   if(c.points && c.status==='finished') h+= c.firsts.includes(S.me)?`<div class="banner win"><span class="ico">🏆</span>Tu es le premier à ${c.N} points : tu gagnes la ligue !</div>`:`<div class="banner dead"><span class="ico">🏁</span>Ligue terminée · ${c.firsts.map(w=>esc(nameOf(w))).join(' & ')} ${c.firsts.length>1?'gagnent':'gagne'} en atteignant ${c.N} points</div>`;
   else if(c.status==='finished') h+= c.winners.includes(S.me)?`<div class="banner win"><span class="ico">🏆</span>${c.winners.length>1?'Tu fais partie des 2 derniers survivants !':'Tu es le grand gagnant !'}</div>`:`<div class="banner dead"><span class="ico">🏁</span>Ligue terminée · ${c.winners.map(w=>esc(nameOf(w))).join(' & ')} ${c.winners.length>1?'gagnent':'gagne'}</div>`;
   else if(!mine) h+= c.status==='upcoming'?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">Inscriptions ouvertes jusqu'au ${fmtDT(lg.startAt)}</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:lateJoin(c)?`<div class="banner info"><span class="ico">🎟️</span><div style="flex:1">La ligue a commencé, mais tu peux encore la rejoindre.</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`:`<div class="banner info"><span class="ico">🔒</span>Inscriptions closes. Tu suis la ligue en spectateur.</div>`;
@@ -2435,9 +2440,9 @@ function viewParis(){
 
 
 function fmtBlock(fmt, act, lid, nr, locked, src){
-  const v=lid?lid+'|':'', sv=fmt!=='points'&&fmt!=='grill';
-  return `<label class="f fbig">Format</label><div class="chips in fmt3"><button class="chip sm fmtchip ${sv?'on':''}" ${locked?'disabled':`data-a="${act}" data-v="${v}survivor"`} aria-label="Survivor">${WM('survivor', sv)}</button><button class="chip sm fmtchip ${fmt==='points'?'on':''}" ${locked?'disabled':`data-a="${act}" data-v="${v}points"`} aria-label="Race">${WM('oneshot', fmt==='points')}</button><button class="chip sm fmtchip ${fmt==='grill'?'on':''}" ${locked?'disabled':`data-a="${act}" data-v="${v}grill"`} aria-label="Grill">${WM('grill', fmt==='grill')}</button></div>`+
-    (fmt==='grill'?grillOpts(src||{},lid,locked):fmt==='points'?`<div class="help" style="margin:-4px 0 10px">Chaque journée, on choisit une équipe : victoire 3 pts, nul 1 pt, défaite 0. Jamais 2 fois la même équipe. Le premier à atteindre l'objectif gagne ; égalité = meilleur goal-average.</div><label class="f">Points à atteindre pour gagner</label><div class="nrange"><input type="range" min="10" max="40" step="1" id="${lid?'ei-nr':'nl-nr'}" value="${Math.min(40,Math.max(10,+nr||POINTS_N))}" ${locked?'disabled':''} oninput="this.nextElementSibling.firstChild.textContent=this.value"><b>${Math.min(40,Math.max(10,+nr||POINTS_N))}<small> pts</small></b></div><div class="help" style="margin:-2px 0 10px">Entre 10 et 40 points.</div>`
+  const v=lid?lid+'|':'', sv=fmt!=='points'&&fmt!=='grill'&&fmt!=='carrot';
+  return `<label class="f fbig">Format</label><div class="chips in fmt3"><button class="chip sm fmtchip ${sv?'on':''}" ${locked?'disabled':`data-a="${act}" data-v="${v}survivor"`} aria-label="Survivor">${WM('survivor', sv)}</button><button class="chip sm fmtchip ${fmt==='points'?'on':''}" ${locked?'disabled':`data-a="${act}" data-v="${v}points"`} aria-label="Race">${WM('oneshot', fmt==='points')}</button><button class="chip sm fmtchip ${fmt==='grill'?'on':''}" ${locked?'disabled':`data-a="${act}" data-v="${v}grill"`} aria-label="Grill">${WM('grill', fmt==='grill')}</button>${lid?'':`<button class="chip sm fmtchip ${fmt==='carrot'?'on':''}" data-a="${act}" data-v="carrot" aria-label="Carrot">${WM('carrot', fmt==='carrot')}</button>`}</div>`+
+    (fmt==='carrot'?`<div class="help" style="margin:-4px 0 10px">Paris entre potes : chacun part de 50 carottes et propose des deals sur les matchs. Le plus riche au 31/12 gagne.</div>`:fmt==='grill'?grillOpts(src||{},lid,locked):fmt==='points'?`<div class="help" style="margin:-4px 0 10px">Chaque journée, on choisit une équipe : victoire 3 pts, nul 1 pt, défaite 0. Jamais 2 fois la même équipe. Le premier à atteindre l'objectif gagne ; égalité = meilleur goal-average.</div><label class="f">Points à atteindre pour gagner</label><div class="nrange"><input type="range" min="10" max="40" step="1" id="${lid?'ei-nr':'nl-nr'}" value="${Math.min(40,Math.max(10,+nr||POINTS_N))}" ${locked?'disabled':''} oninput="this.nextElementSibling.firstChild.textContent=this.value"><b>${Math.min(40,Math.max(10,+nr||POINTS_N))}<small> pts</small></b></div><div class="help" style="margin:-2px 0 10px">Entre 10 et 40 points.</div>`
       :`<div class="help" style="margin:-4px 0 10px">Un mauvais pari et tu es éliminé. Le dernier en vie gagne.</div>`);
 }
 function viewAdmin(){
@@ -2450,11 +2455,11 @@ function viewAdmin(){
     const k=S.view.newCat, cc=cat(k);
     const ncOpen=!owner||!!S.open.newL;
     h+=`<div class="card nl-card ${ncOpen?'open':''}">${owner?`<button class="nl-tg" data-a="toggle" data-v="newL"><span class="ctitle">Créer une ligue</span>${I.chev}</button>`:`<div class="ctitle" style="margin-bottom:18px">Créer une ligue</div>`}${ncOpen?`<div class="nl-b">
-      <label class="f">Nom</label>${pfxInput('nl-name','','','Ligue des potes', (cc.mode==='pick'&&S.view.newFmt==='points')?'oneshot':(cc.mode==='pick'&&S.view.newFmt==='grill')?'grill':(cc.mode==='pick'&&S.view.newMerguez)?'merguez':'survivor')}
+      <label class="f">Nom</label>${pfxInput('nl-name','','','Ligue des potes', (cc.mode==='pick'&&S.view.newFmt==='carrot')?'carrot':(cc.mode==='pick'&&S.view.newFmt==='points')?'oneshot':(cc.mode==='pick'&&S.view.newFmt==='grill')?'grill':(cc.mode==='pick'&&S.view.newMerguez)?'merguez':'survivor')}
       <label class="f fbig">Catégories</label><div class="chips in">${Object.entries(CATS).filter(([kk])=>!HIDDEN_CATS.includes(kk)).map(([kk,v])=>`<button class="chip ${kk===k?'on':''}" data-a="newCat" data-v="${kk}">${esc(v.label)}</button>`).join('')}</div>
-      <div class="help" style="margin:0">${cc.mode==='pick'&&S.view.newFmt==='grill'?'Chaque joueur fait sa grille de pronos à chaque journée.':cc.mode==='pick'?`Chaque joueur choisit UN seul match par journée et parie dessus. Interdit de reprendre une équipe déjà jouée.${cc.draw&&S.view.newFmt!=='points'&&!S.view.newMerguez?' Le match nul peut être parié.':''}`:'Chaque question oppose 2 options : ceux qui votent comme la minorité sont éliminés.'}</div>
+      <div class="help" style="margin:0">${cc.mode==='pick'&&S.view.newFmt==='carrot'?'Les deals se font sur les matchs de cette catégorie.':cc.mode==='pick'&&S.view.newFmt==='grill'?'Chaque joueur fait sa grille de pronos à chaque journée.':cc.mode==='pick'?`Chaque joueur choisit UN seul match par journée et parie dessus. Interdit de reprendre une équipe déjà jouée.${cc.draw&&S.view.newFmt!=='points'&&!S.view.newMerguez?' Le match nul peut être parié.':''}`:'Chaque question oppose 2 options : ceux qui votent comme la minorité sont éliminés.'}</div>
       ${cc.mode==='pick'?fmtBlock(S.view.newFmt,'newFmt',null,POINTS_N,false,{gN:S.view.g_gN,target:S.view.g_target,gDraw:S.view.g_gDraw,gRep:S.view.g_gRep}):''}
-      ${cc.mode==='pick'&&S.view.newFmt!=='grill'?optionsBlock({merguez:S.view.newMerguez&&S.view.newFmt!=='points',lastRule:S.view.newLast,lives:S.view.newLives,joker:S.view.newJoker,sabotage:S.view.newSabotage,redLantern:S.view.newLantern,picksVis:S.view.newVis},S.view.newFmt==='points','newLives',null,false):''}
+      ${cc.mode==='pick'&&S.view.newFmt!=='grill'&&S.view.newFmt!=='carrot'?optionsBlock({merguez:S.view.newMerguez&&S.view.newFmt!=='points',lastRule:S.view.newLast,lives:S.view.newLives,joker:S.view.newJoker,sabotage:S.view.newSabotage,redLantern:S.view.newLantern,picksVis:S.view.newVis},S.view.newFmt==='points','newLives',null,false):''}
       <label class="f">Fin des inscriptions (date + heure)</label><div class="row2"><input class="in" type="date" id="nl-date" value="${dateIn(d)}"><input class="in" type="time" id="nl-time" value="20:00"></div>
       <button class="btn pop full" style="margin-top:18px" data-a="createLeague">CRÉER LA LIGUE</button></div>`:''}</div>`;
   }

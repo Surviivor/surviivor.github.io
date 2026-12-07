@@ -1983,3 +1983,9 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .rh-ml>span{overflow:hidden;text-overflow:ellipsis;min-width:0}.rh-pk>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .h2-nl.late{color:#7CE3A0}
+.chips.fmt3:has(> :nth-child(4)){grid-template-columns:1fr 1fr}
+.crt-card{background:#fff;border-radius:22px;padding:20px 18px;margin:14px 0;text-align:center}
+.crt-card .crt-wm{height:30px;display:block;margin:0 auto 12px}
+.crt-card p{font:500 14px/1.5 var(--ui,Poppins),sans-serif;color:#3B3F46;margin:0 0 14px}
+.crt-card .crt-go{display:inline-flex;justify-content:center;align-items:center;border-radius:999px;padding:12px 26px;background:#F6C343;color:#16181D;font-weight:700;text-decoration:none}
+.crt-card small{display:block;margin-top:10px;color:#8A8F98;font-size:12px}

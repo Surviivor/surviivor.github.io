@@ -81,5 +81,39 @@ service cloud.firestore {
         && pickOpen(request.resource.data.league, request.resource.data.round);
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
+
+    // Carrot : un espace par ligue (carrot/{ligue}/players|deals|duels).
+    match /carrot/{lid}/players/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && uid == request.auth.uid;
+    }
+    match /carrot/{lid}/deals/{did} {
+      allow read: if signedIn();
+      // Publier : à son nom, 1 à 10 carottes de chaque côté
+      allow create: if signedIn() && request.resource.data.by == request.auth.uid
+        && request.resource.data.st == 'open'
+        && request.resource.data.want is int && request.resource.data.want >= 1 && request.resource.data.want <= 10
+        && request.resource.data.give is int && request.resource.data.give >= 1 && request.resource.data.give <= 10;
+      // Modifier ses carottes tant que le deal est ouvert, ou accepter le deal d'un autre
+      allow update: if signedIn() && resource.data.st == 'open' && (
+        (resource.data.by == request.auth.uid && request.resource.data.st == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['want', 'give', 'editedAt'])
+          && request.resource.data.want is int && request.resource.data.want >= 1 && request.resource.data.want <= 10
+          && request.resource.data.give is int && request.resource.data.give >= 1 && request.resource.data.give <= 10)
+        || (resource.data.by != request.auth.uid && request.resource.data.st == 'taken'
+          && request.resource.data.takenBy == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'takenBy', 'takenAt'])));
+      allow delete: if isAdmin();
+    }
+    match /carrot/{lid}/duels/{xid} {
+      allow read: if signedIn();
+      // Créé par celui qui vient d'accepter le deal
+      allow create: if signedIn() && request.resource.data.b == request.auth.uid
+        && get(/databases/$(database)/documents/carrot/$(lid)/deals/$(request.resource.data.deal)).data.takenBy == request.auth.uid;
+      // Régler le duel : un des deux joueurs ou l'admin
+      allow update: if signedIn() && (request.auth.uid in [resource.data.a, resource.data.b] || isAdmin())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['res', 'score', 'settledBy', 'settledAt']);
+      allow delete: if isAdmin();
+    }
   }
 }
