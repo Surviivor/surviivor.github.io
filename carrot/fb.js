@@ -2,7 +2,7 @@
 // Fournit à la page la même interface que la version test : db + user.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, collection, onSnapshot, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, collection, onSnapshot, setDoc, getDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const cfg = window.SURVIVOR_FIREBASE || {};
 const ADMINS = (window.SURVIVOR_ADMINS || []).map(e => String(e).toLowerCase());
@@ -24,6 +24,7 @@ else {
       async get() { return wrap(await getDoc(r)); },
       async set(data) { await setDoc(r, data); },
       async update(data) { await setDoc(r, data, { merge: true }); },
+      async delete() { await deleteDoc(r); },
       onSnapshot(next, err) { return onSnapshot(r, d => next(wrap(d)), err); }
     };
   };
@@ -35,16 +36,16 @@ else {
     })
   };
   let me = null;
-  const names = {};
+  const names = {}, imgs = {};
   const user = {
     id: async () => me && me.uid,
     isOwner: () => !!(me && me.email && ADMINS.includes(me.email.toLowerCase())),
     // Pseudos Survivor (collection « players » publique)
     async profiles(ids) {
       await Promise.all(ids.filter(i => !(i in names)).map(async i => {
-        try { const s = await getDoc(doc(fs, 'players', i)); names[i] = (s.exists() && s.data().pseudo) || ''; } catch (e) { names[i] = ''; }
+        try { const s = await getDoc(doc(fs, 'players', i)); const x = s.exists() ? s.data() : {}; names[i] = x.pseudo || ''; const a = x.avatar || ''; imgs[i] = /^(data:|https?:)/.test(a) ? a : '../img/avatar-default.jpg'; } catch (e) { names[i] = ''; imgs[i] = '../img/avatar-default.jpg'; }
       }));
-      return Object.fromEntries(ids.map(i => [i, { name: names[i] || '' }]));
+      return Object.fromEntries(ids.map(i => [i, { name: names[i] || '', img: imgs[i] || '' }]));
     }
   };
   let done = false;
