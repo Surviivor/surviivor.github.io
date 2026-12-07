@@ -1322,6 +1322,19 @@ function homeMine(myL, todo){
   const tot=myPrizeTotal();
   return `<div class="h2-sec h2-sec3"><b>Mes ligues en cours</b></div><div class="h2-pills2">${tot?`<span class="h2-enjeu">${CROWN_S}En course pour ${esc(tot)}</span>`:''}${pill}</div><div class="h2-car"><div class="h2-sc">${L.map(card).join('')}</div>${L.length>1?`<div class="h2-dots dk">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
 }
+// Carrot : mes duels (acceptés) et les deals qu'on me propose, pour la liste « Mes matchs »
+const CRD={};
+function carrotMine(lid){
+  if(CRD[lid]) return CRD[lid];
+  const o=CRD[lid]={duels:{},offers:{}};
+  if(S.mode==='demo'||!db||!S.me) return o;
+  const FK=['fra.1','eng.1','esp.1','ita.1','ger.1','uefa.champions','nba','top14'];
+  const sub=(col,keep,dst)=>{ try{ db.collection('carrot/'+lid+'/'+col).onSnapshot(sn=>{ const r={}; sn.docs.forEach(d=>{ const x=d.data&&d.data(); if(x&&keep(x)) r[d.id]=x; }); o[dst]=r; if(Object.keys(r).length) FK.forEach(loadFeed); render(); }, ()=>{}); }catch(e){} };
+  sub('duels', x=>x.a===S.me||x.b===S.me, 'duels');
+  sub('deals', x=>x.st==='open'&&x.to===S.me&&x.by!==S.me, 'offers');
+  return o; }
+// Événement du flux (logos, score, statut) à partir de l'id Carrot « e123 »
+function carrotEv(mid){ const id=String(mid||'').replace(/^e/,''); if(!id) return null; for(const f of Object.values(S.feeds)){ const e=f&&f.events&&f.events[id]; if(e) return {id,e,h:teamOf(f,e.h),a:teamOf(f,e.a)}; } return null; }
 // --- Mes matchs : un match = une ligne (même parié dans plusieurs ligues), un badge par ligue
 function homeMatches(myL){
   if(S.guest) return '';
@@ -1345,6 +1358,27 @@ function homeMatches(myL){
         let o=M.get(key); if(!o){ o={kind,kt,lg,m,hs,as,side:x.p,ok,lids:[],items:[]}; M.set(key,o); }
         if(!o.lids.includes(lg.id)){ o.lids.push(lg.id); o.items.push({md,pill,lid:lg.id,name:lg.name,lot:!!lotOf(lg)}); }
         if(kind==='done'&&ok===false) o.ok=false; }); }); });
+  // Carrot : une pastille par match où j'ai un duel ou une offre à traiter
+  myL.filter(c=>c.lg.scoring==='carrot'&&c.status!=='finished').forEach(c=>{ const lg=c.lg, cd=carrotMine(lg.id), per={};
+    const add=(x,kind)=>{ if(!x||!x.m) return; (per[x.m]=per[x.m]||{mt:x.mt||{},duels:[],offers:[]})[kind].push(x); };
+    Object.values(cd.duels).forEach(x=>add(x,'duels')); Object.values(cd.offers).forEach(x=>add(x,'offers'));
+    Object.entries(per).forEach(([mid,g])=>{ const fe=carrotEv(mid), e=fe&&fe.e, kt=e?t(e.d):+g.mt.d||0;
+      const open=g.duels.filter(x=>!x.res), done=g.duels.filter(x=>x.res);
+      const net=done.reduce((n,x)=>{ const me=x.a===S.me; return n+(x.res==='g'?(me?+x.want:-x.want):x.res==='b'?(me?-x.give:+x.give):0)||0; },0);
+      let kind; if(e&&e.st==='post'){ if(!open.length&&!done.length) return; kind='done'; } else if(open.length||g.offers.length) kind=(e&&e.st==='in')||(kt&&kt<=now())?'live':'up';
+      else kind='done';
+      if(kind==='done'&&!open.length&&now()-Math.max(0,...done.map(x=>+x.settledAt||0))>2*DAY) return;
+      let pill;
+      if(open.length&&kind==='done') pill=['sv','À régler'];
+      else if(open.length===1){ const x=open[0], me=x.a===S.me; pill=['cr','+'+(me?x.want:x.give)+' / −'+(me?x.give:x.want)]; }
+      else if(open.length>1) pill=['cr',open.length+' duels'];
+      else if(open.length===0&&g.offers.length&&kind!=='done') pill=['cro',g.offers.length+' offre'+(g.offers.length>1?'s':'')];
+      else pill=net>0?['gq','+'+net]:net<0?['rq','−'+(-net)]:['sv','0'];
+      const key=fe?fe.id:'c'+mid;
+      let o=M.get(key);
+      if(!o){ const m={h:fe?fe.h:{n:g.mt.hn||'?'},a:fe?fe.a:{n:g.mt.an||'?'},d:kt}; const hs=e&&e.hs!=null?+e.hs:null, as=e&&e.as!=null?+e.as:null;
+        o={kind,kt,lg,m,hs,as,side:null,ok:kind==='done'&&!open.length?(net<0?false:true):null,lids:[],items:[]}; M.set(key,o); }
+      if(!o.lids.includes(lg.id)){ o.lids.push(lg.id); o.items.push({md:'carrot',pill,lid:lg.id,name:lg.name,lot:!!lotOf(lg)}); } }); });
   const rows=[...M.values()]; if(!rows.length) return '';
   const day=kt=>{ const d=new Date(kt), dd=Math.round((new Date(kt).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/DAY); let l=dd===0?'Auj.':dd===-1?'Hier':dd===1?'Demain':d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'.'; return l.charAt(0).toUpperCase()+l.slice(1); };
   const row=o=>{ const {m,lg}=o, sc=o.kind!=='up'&&o.hs!=null;
