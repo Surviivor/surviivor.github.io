@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207212305"></script>
+<script src="../firebase-config.js?v=20261207214114"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207212305"></script>
+<script type="module" src="fb.js?v=20261207214114"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -190,6 +190,9 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .lnk2{display:block;margin:12px auto 0;border:0;background:none;font:700 13px P;color:#5F636B;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .oc.g .nowb{color:#17834A}
 .nsr{display:flex;align-items:center;gap:8px;background:#F2EFE8;border-radius:14px;padding:0 12px;margin:4px 0 6px}.nsr svg{width:18px;height:18px;flex:none}.nsr input{flex:1;border:0;background:none;outline:0;font:500 15px P;padding:12px 0;min-width:0;color:#16181D}.nsr button{border:0;background:none;color:#8A8F98;font:700 14px P;cursor:pointer}
+.lgf{display:flex;gap:6px;overflow-x:auto;margin:2px -20px 6px;padding:0 20px;scrollbar-width:none}.lgf::-webkit-scrollbar{display:none}
+.lgf button{flex:none;border:0;border-radius:999px;background:#F2EFE8;padding:7px 12px;font:600 12.5px P;color:#16181D;white-space:nowrap;cursor:pointer}.lgf button.on{background:#16181D;color:#fff}
+.nmc.c2{gap:7px;font-size:13.5px}.nmc.c2 b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.nmc.c2 i{font-style:normal;color:#B9B3A6}.nmc.c2 em{margin-left:auto;padding-left:6px;white-space:nowrap}
 .nmc{display:flex;align-items:center;gap:8px;width:100%;border:0;background:#F2EFE8;border-radius:16px;padding:11px 12px;margin-bottom:7px;font:700 14px P;color:#16181D;cursor:pointer;text-align:left}.nmc span{flex:1;display:flex;flex-direction:column}.nmc small{font:500 11.5px P;color:#8A8F98}.nmc em{font-style:normal;font:600 12px P;color:#8A8F98}.nmc.on{background:#16181D;color:#fff}.nmc.on em,.nmc.on small{color:#B9B3A6}.nmc img{width:22px;height:22px}
 .nwh{font:800 16px G;margin:18px 0 2px}
 .pfl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.pfl button{border:0;border-radius:999px;padding:6px 11px;font:700 12px P;background:#F2EFE8;color:#16181D;cursor:pointer}.pfl button.on{background:#16181D;color:#fff}.pfl .ci{width:14px;height:14px}
@@ -522,15 +525,19 @@ function newDeal(to){ NW={combo:[],to:to&&to!=='me'?to:null,m:Object.keys(MT).fi
   if(!NW.pk){ const dn={lun:'Lundi',mar:'Mardi',mer:'Mercredi',jeu:'Jeudi',ven:'Vendredi',sam:'Samedi',dim:'Dimanche'}, cnt={}; S.deals.forEach(d=>{const k=d.combo?d.combo[0].m:d.m; cnt[k]=(cnt[k]||0)+1;});
    const q=(NW.q||'').trim().toLowerCase(); let ks=Object.keys(MT).filter(k=>MT[k].sp===NW.sp&&!MT[k].past);
    if(q) ks=Object.keys(MT).filter(k=>!MT[k].past).filter(k=>{const x=MT[k]; return (x.hn+' '+x.an+' '+[...(PL[x.h]||[]),...(PL[x.a]||[])].join(' ')).toLowerCase().includes(q);});
+   const LGO=['Ligue 1','Ligue 2','Ligue des champions','Ligue Europa','Coupe de France','Premier League','Liga','Serie A','Bundesliga','Top 14','Champions Cup','NBA'], lgo=l=>{const i=LGO.indexOf(l); return i<0?99:i;};
+   const comps=q?[]:[...new Set(ks.map(k=>MT[k].lg))].sort((a,b)=>lgo(a)-lgo(b)); if(NW.lgf&&!comps.includes(NW.lgf)) NW.lgf=null; if(NW.lgf) ks=ks.filter(k=>MT[k].lg===NW.lgf);
    const days=[...new Set(ks.map(k=>MT[k].w.split(' ')[0].replace('.','')))].sort((a,b)=>Math.min(...ks.filter(k=>MT[k].w.startsWith(a)).map(k=>MT[k].d))-Math.min(...ks.filter(k=>MT[k].w.startsWith(b)).map(k=>MT[k].d)));
    const cur=NW.combo.length&&!q?NW.m:null; if(cur) ks=ks.filter(k=>k!==cur);
    const top=Object.keys(cnt).filter(k=>ks.includes(k)).sort((a,b)=>cnt[b]-cnt[a])[0];
    sheet(`<div class="sh" style="margin-top:0">Proposer un deal</div><div class="ttlc">Choisis un match</div>
    ${NW.so?`<div class="nsr"><svg viewBox="0 0 24 24" fill="none" stroke="#8A8F98" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="nwq" placeholder="Une équipe, un joueur…" value="${(NW.q||'').replace(/"/g,'&quot;')}" autocomplete="off"><button data-a="nwsx">Annuler</button></div>`
    :`<div class="spr">${[['foot','⚽'],['rugby',RB],['basket','🏀'],['tennis','🎾']].map(([k,e])=>`<button class="${NW.sp===k?'on':''}" data-a="nwsp" data-v="${k}">${e}</button>`).join('')}<button class="sr" data-a="nwso" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="#16181D" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button></div>`}
+   ${!NW.so&&comps.length>1?`<div class="lgf">${['',...comps].map(l=>`<button class="${(NW.lgf||'')===l?'on':''}" data-a="nwlg" data-v="${l}">${l||'Tous'}</button>`).join('')}</div>`:''}
    ${NW.combo.length?`<div class="cbsum">Ton combiné : ${NW.combo.map(c=>`<b>${c.l}</b>`).join(' + ')} + …</div>`:''}
    ${cur?`<div class="cat">Même match</div><button class="nmc" data-a="nwpick" data-v="${cur}">${Ls(MT[cur].h)}${Ls(MT[cur].a)}<span>${MT[cur].hn} – ${MT[cur].an}<small>${MT[cur].lg}</small></span><em>${MT[cur].w.split(' ')[1]}</em></button>`:''}
-   ${days.map(dk=>`<div class="cat">${dn[dk]||dk}</div>`+ks.filter(k=>MT[k].w.startsWith(dk)).map(k=>`<button class="nmc" data-a="nwpick" data-v="${k}">${Ls(MT[k].h)}${Ls(MT[k].a)}<span>${MT[k].hn} – ${MT[k].an}<small>${MT[k].lg}</small></span><em>${MT[k].w.split(' ')[1]}</em></button>`).join('')).join('')||'<div class="empty">Aucun match trouvé</div>'}
+   ${days.map(dk=>{ const kd=ks.filter(k=>MT[k].w.startsWith(dk)), ls=[...new Set(kd.map(k=>MT[k].lg))].sort((a,b)=>lgo(a)-lgo(b));
+     return ls.map(l=>`<div class="cat">${l} · ${dn[dk]||dk}</div>`+kd.filter(k=>MT[k].lg===l).map(k=>`<button class="nmc c2" data-a="nwpick" data-v="${k}">${Ls(MT[k].h)}<b>${MT[k].hn}</b><i>–</i>${Ls(MT[k].a)}<b>${MT[k].an}</b><em>${MT[k].w.split(' ').slice(1).join(' ')}</em></button>`).join('')).join(''); }).join('')||'<div class="empty">Aucun match trouvé</div>'}
    ${top&&!q?`<div class="hot">🔥 ${MT[top].hn} – ${MT[top].an} : ${cnt[top]} deal${cnt[top]>1?'s':''} déjà proposé${cnt[top]>1?'s':''}</div>`:''}`); return; }
   const pos=Math.max(4,Math.min(96,(f.ratio)*45)); const cls=f.ratio<=1.15?'ok':f.ratio<=1.8?'mid':'ko';
   const txt={ok:'✓ Deal équitable : il a des chances d’être accepté',mid:'Un peu à ton avantage : il risque de ne pas prendre',ko:'Trop gonflé : personne ne l’acceptera. Baisse ce que tu veux ou monte ce que tu donnes.'}[cls];
@@ -698,7 +705,8 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='simacc'){ close(); setTimeout(()=>{ const b=document.createElement('button'); b.dataset.a='acc'; b.dataset.v=v; document.body.appendChild(b); b.click(); b.remove(); },250); }
  else if(a==='nwpick'){ const x=MT[v]; NW.m=v; NW.sp=x.sp; NW.lg=x.lg; NW.pl=null; NW.n=null; NW.t=TY_.dnb.sp.includes(x.sp)?'dnb':'win'; NW.pk=1; NW.so=0; NW.q=''; NW.draw(); $('#sheet').scrollTop=0; }
  else if(a==='nwpk'){ NW.pk=0; NW.draw(); $('#sheet').scrollTop=0; }
- else if(a==='nwsp'){ NW.sp=v; NW.draw(); }
+ else if(a==='nwsp'){ NW.sp=v; NW.lgf=null; NW.draw(); }
+ else if(a==='nwlg'){ NW.lgf=v||null; NW.draw(); }
  else if(a==='nwso'){ NW.so=1; NW.draw(); setTimeout(()=>{const q=$('#nwq'); q&&q.focus();},50); }
  else if(a==='nwsx'){ NW.so=0; NW.q=''; NW.draw(); }
  else if(a==='pubsel'){ PUB.sel[v]=!PUB.sel[v]; const sc=$('#sheet').scrollTop; pubDraw(); $('#sheet').scrollTop=sc; }
@@ -709,7 +717,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207212305'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207214114'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
