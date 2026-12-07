@@ -1261,13 +1261,16 @@ function ruleLine(c){ const lg=c.lg, pz=prizeOf(lg), win=pz?`remporte <b>${esc(p
   if(c.grill) return `${grillN(lg,null)||5} paris par journée, classés du plus sûr au moins sûr. Le premier à ${c.N} pts ${win}`;
   if(c.points) return `Une équipe par journée, ses points sont les tiens. Le premier à ${c.N} pts ${win}`;
   return `Une équipe par journée. Si elle ne gagne pas, tu sors. Le dernier en vie ${win}`; }
+// Ligue Carrot à mettre en avant : celle dont je suis membre, sinon une ligue publique
+function carrotLg(all){ return all.filter(c=>c.lg.scoring==='carrot'&&c.status!=='finished').sort((a,b)=>isMember(b.lg.id)-isMember(a.lg.id)||(!!a.lg.private)-(!!b.lg.private)).find(c=>isMember(c.lg.id)||!c.lg.private); }
+const carrotBtn=all=>{ const c=carrotLg(all); return c?`<button class="nc-join nc-carrot" data-a="open" data-v="${c.lg.id}"><img src="carrot/carrot.png" alt="">${isMember(c.lg.id)?'Ma ligue CARROT':'Rejoins la ligue CARROT'}</button>`:''; };
 function homeHero(all){
   const feat=all.filter(c=>c.grill&&/ligue\s*1/i.test(c.lg.name)&&c.status!=='finished'&&(c.status==='upcoming'||isMember(c.lg.id)||lateJoin(c)));
   const isCr=c=>c.lg.scoring==='carrot';
   const up=[...feat, ...[...all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt)), ...all.filter(c=>lateJoin(c)&&!isMember(c.lg.id))].filter(c=>!feat.includes(c))].filter(c=>!isCr(c));
   const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   // Carrot : une slide dédiée en tête (ligue dont je suis membre, sinon une ligue publique)
-  const cr=all.filter(c=>isCr(c)&&c.status!=='finished').sort((a,b)=>isMember(b.lg.id)-isMember(a.lg.id)||(!!a.lg.private)-(!!b.lg.private)).find(c=>isMember(c.lg.id)||!c.lg.private);
+  const cr=carrotLg(all);
   const CI='<img src="carrot/carrot.png" alt="">';
   const crSl=cr?`<div class="h2-sl crs"><div class="h2-cv" data-a="open" data-v="${cr.lg.id}"><div class="crs-bg"><img class="crs-s" src="carrot/carrot.png" alt="" style="left:18px;top:62px;--r:25deg"><img class="crs-s" src="carrot/carrot.png" alt="" style="right:20px;top:72px;width:40px;--r:-40deg"><img class="crs-s" src="carrot/carrot.png" alt="" style="left:24px;top:272px;width:34px;--r:60deg"><img class="crs-s" src="carrot/carrot.png" alt="" style="right:28px;top:282px;width:40px;--r:10deg"><div class="crs-card"><div class="crs-hd"><img class="crs-av" src="${DEFAULT_AVATAR}" alt=""><span><b>Manu</b> te propose</span><span class="crs-m"><img src="data/logos/soccer_160.png" alt=""><img src="data/logos/soccer_7868.png" alt=""></span></div><div class="crs-g">Il te donne 4 ${CI} si le PSG ne gagne pas</div><div class="crs-r">Tu lui donnes 1 ${CI} si le PSG gagne</div><div class="crs-bt"><span class="y">J’accepte</span><span>Négocier</span></div></div></div></div><div class="h2-sh"></div><div class="h2-sb e1">
       <span class="h2-nl">Nouveau jeu</span>
@@ -1479,9 +1482,9 @@ ${fmt==='grill'?`    <div class="sl slide "><div class="sl-ph"><div class="il il
   }
   list.forEach(c=>{ h+=leagueCardNew(c); });
   h+=`<button class="nc-join" data-a="joinCode">${I.key} Rejoindre une ligue privée avec un code</button>`;
-  h+=`<button class="nc-join nc-create" data-a="tab" data-v="admin">${I.plus} Créer une ligue et invite tes amis</button>`;
+  h+=`<button class="nc-join nc-create" data-a="tab" data-v="admin">${I.plus} Créer une ligue et invite tes amis</button>`+carrotBtn(all);
   const showList=S.guest||!myL.length;
-  const joinB=`<button class="nc-join" data-a="joinCode">${I.key} Rejoindre une ligue privée avec un code</button><button class="nc-join nc-create" data-a="tab" data-v="admin">${I.plus} Créer une ligue et invite tes amis</button>`;
+  const joinB=`<button class="nc-join" data-a="joinCode">${I.key} Rejoindre une ligue privée avec un code</button><button class="nc-join nc-create" data-a="tab" data-v="admin">${I.plus} Créer une ligue et invite tes amis</button>`+carrotBtn(all);
   const hero=homeHero(all); S._hasHero=!!hero;
   return `<div class="h2 ${hero?'has-hero':''}">`+homeBar()+hero+`<div class="h2-bands">`+installBand()+notifBand()+`</div>`+homeMine(myL,todo)+homeMatches(myL)+homeRanks(myL)+(showList?h:`<div class="h2-join">${joinB}</div>`)+`<div class="h2-how">${howH}</div></div>`;
 }

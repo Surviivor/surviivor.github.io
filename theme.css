@@ -2004,3 +2004,4 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .crs-bt{display:flex;gap:6px;margin-top:10px}.crs-bt span{border-radius:999px;padding:7px 13px;font:700 12px var(--title);background:#F2EFE8;color:#16181D}.crs-bt .y{background:#F6C343}
 .crs-sub{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:500 15px var(--bold);color:rgba(255,255,255,.92)}
 .h2-cv .crs-hd img.crs-av{position:static;width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.nc-join.nc-carrot{margin-top:10px;background:#F07A2A;color:#fff;border-color:#F07A2A}.nc-join.nc-carrot img{width:22px;height:22px;object-fit:contain}
