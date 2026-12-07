@@ -134,7 +134,7 @@ const _obs=new MutationObserver(ms=>{ ms.forEach(m=>m.addedNodes.forEach(nd=>{ i
 document.addEventListener('DOMContentLoaded',()=>{});
 const stripPrefix = n => String(n||'').replace(/^\s*(survivor|one\s*shot|race|merguez|grill|carrot)\s*(x\b)?\s*/i,'').trim();
 const fmtBrand = f => f==='points' ? 'oneshot' : 'survivor';
-const fullName = (rest, f) => (f==='points'?'Race X ':f==='grill'?'Grill X ':f==='carrot'?'Carrot X ':f==='merguez'?'Merguez X ':'Survivor X ')+stripPrefix(rest);
+const fullName = (rest, f) => { const b=f==='points'?'Race':f==='grill'?'Grill':f==='carrot'?'Carrot':f==='merguez'?'Merguez':'Survivor', r=stripPrefix(rest); return r?b+' X '+r:b; };
 const splitBrand = name => { const m=String(name||'').match(/^\s*(survivor|one\s*shot|race|merguez|grill|carrot)\b\s*(.*)$/i); return m?{k:brandOf(m[1]), rest:m[2]}:null; };
 const XI = () => `<img class="xm" src="img/x.png" data-fb="X" alt="X">`;
 const xify = h => { const m=String(h).match(/^\s*x(\s+|$)(.*)$/i); return m ? `${XI()}<span>${m[2]}</span>` : h; };
@@ -866,7 +866,7 @@ const A = {
   createLeague(){
     const g=id=>document.getElementById(id);
     const rest=stripPrefix(g('nl-name').value), mz=cat(S.view.newCat).mode==='pick'&&S.view.newFmt!=='points'&&!!S.view.newMerguez, name=fullName(rest, (cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='carrot')?'carrot':(cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='points')?'points':(cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='grill')?'grill':mz?'merguez':'survivor'), d=(g('nl-date')||{}).value, h=(g('nl-time')||{}).value||'20:00';
-    if(rest.length<2) return toast('Complète le nom de la ligue.',true);
+    if(rest.length<2 && !(rest==='' && cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='carrot')) return toast('Complète le nom de la ligue.',true);
     if(!d && !(cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='carrot')) return toast('Choisis la date de fin des inscriptions.',true);
     if(!S.isOwner && S.leagues[S.me]) return toast('Tu as déjà créé ta ligue.',true);
     if(guard()) return;
@@ -1233,7 +1233,7 @@ function dashCard(myL, todo){
 // ================================================================ Nouvelle page d'accueil (déc. 2026)
 const HCHV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 const modeOf = c => c.grill?'grill':c.points?'oneshot':'survivor';
-function h2Title(lg, white){ const n=String(lg.name||''), sb=splitBrand(n); if(!sb) return `<div class="ltitle"><span class="rest">${esc(n)}</span></div>`; return `<div class="ltitle">${WM(sb.k,white)}<img class="wm x" src="img/x${white?'-white':''}.png" alt="x"><span class="rest">${esc(stripPrefix(n))}</span></div>`; }
+function h2Title(lg, white){ const n=String(lg.name||''), sb=splitBrand(n); if(!sb) return `<div class="ltitle"><span class="rest">${esc(n)}</span></div>`; return `<div class="ltitle">${WM(sb.k,white)}${stripPrefix(n)?`<img class="wm x" src="img/x${white?'-white':''}.png" alt="x"><span class="rest">${esc(stripPrefix(n))}</span>`:''}</div>`; }
 const whiteTitle = name => h2Title({name}, true);
 const ordS = n => n===1?'er':'e';
 function kickText(ms){ const d=ms-now(); if(d<=0) return 'imminent'; const m=Math.floor(d/6e4), h=Math.floor(m/60), j=Math.floor(h/24);
@@ -2455,7 +2455,7 @@ function viewAdmin(){
     const k=S.view.newCat, cc=cat(k);
     const ncOpen=!owner||!!S.open.newL;
     h+=`<div class="card nl-card ${ncOpen?'open':''}">${owner?`<button class="nl-tg" data-a="toggle" data-v="newL"><span class="ctitle">Créer une ligue</span>${I.chev}</button>`:`<div class="ctitle" style="margin-bottom:18px">Créer une ligue</div>`}${ncOpen?`<div class="nl-b">
-      <label class="f">Nom</label>${pfxInput('nl-name','','','Ligue des potes', (cc.mode==='pick'&&S.view.newFmt==='carrot')?'carrot':(cc.mode==='pick'&&S.view.newFmt==='points')?'oneshot':(cc.mode==='pick'&&S.view.newFmt==='grill')?'grill':(cc.mode==='pick'&&S.view.newMerguez)?'merguez':'survivor')}
+      <label class="f">Nom</label>${pfxInput('nl-name','','',(cc.mode==='pick'&&S.view.newFmt==='carrot')?'Facultatif':'Ligue des potes', (cc.mode==='pick'&&S.view.newFmt==='carrot')?'carrot':(cc.mode==='pick'&&S.view.newFmt==='points')?'oneshot':(cc.mode==='pick'&&S.view.newFmt==='grill')?'grill':(cc.mode==='pick'&&S.view.newMerguez)?'merguez':'survivor')}
       <label class="f fbig">Catégories</label><div class="chips in">${Object.entries(CATS).filter(([kk])=>!HIDDEN_CATS.includes(kk)).map(([kk,v])=>`<button class="chip ${kk===k?'on':''}" data-a="newCat" data-v="${kk}">${esc(v.label)}</button>`).join('')}</div>
       <div class="help" style="margin:0">${cc.mode==='pick'&&S.view.newFmt==='carrot'?'Les deals se font sur les matchs de cette catégorie.':cc.mode==='pick'&&S.view.newFmt==='grill'?'Chaque joueur fait sa grille de pronos à chaque journée.':cc.mode==='pick'?`Chaque joueur choisit UN seul match par journée et parie dessus. Interdit de reprendre une équipe déjà jouée.${cc.draw&&S.view.newFmt!=='points'&&!S.view.newMerguez?' Le match nul peut être parié.':''}`:'Chaque question oppose 2 options : ceux qui votent comme la minorité sont éliminés.'}</div>
       ${cc.mode==='pick'?fmtBlock(S.view.newFmt,'newFmt',null,POINTS_N,false,{gN:S.view.g_gN,target:S.view.g_target,gDraw:S.view.g_gDraw,gRep:S.view.g_gRep}):''}
