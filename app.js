@@ -818,6 +818,9 @@ const A = {
     writeMe({picks:{[lid]:{[rk]:{m:mk||null,p,m2:null,p2:null,j:false,at}}}}).then(()=>toast(cur?'Choix modifié !':'Choix enregistré !'));
   },
   toggle(v){ S.open[v]=!S.open[v]; render(); },
+  hideL(v){ const [ids,on]=v.split('|'), cur={...((S.players[S.me]||{}).hiddenL||{})}; ids.split(',').forEach(id=>{ cur[id]=on==='1'; });
+    writeMe({hiddenL:cur}); toast(on==='1'?(ids.includes(',')?'Ligues retirées de tes classements.':'Ligue retirée de tes classements.'):'Ligue réaffichée.'); },
+  showHid(){ S.view.showHid=!S.view.showHid; render(); },
   fvc(v){ S.view.fvc=v; render(); },
   rewardOn(v){ if(!S.isOwner) return; writeLeague(v,{rewardedAt:new Date().toISOString()}).then(()=>toast('Gagnant marqué comme récompensé.')); },
   rewardOff(v){ if(!S.isOwner) return; writeLeague(v,{rewardedAt:null}).then(()=>toast('Marquage annulé.')); },
@@ -1384,7 +1387,7 @@ function homeMatches(myL){
   const row=o=>{ const {m,lg}=o, sc=o.kind!=='up'&&o.hs!=null;
     const tm=o.kind==='live'?`<span class="h2-live">● LIVE</span>`:o.kind==='done'?`<b class="${o.ok===false?'ko':'ok'}">${o.ok===false?'✕':'✓'}</b><small>${day(o.kt)}</small>`:`<b>${new Date(o.kt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</b><small>${day(o.kt)}</small>`;
     const team=(sd,me,g)=>`<span class="${me?'me':''}"><em>${sc?g:''}</em>${logoTag(sd,'h2-lg')||'<i class="h2-lg"></i>'}<span class="h2-tn">${esc(shortName(lg,m,sd))}</span>${me?'<i class="h2-dot"></i>':''}</span>`;
-    const gb=o.items.map(it=>`<span class="h2-gc" data-a="open" data-v="${it.lid}" title="${esc(it.name)}"><span class="h2-p ${it.pill[0]}">${it.pill[1]}</span><span class="h2-md">${WM(it.md)}</span></span>`).join('');
+    const gb=o.items.map(it=>`<span class="h2-gc" data-a="open" data-v="${it.lid}" title="${esc(it.name)}"><span class="h2-p ${it.pill[0]}">${it.pill[1]}${it.md==='carrot'&&/[+−]?\d/.test(it.pill[1])&&!/duel|offre|régler/.test(it.pill[1])?'<img class="h2-pci" src="carrot/carrot.png" alt="">':''}</span><span class="h2-md">${WM(it.md)}</span></span>`).join('');
     return `<div class="h2-mr ${o.kind}"><div class="h2-tm">${tm}</div><div class="h2-tms">${team(m.h,o.side==='H',o.hs)}${team(m.a,o.side==='A',o.as)}</div><div class="h2-gbw ${o.items.length>2?'more':''}"><div class="h2-gb">${gb}</div>${o.items.length>2?`<button class="h2-gba" aria-label="Voir les autres ligues" onclick="const g=this.previousElementSibling;g.scrollBy({left:g.scrollLeft+g.clientWidth>=g.scrollWidth-4?-g.scrollWidth:70,behavior:'smooth'})">${HCHV}</button>`:''}</div></div>`; };
   const done=rows.filter(x=>x.kind==='done').sort((a,b)=>b.kt-a.kt), live=rows.filter(x=>x.kind==='live').sort((a,b)=>a.kt-b.kt), up=rows.filter(x=>x.kind==='up').sort((a,b)=>a.kt-b.kt);
   const grp=(l,lab)=>l.length?`<div class="h2-dh">${lab}</div>`+l.map(row).join(''):'';
@@ -1422,9 +1425,12 @@ function carrotBal(lid){
   return null; }
 function homeRanks(myL){
   if(S.guest) return '';
-  const L=myL.filter(c=>c.status!=='upcoming' && !(c.status==='finished' && now()-t(c.lg.startAt)>60*864e5));
-  if(!L.length) return '';
+  const HID=(S.players[S.me]||{}).hiddenL||{};
   const isOut=c=>!c.points&&c.lg.scoring!=='carrot'&&!c.alive.includes(S.me);
+  const canHide=c=>isOut(c)||c.status==='finished';
+  const L0=myL.filter(c=>c.status!=='upcoming' && !(c.status==='finished' && now()-t(c.lg.startAt)>60*864e5));
+  const hid=L0.filter(c=>HID[c.lg.id]), L=S.view.showHid?L0:L0.filter(c=>!HID[c.lg.id]);
+  if(!L.length&&!hid.length) return '';
   L.sort((x,y)=>isOut(x)-isOut(y));
   const row=c=>{ const lg=c.lg, key='hr'+lg.id, open=!!S.open[key], out=!c.points&&lg.scoring!=='carrot'&&!c.alive.includes(S.me);
     let right, line, body;
@@ -1443,8 +1449,11 @@ function homeRanks(myL){
       line=`<div class="h2-trk h2sv">${order.slice(0,24).map(u=>`<i class="${an.includes(u)?'a':''}"></i>`).join('')}</div><span class="h2-lbl"><b>${a}</b> / ${n} en vie</span>`;
       body=`<div class="h2-svs">${an.slice(0,16).map(u=>avatarOf(u)).join('')}</div>`; }
     return `<div class="h2-clr ${out?'out':''} ${open?'open':''}"><button class="h2-clh" data-a="toggle" data-v="${key}"><span class="h2-r1"><span class="h2-cn">${h2Title(lg,false)}</span>${lotOf(lg)&&!out?`<span class="h2-lot">${CROWN_S}${esc(lotOf(lg))}</span>`:''}<span class="h2-rr">${right}<span class="h2-chv">${HCHV}</span></span></span><span class="h2-l2">${line}</span></button>
-      ${open?`<div class="h2-clb">${body}<button class="h2-full" data-a="open" data-v="${lg.id}">Classement complet →</button></div>`:''}</div>`; };
-  return `<div class="h2-sec"><b>Mes classements</b></div><div class="h2-cl">${L.map(row).join('')}</div>`;
+      ${open?`<div class="h2-clb">${body}<button class="h2-full" data-a="open" data-v="${lg.id}">Classement complet →</button>${HID[lg.id]?`<button class="h2-hid" data-a="hideL" data-v="${lg.id}|0">Réafficher dans mes classements</button>`:canHide(c)?`<button class="h2-hid" data-a="hideL" data-v="${lg.id}|1">Retirer de mes classements</button>`:''}</div>`:''}</div>`; };
+  const todo=L.filter(c=>canHide(c)&&!HID[c.lg.id]);
+  const foot=(todo.length?`<button class="h2-hidall" data-a="hideL" data-v="${todo.map(c=>c.lg.id).join(',')}|1">Retirer ${todo.length>1?`les ${todo.length} ligues terminées ou perdues`:'la ligue terminée ou perdue'}</button>`:'')
+    +(hid.length?`<button class="h2-hidall" data-a="showHid">${S.view.showHid?'Cacher':'Afficher'} les ligues retirées (${hid.length})</button>`:'');
+  return `<div class="h2-sec"><b>Mes classements</b></div>${L.length?`<div class="h2-cl">${L.map(row).join('')}</div>`:''}${foot?`<div class="h2-hidf">${foot}</div>`:''}`;
 }
 // --- Les favoris de la journée : équipes les plus jouées par tous les joueurs, par championnat (journée close)
 function homeFav(){
