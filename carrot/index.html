@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207162440"></script>
+<script src="../firebase-config.js?v=20261207162605"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207162440"></script>
+<script type="module" src="fb.js?v=20261207162605"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -363,7 +363,7 @@ function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${
  if(d.state==='live'&&d.buyIn) extra=`<div class="buy"><span><b>${P[d.u].n}</b> te donne <b>${d.buyIn} 🥕</b> pour annuler le duel</span><button data-a="buyok" data-v="${d.id}">Accepter</button><button class="n" data-a="buyno" data-v="${d.id}">Non</button></div>`;
  else if(d.state==='live'&&d.buySent) extra=`<div class="tagw">⏳ Rachat proposé : tu donnes ${d.buySent} 🥕 pour annuler · en attente de ${P[d.u].n}</div>`;
  else if(d.state==='live') extra=`<div class="ac"><button data-a="buy" data-v="${d.id}">💸 Proposer un rachat</button></div>`;
- else if(d.state==='wait'&&window.__OWNER) extra=`<div class="ac"><button data-a="settle" data-v="${d.id}">Régler (admin)</button></div>`;
+ else if(d.state==='wait') extra='';
  else if(0) extra=`<div class="buy" style="background:#FBF3DA;color:#16181D"><span><b>${P[d.u].n}</b> a mordu à ton deal. Tu le reproposes à d’autres ?</span><button data-a="repro" data-v="${d.id}">↻ Reproposer</button></div>`;
  return `<div class="card du">${d.combo?comboHdr(d).replace('</div>',st+'</div>').replace(/<small>[^<]*<\/small>/,''):`<div class="h1r">${L(m.h)}${m.hn} – ${m.an}${L(m.a)}${st}</div>`}
  <div class="who">${avF(d.u,22)}<p class="ph">Contre <button class="nm" data-a="prof" data-v="${d.u}">${P[d.u].n}</button></p></div>
