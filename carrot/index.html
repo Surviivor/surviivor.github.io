@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207155646"></script>
+<script src="../firebase-config.js?v=20261207160338"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207155646"></script>
+<script type="module" src="fb.js?v=20261207160338"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -361,7 +361,7 @@ function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${
  if(d.state==='live'&&d.buyIn) extra=`<div class="buy"><span><b>${P[d.u].n}</b> te donne <b>${d.buyIn} 🥕</b> pour annuler le duel</span><button data-a="buyok" data-v="${d.id}">Accepter</button><button class="n" data-a="buyno" data-v="${d.id}">Non</button></div>`;
  else if(d.state==='live'&&d.buySent) extra=`<div class="tagw">⏳ Rachat proposé : tu donnes ${d.buySent} 🥕 pour annuler · en attente de ${P[d.u].n}</div>`;
  else if(d.state==='live') extra=`<div class="ac"><button data-a="buy" data-v="${d.id}">💸 Proposer un rachat</button></div>`;
- else if(d.state==='wait') extra=`<div class="ac"><button data-a="settle" data-v="${d.id}">Régler le duel</button></div>`;
+ else if(d.state==='wait'&&window.__OWNER) extra=`<div class="ac"><button data-a="settle" data-v="${d.id}">Régler (admin)</button></div>`;
  else if(0) extra=`<div class="buy" style="background:#FBF3DA;color:#16181D"><span><b>${P[d.u].n}</b> a mordu à ton deal. Tu le reproposes à d’autres ?</span><button data-a="repro" data-v="${d.id}">↻ Reproposer</button></div>`;
  return `<div class="card du">${d.combo?comboHdr(d).replace('</div>',st+'</div>').replace(/<small>[^<]*<\/small>/,''):`<div class="h1r">${L(m.h)}${m.hn} – ${m.an}${L(m.a)}${st}</div>`}
  <div class="who">${avF(d.u,22)}<p class="ph">Contre <button class="nm" data-a="prof" data-v="${d.u}">${P[d.u].n}</button></p></div>
@@ -388,7 +388,7 @@ function render(){
   <div class="secT"><b>Deals proposés</b><button class="new" data-a="new">＋ Proposer un deal</button></div>`;
   const v=vis(), vf=v.filter(d=>S.friends[d.u]), vo=v.filter(d=>!S.friends[d.u]);
   if(!v.length) h+=`<div class="card empty">Aucun deal pour ce filtre.</div>`;
-  if(vf.length) h+=`<div class="grp">👯 De tes potes</div>`+vf.map(dealCard).join('')+(vo.length?`<div class="grp" style="margin-top:14px">Les autres</div>`:'');
+  if(vf.length) h+=`<div class="grp">👯 Par tes potes</div>`+vf.map(dealCard).join('')+(vo.length?`<div class="grp" style="margin-top:14px">Les autres</div>`:'');
   h+=vo.map(dealCard).join('');
   h+=`<div class="mk-end"><button class="new" data-a="new">＋ Proposer un deal</button></div>`;
  } else if(S.tab==='du'){
@@ -532,7 +532,7 @@ function newDeal(to){ NW={combo:[],to:to&&to!=='me'?to:null,m:Object.keys(MT).fi
   const opp=sim.filter(x=>x.same), sm=sim.filter(x=>!x.same);
   const simH=sim.length&&!NW.to?(opp.length?(()=>{const d=opp[0].d;return `<div class="opq"><div class="opq-t">💡 ${P[d.u].n} propose déjà l’inverse</div><div class="opq-s">Accepte son deal : pas besoin d’attendre un preneur, et pas de risque qu’il expire sans preneur.</div><div class="opq-c"><div class="dh">${av(d.u,26)}<span class="dh-t"><b>${P[d.u].n}</b> te propose</span><span class="dh-m">${MT[d.m].hn} – ${MT[d.m].an}</span></div>${ocRow(d,'g','g',d.win,VG(d.u))+ocRow(d,'b','r',d.lose,VL(d.u))}</div><div class="opq-b"><button class="y" data-a="simacc" data-v="${d.id}">J’accepte son deal</button><button data-a="simgo" data-v="${d.id}">Voir</button></div></div>`})():'')+(sm.length?`<div class="sim">${sm.map(({d})=>`<div class="row">${av(d.u,24)}<span><b>${P[d.u].n}</b> fait déjà le même pari que toi</span></div>`).join('')}</div>`:''):'';
   sheet(`<div class="sh" style="margin-top:0">Proposer un deal</div>
-  <div class="pkh">${Ls(m.h)}${Ls(m.a)}<span>${m.hn} – ${m.an}<small>${m.w}</small></span><button data-a="nwpk" data-v="0" aria-label="Changer de match">✕</button></div>${['Résultat','Buts','Points','Essais','Sets','Service','Joueurs','Fun'].filter(c=>Object.values(TY).some(v=>v.c===c&&v.sp.includes(m.sp)&&(!v.pl||(PL[m.h]||[]).length))).map(c=>`<div class="cat">${c}</div><div class="opts">${Object.entries(TY).filter(([k,v])=>v.c===c&&v.sp.includes(m.sp)&&(!v.pl||(PL[m.h]||[]).length)).map(([k,v])=>`<button class="${NW.t===k?'on':''}" data-a="nw" data-v="t|${k}">${v.n}</button>${NW.t===k&&v.side&&!v.num?`<span class="tmg">${['h','a'].map(sd=>{const bad=clash({...cand(),side:sd}); return `<button class="${NW.side===sd?'on':''} ${bad?'dis':''}" ${bad?`data-a="clash" data-v="${sd}"`:`data-a="nw" data-v="side|${sd}"`}>${Ls(sd==='h'?m.h:m.a)}${sd==='h'?m.hn:m.an}</button>`}).join('')}</span>`:''}${NW.t===k&&(v.num||v.pl)?`<div class="det">${TY[NW.t].num&&!TY[NW.t].sl?(()=>{const n=NW.n??TY[NW.t].num[2], f=THR[NW.t]||['','',0]; if(TY[NW.t].side){ const u=NW.t==='ecr'||NW.t==='pts'?'pts':'buts'; return `<div class="one"><span class="oneT">${['h','a'].map(sd=>`<button class="${NW.side===sd?'on':''}" data-a="nw" data-v="side|${sd}" aria-label="${sd==='h'?m.hn:m.an}">${Ls(sd==='h'?m.h:m.a)}</button>`).join('')}</span><span class="oneL">gagne de</span><span class="oneS"><button data-a="nw" data-v="n|-1">−</button><b>${n}</b><button data-a="nw" data-v="n|1">+</button></span><span class="oneL">${u} ou +</span></div>`; }
+  <div class="pkh">${Ls(m.h)}${Ls(m.a)}<span>${m.hn} – ${m.an}<small>${m.w}</small></span><button data-a="nwpk" data-v="0" aria-label="Changer de match">✕</button></div>${['Résultat','Buts','Points','Essais','Sets','Service','Joueurs','Fun'].filter(c=>Object.entries(TY).some(([k,v])=>v.c===c&&v.sp.includes(m.sp)&&(!v.pl||(PL[m.h]||[]).length)&&!((k,sp)=>['ssc','top','ppts','tdbl','tri','trp','b4'].includes(k)||(k==='ht'&&sp!=='foot'))(k,m.sp))).map(c=>`<div class="cat">${c}</div><div class="opts">${Object.entries(TY).filter(([k,v])=>v.c===c&&v.sp.includes(m.sp)&&(!v.pl||(PL[m.h]||[]).length)&&!((k,sp)=>['ssc','top','ppts','tdbl','tri','trp','b4'].includes(k)||(k==='ht'&&sp!=='foot'))(k,m.sp)).map(([k,v])=>`<button class="${NW.t===k?'on':''}" data-a="nw" data-v="t|${k}">${v.n}</button>${NW.t===k&&v.side&&!v.num?`<span class="tmg">${['h','a'].map(sd=>{const bad=clash({...cand(),side:sd}); return `<button class="${NW.side===sd?'on':''} ${bad?'dis':''}" ${bad?`data-a="clash" data-v="${sd}"`:`data-a="nw" data-v="side|${sd}"`}>${Ls(sd==='h'?m.h:m.a)}${sd==='h'?m.hn:m.an}</button>`}).join('')}</span>`:''}${NW.t===k&&(v.num||v.pl)?`<div class="det">${TY[NW.t].num&&!TY[NW.t].sl?(()=>{const n=NW.n??TY[NW.t].num[2], f=THR[NW.t]||['','',0]; if(TY[NW.t].side){ const u=NW.t==='ecr'||NW.t==='pts'?'pts':'buts'; return `<div class="one"><span class="oneT">${['h','a'].map(sd=>`<button class="${NW.side===sd?'on':''}" data-a="nw" data-v="side|${sd}" aria-label="${sd==='h'?m.hn:m.an}">${Ls(sd==='h'?m.h:m.a)}</button>`).join('')}</span><span class="oneL">gagne de</span><span class="oneS"><button data-a="nw" data-v="n|-1">−</button><b>${n}</b><button data-a="nw" data-v="n|1">+</button></span><span class="oneL">${u} ou +</span></div>`; }
   return `<div class="thr"><span>${f[0]}</span><button data-a="nw" data-v="n|-1">−</button><b>${n}${f[2]?',5':''}</b><button data-a="nw" data-v="n|1">+</button><span>${f[1]}</span></div>`})():''}
   ${TY[NW.t].pl?`<div class="hint" style="margin:12px 0 6px">Le joueur</div>${[m.h,m.a].map(t=>{const L_=PL[t]||[]; const cur=NW.pl||PL[m.h][0]; const sh=NW.plAll?L_:L_.slice(0,3); if(!NW.plAll&&L_.indexOf(cur)>2&&!sh.includes(cur)) sh.push(cur); return `<div class="opts">${sh.map(p=>`<button class="${cur===p?'on':''}" data-a="nw" data-v="pl|${p}">${Ls(t)}${p}</button>`).join('')}</div>`}).join('')}${[m.h,m.a].some(t=>(PL[t]||[]).length>3)?`<button class="more" data-a="nw" data-v="plAll|${NW.plAll?'':'1'}">${NW.plAll?'Voir moins':'＋ Voir plus de joueurs'}</button>`:''}`:''}${TY[NW.t].sl?(()=>{const n=NW.n??TY[NW.t].num[2]; return `<div class="hint" style="margin:12px 0 4px">Nombre de buts</div><div class="gsl"><b id="gslv">${GL(n)}</b><input type="range" id="nwsl" min="0" max="3" step="1" value="${n}"><div class="gsl-t"><span>0</span><span>1</span><span>2</span><span>3</span></div></div>`})():''}
 </div>`:''}`).join('')}</div>`).join('')}
@@ -730,15 +730,15 @@ function sync(){
  // duels du point de vue de chacun
  const mine=[], past=[]; MOV=[];
  duels.forEach(d=>{ const iamA=d.a===MYID, iamB=d.b===MYID, oth=iamA?d.b:d.a; const snap=MT[d.m]?{}:{};
-  const sc=(d.score||'').replace(/\s*-\s*/,' – '); const won=d.res?(d.res==='g'?d.a:d.b):null;
-  if(d.res){ const wk=K(won), lk=K(won===d.a?d.b:d.a), amt=d.res==='g'?d.want:d.give;
+  const sc=(d.score||'').replace(/\s*-\s*/,' – '); const won=d.res==='g'?d.a:d.res==='b'?d.b:null;
+  if(won){ const wk=K(won), lk=K(won===d.a?d.b:d.a), amt=d.res==='g'?d.want:d.give;
    past.push({id:'p'+d.id,a:K(d.a),b:K(d.b),m:d.m,t:escH(G(d.cg)[1]),win:amt,w:won===d.a?'a':'b'});
    P[wk]&&P[wk].h.push([lk,`${MT[d.m].hn} – ${MT[d.m].an}`,amt]); P[lk]&&P[lk].h.push([wk,`${MT[d.m].hn} – ${MT[d.m].an}`,-amt]); }
   if(!iamA&&!iamB) return;
-  const st=d.res?((d.res==='g')===iamA?'won':'lost'):'wait';
+  const st=d.res==='x'?'off':d.res?((d.res==='g')===iamA?'won':'lost'):'wait';
   const x={id:d.id,m:d.m,u:K(oth),g:iamA?G(d.cg):G(d.cb),b:iamA?G(d.cb):G(d.cg),win:iamA?d.want:d.give,lose:iamA?d.give:d.want,state:st,score:sc,combo:d.combo||null,cv:d.combo&&iamB?1:0,mine:iamA?1:0};
-  mine.push(x); const ok=P[x.u]; if(ok&&d.res){ if(st==='won'){ ok.vs[1]++; } else ok.vs[0]++; }
-  if(d.res) MOV.push([x.u,(st==='won'?'Gagné':'Perdu')+' contre '+P[x.u].n,`${MT[d.m].hn} – ${MT[d.m].an}${sc?' · '+sc:''}`,st==='won'?x.win:-x.lose]); });
+  mine.push(x); const ok=P[x.u]; if(ok&&won){ if(st==='won'){ ok.vs[1]++; } else ok.vs[0]++; }
+  if(won) MOV.push([x.u,(st==='won'?'Gagné':'Perdu')+' contre '+P[x.u].n,`${MT[d.m].hn} – ${MT[d.m].an}${sc?' · '+sc:''}`,st==='won'?x.win:-x.lose]); });
  MOV=MOV.slice(0,6); S.duels=mine; S.past=past;
  // deals ouverts
  const open=Object.entries(RD.deals).map(([id,d])=>({id,...d})).filter(d=>d.st==='open'&&(!MT[d.m]||MT[d.m].d>now)).sort((a,b)=>(b.at||0)-(a.at||0));
@@ -759,7 +759,8 @@ function buildNotifs(open,duels,negsOn){ const out=[], sn=seen(), nm=u=>P[K(u)]?
  const add=(g,u,t,at)=>{ if(at) out.push({g,u:u&&P[K(u)]?K(u):null,ic:'🥕',t,w:ago(at),n:at>sn?1:0,at}); };
  duels.forEach(d=>{
   if(d.a===MYID) add('Tes deals',d.b,`<b>${nm(d.b)}</b> a accepté ton deal ${d.combo?'combiné':mt(d.m)}`,d.at);
-  if(d.res&&(d.a===MYID||d.b===MYID)&&d.settledBy!==MYID){ const iamA=d.a===MYID, won=(d.res==='g')===iamA, amt=d.res==='g'?d.want:d.give, oth=iamA?d.b:d.a;
+  if(d.res==='x'&&(d.a===MYID||d.b===MYID)) add('Tes duels',d.a===MYID?d.b:d.a,`Duel annulé contre <b>${nm(d.a===MYID?d.b:d.a)}</b> : match reporté ou annulé`,d.settledAt);
+  if((d.res==='g'||d.res==='b')&&(d.a===MYID||d.b===MYID)&&d.settledBy!==MYID){ const iamA=d.a===MYID, won=(d.res==='g')===iamA, amt=d.res==='g'?d.want:d.give, oth=iamA?d.b:d.a;
    add('Tes duels',oth,won?`Duel gagné contre <b>${nm(oth)}</b> : +${amt} 🥕`:`Duel perdu contre <b>${nm(oth)}</b> : −${amt} 🥕`,d.settledAt); } });
  open.forEach(d=>{ if(d.by===MYID){ negsOn(d.id).forEach(([u,n])=>add('Tes deals',u,`<b>${nm(u)}</b> veut négocier ton deal ${d.combo?'combiné':mt(d.m)} : il veut ${n.win} 🥕 au lieu de ${d.give}`,n.at)); return; }
   const pg=(RD.players[d.by]||{}).pings||{}; if(d.to===MYID||(pg[d.id]||[]).includes(MYID)) add('Tes potes',d.by,`<b>${nm(d.by)}</b> te propose un deal ${d.combo?'combiné':mt(d.m)}`,d.at);
@@ -773,7 +774,7 @@ function setUnavailable(msg){ const b=document.querySelector('.demo'); if(b){ b.
  const tm=setTimeout(()=>setUnavailable('Connexion aux données impossible pour l’instant'),10000);
  const api=await window.__fbReady; if(api.error){ clearTimeout(tm); setUnavailable(api.error); return; } DB=api.db; USR=api.user; window.__lid=api.lid;
  try{ MATCHES=await loadMatches(); }catch(e){} resetStatic(); render();
- MYID=await USR.id(); OWNER=!!(await USR.isOwner());
+ MYID=await USR.id(); OWNER=!!(await USR.isOwner()); window.__OWNER=OWNER;
  if(!MYID){ clearTimeout(tm); setUnavailable('Connecte-toi sur Survivor pour jouer'); return; }
  ID2K[MYID]='me'; K2ID.me=MYID;
  const on=(col)=>DB.collection(col).onSnapshot(sn=>{ clearTimeout(tm); RD[col]={}; sn.docs.forEach(d=>{ if(d.exists) RD[col][d.id]=d.data(); }); if(col==='players'&&!RD.players[MYID]&&!window.__joined){ window.__joined=1; DB.doc('players/'+MYID).set({joined:Date.now(),friends:{}}).catch(()=>{}); } READY=true; sync(); names(); if(col==='deals') dedupe(); }, e=>{ clearTimeout(tm); setUnavailable('Données indisponibles ('+e.code+')'); });
@@ -792,12 +793,13 @@ document.addEventListener('click',async e=>{ const el=e.target.closest('[data-a]
  if(a==='nwok'){ stop(); if(busy()) return; const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc);
   const [g,b]=NW.lab(); const cg=NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g;
   const snap=k=>{ const x=MT[k]; return x?{h:x.h,a:x.a,hn:x.hn,an:x.an,w:x.w,o:x.o,sp:x.sp,lg:x.lg,d:x.d}:null; };
-  const combo=NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l,mt:snap(c.m)})),{m:NW.m,ic:g[0],l:g[1],mt:snap(NW.m)}]:null;
+  const nOf=(t,n)=>n??((TY[t]||{}).num?TY[t].num[2]:null);
+  const combo=NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l,t:c.t,side:c.side,n:nOf(c.t,c.n),pl:c.pl||null,mt:snap(c.m)})),{m:NW.m,ic:g[0],l:g[1],t:NW.t,side:NW.side,n:nOf(NW.t,NW.n),pl:NW.pl||null,mt:snap(NW.m)}]:null;
   const m=MT[NW.m]; if(!m||m.d<Date.now()) return toast('Ce match a déjà commencé');
   if(window.__pubBusy) return; const k0=dealKey({by:MYID,m:NW.m,cg:GO(cg),combo});
   if(Object.values(RD.deals).some(d=>d.st==='open'&&d.by===MYID&&(!MT[d.m]||MT[d.m].d>Date.now())&&dealKey(d)===k0)) return toast('Tu as déjà publié ce deal : modifie ses carottes dans Mes deals');
   window.__pubBusy=1; setTimeout(()=>window.__pubBusy=0,3000);
-  const ref=DB.collection('deals').doc(); const toId=NW.to&&K2ID[NW.to]; const body={...(toId?{to:toId}:{}),by:MYID,m:NW.m,mt:{h:m.h,a:m.a,hn:m.hn,an:m.an,w:m.w,o:m.o,sp:m.sp,lg:m.lg,d:m.d},t:NW.t,side:NW.side,cg:GO(cg),cb:GO(b),want:NW.want,give:NW.give,st:'open',at:Date.now(),...(combo?{combo}:{})};
+  const ref=DB.collection('deals').doc(); const toId=NW.to&&K2ID[NW.to]; const body={...(toId?{to:toId}:{}),by:MYID,m:NW.m,mt:{h:m.h,a:m.a,hn:m.hn,an:m.an,w:m.w,o:m.o,sp:m.sp,lg:m.lg,d:m.d},t:NW.t,side:NW.side,n:nOf(NW.t,NW.n),pl:NW.pl||null,cg:GO(cg),cb:GO(b),want:NW.want,give:NW.give,st:'open',at:Date.now(),...(combo?{combo}:{})};
   try{ await ref.set(body); }catch(err){ return toast('Impossible de publier ('+(err.code||'erreur')+')'); }
   window.__lastDeal=ref.id;
   const sd={m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo,to:NW.to}; close(); setTimeout(()=>pubSheet(sd),220); return; }
