@@ -37,3 +37,11 @@ jobs:
             git pull --rebase -X theirs origin main
             git push
           fi
+      - name: Régler les duels Carrot terminés (données ESPN)
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          pip install --quiet firebase-admin
+          python scripts/settle_carrot.py data
