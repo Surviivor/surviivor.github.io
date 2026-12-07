@@ -865,16 +865,16 @@ const A = {
     writeLeague(lid, f==='points'?{scoring:'points', target:+lg.target||POINTS_N, name, merguez:false}:{scoring:'survivor', name:lg.merguez?fullName(stripPrefix(lg.name),'merguez').slice(0,60):name}).then(()=>toast(f==='points'?'Ligue passée au format Race.':'Ligue passée au format Survivor.')); },
   createLeague(){
     const g=id=>document.getElementById(id);
-    const rest=stripPrefix(g('nl-name').value), mz=cat(S.view.newCat).mode==='pick'&&S.view.newFmt!=='points'&&!!S.view.newMerguez, name=fullName(rest, (cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='carrot')?'carrot':(cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='points')?'points':(cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='grill')?'grill':mz?'merguez':'survivor'), d=g('nl-date').value, h=g('nl-time').value||'20:00';
+    const rest=stripPrefix(g('nl-name').value), mz=cat(S.view.newCat).mode==='pick'&&S.view.newFmt!=='points'&&!!S.view.newMerguez, name=fullName(rest, (cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='carrot')?'carrot':(cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='points')?'points':(cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='grill')?'grill':mz?'merguez':'survivor'), d=(g('nl-date')||{}).value, h=(g('nl-time')||{}).value||'20:00';
     if(rest.length<2) return toast('Complète le nom de la ligue.',true);
-    if(!d) return toast('Choisis la date de fin des inscriptions.',true);
+    if(!d && !(cat(S.view.newCat).mode==='pick'&&S.view.newFmt==='carrot')) return toast('Choisis la date de fin des inscriptions.',true);
     if(!S.isOwner && S.leagues[S.me]) return toast('Tu as déjà créé ta ligue.',true);
     if(guard()) return;
     const k=S.view.newCat, cc=cat(k);
     const id=S.isOwner ? 'l'+rid() : S.me;
     const gr=cc.mode==='pick'&&S.view.newFmt==='grill', grC=gr?{scoring:'grill',target:+S.view.g_target||GRILL_T,gN:S.view.g_gN===0?0:(+S.view.g_gN||5),gDraw:S.view.g_gDraw!==false,gRep:S.view.g_gRep!==false,picksVis:'hidden'}:null;
     const cr=cc.mode==='pick'&&S.view.newFmt==='carrot'; const pts=cc.mode==='pick'&&S.view.newFmt==='points'; const nr=Math.min(40,Math.max(10,+((g('nl-nr')||{}).value)||POINTS_N));
-    const lg={...(pts?{scoring:'points',target:nr}:{}),name:name.slice(0,60),category:k,mode:cc.mode,comp:(cc.comps.includes(compFromName(name))?compFromName(name):cc.comps[0])||null,startAt:new Date(d+'T'+h).toISOString(),createdAt:new Date().toISOString(),createdBy:S.me,private:!S.isOwner,...(cr?{scoring:'carrot',startCarrots:50}:{}),...(!pts&&!gr&&!cr&&cc.mode==='pick'?{lives:S.view.newLives?1:0,joker:!!S.view.newJoker,...(mz?{merguez:true}:{})}:{}),...(cc.mode==='pick'&&!gr&&!cr?{sabotage:!!S.view.newSabotage,redLantern:!!S.view.newLantern,picksVis:S.view.newVis==='visible'?'visible':'hidden'}:{}),code:genCode(),cover:'auto',rules:'',rounds:{},...(grC||{})};
+    const lg={...(pts?{scoring:'points',target:nr}:{}),name:name.slice(0,60),category:k,mode:cc.mode,comp:(cc.comps.includes(compFromName(name))?compFromName(name):cc.comps[0])||null,startAt:cr?new Date().toISOString():new Date(d+'T'+h).toISOString(),createdAt:new Date().toISOString(),createdBy:S.me,private:!S.isOwner,...(cr?{scoring:'carrot',startCarrots:50}:{}),...(!pts&&!gr&&!cr&&cc.mode==='pick'?{lives:S.view.newLives?1:0,joker:!!S.view.newJoker,...(mz?{merguez:true}:{})}:{}),...(cc.mode==='pick'&&!gr&&!cr?{sabotage:!!S.view.newSabotage,redLantern:!!S.view.newLantern,picksVis:S.view.newVis==='visible'?'visible':'hidden'}:{}),code:genCode(),cover:'auto',rules:'',rounds:{},...(grC||{})};
     writeLeague(id,lg,'set').then(()=>{ if(!isMember(id)) writeMe({leagues:{[id]:new Date().toISOString()}}); toast('Ligue créée ! Code : '+lg.code); A.manage(id); if(!cr) setTimeout(()=>autoImport(id),400); });
   },
   saveInfo(lid){
@@ -1089,7 +1089,7 @@ function celebrate(lid){
 
 /* ================================================================ Views */
 // Race et Grill : on peut s'inscrire en cours de route (on part de 0 point)
-const lateJoin = c => !!c && c.points && c.status==='live';
+const lateJoin = c => !!c && ((c.points && c.status==='live') || (c.lg.scoring==='carrot' && c.status!=='finished'));
 function statusPill(c){ if(c.status==='upcoming') return '<span class="pill green">À venir</span>'; if(c.status==='finished') return '<span class="pill grey">Terminée</span>'; return '<span class="pill">En cours</span>'; }
 const catTag = k => `<span class="tag">${I[cat(k).icon]}${esc(cat(k).label)}</span>`;
 const HIDDEN_CATS=['tuprefere']; // « Tu préfères » désactivé pour le moment
@@ -2460,7 +2460,7 @@ function viewAdmin(){
       <div class="help" style="margin:0">${cc.mode==='pick'&&S.view.newFmt==='carrot'?'Les deals se font sur les matchs de cette catégorie.':cc.mode==='pick'&&S.view.newFmt==='grill'?'Chaque joueur fait sa grille de pronos à chaque journée.':cc.mode==='pick'?`Chaque joueur choisit UN seul match par journée et parie dessus. Interdit de reprendre une équipe déjà jouée.${cc.draw&&S.view.newFmt!=='points'&&!S.view.newMerguez?' Le match nul peut être parié.':''}`:'Chaque question oppose 2 options : ceux qui votent comme la minorité sont éliminés.'}</div>
       ${cc.mode==='pick'?fmtBlock(S.view.newFmt,'newFmt',null,POINTS_N,false,{gN:S.view.g_gN,target:S.view.g_target,gDraw:S.view.g_gDraw,gRep:S.view.g_gRep}):''}
       ${cc.mode==='pick'&&S.view.newFmt!=='grill'&&S.view.newFmt!=='carrot'?optionsBlock({merguez:S.view.newMerguez&&S.view.newFmt!=='points',lastRule:S.view.newLast,lives:S.view.newLives,joker:S.view.newJoker,sabotage:S.view.newSabotage,redLantern:S.view.newLantern,picksVis:S.view.newVis},S.view.newFmt==='points','newLives',null,false):''}
-      <label class="f">Fin des inscriptions (date + heure)</label><div class="row2"><input class="in" type="date" id="nl-date" value="${dateIn(d)}"><input class="in" type="time" id="nl-time" value="20:00"></div>
+      ${cc.mode==='pick'&&S.view.newFmt==='carrot'?'':`<label class="f">Fin des inscriptions (date + heure)</label><div class="row2"><input class="in" type="date" id="nl-date" value="${dateIn(d)}"><input class="in" type="time" id="nl-time" value="20:00"></div>`}
       <button class="btn pop full" style="margin-top:18px" data-a="createLeague">CRÉER LA LIGUE</button></div>`:''}</div>`;
   }
   if(owner){ const LL=Object.values(S.leagues).filter(l=>shownL(l.id)).map(l=>C(l.id)).filter(Boolean);
@@ -2544,7 +2544,7 @@ function viewManage(lid){
   }
   // rules
   // registrations
-  h+=`<div class="card"><div class="h-disp" style="font-size:24px">INSCRIPTIONS</div>${c.status==='upcoming'?`<div class="help green" style="margin:0 0 14px">Ouvertes jusqu'au ${fmtDT(lg.startAt)} · ${c.mem.length} inscrit${c.mem.length>1?'s':''}</div><button class="btn line full" data-a="startNow" data-v="${lid}">DÉMARRER MAINTENANT (CLÔTURER)</button>`:`<div class="help" style="margin:0">Closes depuis le ${fmtDT(lg.startAt)} · ${c.mem.length} inscrit${c.mem.length>1?'s':''}</div>`}</div>`;
+  h+=`<div class="card"><div class="h-disp" style="font-size:24px">INSCRIPTIONS</div>${lg.scoring==='carrot'?`<div class="help green" style="margin:0">Ouvertes en permanence · ${c.mem.length} inscrit${c.mem.length>1?'s':''}</div>`:c.status==='upcoming'?`<div class="help green" style="margin:0 0 14px">Ouvertes jusqu'au ${fmtDT(lg.startAt)} · ${c.mem.length} inscrit${c.mem.length>1?'s':''}</div><button class="btn line full" data-a="startNow" data-v="${lid}">DÉMARRER MAINTENANT (CLÔTURER)</button>`:`<div class="help" style="margin:0">Closes depuis le ${fmtDT(lg.startAt)} · ${c.mem.length} inscrit${c.mem.length>1?'s':''}</div>`}</div>`;
   // manual create
   const d=new Date(now()+864e5); d.setHours(21,0,0,0);
   if(c.pick){
