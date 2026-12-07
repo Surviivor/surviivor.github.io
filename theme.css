@@ -1981,3 +1981,5 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .rh-none{font:500 12.5px var(--bold);color:var(--muted)}
 .rh-pt{flex:none;border-radius:999px;padding:3px 9px;font:800 13px var(--title)}.rh-pt.g{background:#DDF3E5;color:#17834A}.rh-pt.d{background:#FBF3DA;color:#9A7414}.rh-pt.z{background:#FBE3DF;color:#C2412D}.rh-pt.w8{background:#F2EFE8;color:var(--muted)}
 .rh-ml>span{overflow:hidden;text-overflow:ellipsis;min-width:0}.rh-pk>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.h2-nl.late{color:#7CE3A0}

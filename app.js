@@ -1261,20 +1261,21 @@ function ruleLine(c){ const lg=c.lg, pz=prizeOf(lg), win=pz?`remporte <b>${esc(p
   if(c.points) return `Une équipe par journée, ses points sont les tiens. Le premier à ${c.N} pts ${win}`;
   return `Une équipe par journée. Si elle ne gagne pas, tu sors. Le dernier en vie ${win}`; }
 function homeHero(all){
-  const up=all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt));
+  const up=[...all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt)), ...all.filter(c=>lateJoin(c)&&!isMember(c.lg.id))];
   const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   if(!up.length){ const last=[...all].sort((x,y)=>t(y.lg.startAt)-t(x.lg.startAt))[0];
     return `<div class="h2-hero h2-empty"><div class="h2-sc"><div class="h2-sl">${last?`<div class="h2-cv">${coverHtml(last.lg)}</div>`:''}<div class="h2-sh"></div><div class="h2-sb e1">
       <span class="h2-nl">Pas de nouvelle ligue pour l’instant</span>
       <button class="h2-c1" data-a="tab" data-v="admin">Créer ma ligue<i>${ARR}</i></button></div></div></div></div>`; }
-  const sl=up.map(c=>{ const lg=c.lg, mine=isMember(lg.id), lot=lotOf(lg), d=new Date(t(lg.startAt));
+  const sl=up.map(c=>{ const lg=c.lg, mine=isMember(lg.id), lot=lotOf(lg), d=new Date(t(lg.startAt)), late=c.status!=='upcoming';
     const when=(()=>{ const dd=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5); const j=dd===0?'Aujourd’hui':dd===1?'Demain':d.toLocaleDateString('fr-FR',{weekday:'long'}); return j.charAt(0).toUpperCase()+j.slice(1)+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); })();
     const faces=c.mem.slice(0,3).map(u=>`<span class="h2-fc"><img src="${(S.players[u]||{}).avatar?blobUrl(S.players[u].avatar):DEFAULT_AVATAR}" alt=""></span>`).join('');
-    const cta=mine?`<button class="h2-c1 ok" data-a="open" data-v="${lg.id}">Inscrit ✓</button>`:`<button class="h2-c1" data-a="join" data-v="${lg.id}">Je m’inscris<i>${ARR}</i></button>`;
+    const cta=mine?`<button class="h2-c1 ok" data-a="open" data-v="${lg.id}">Inscrit ✓</button>`:`<button class="h2-c1" data-a="join" data-v="${lg.id}">${late?'Je rejoins':'Je m’inscris'}<i>${ARR}</i></button>`;
+    const orr=late&&openR(c), jn=orr?((c.info[orr.k]||{}).n||c.rounds.indexOf(orr)+1):0;
     return `<div class="h2-sl"><div class="h2-cv" data-a="open" data-v="${lg.id}">${coverHtml(lg)}</div><div class="h2-sh"></div><div class="h2-sb e1">
-      <span class="h2-nl">Nouvelle ligue</span>
+      <span class="h2-nl ${late?'late':''}">${late?'En cours · encore ouverte':'Nouvelle ligue'}</span>
       <div class="h2-tt" data-a="open" data-v="${lg.id}">${whiteTitle(lg.name)}</div>
-      <div class="h2-chips"><span>⏱ ${esc(when)}</span><span class="h2-ins">${faces?`<span class="h2-fcs">${faces}</span>`:''}${c.mem.length?`${c.mem.length} inscrit${c.mem.length>1?'s':''}`:'Sois le premier'}</span>${lot?`<span class="h2-lot">${CROWN_S}${esc(lot)}</span>`:''}</div>
+      <div class="h2-chips">${late?`<span>${jn?'J'+jn+' à parier':'En cours'}</span>`:`<span>⏱ ${esc(when)}</span>`}<span class="h2-ins">${faces?`<span class="h2-fcs">${faces}</span>`:''}${c.mem.length?`${c.mem.length} ${late?'joueur':'inscrit'}${c.mem.length>1?'s':''}`:'Sois le premier'}</span>${lot?`<span class="h2-lot">${CROWN_S}${esc(lot)}</span>`:''}</div>
       ${cta}</div></div>`; }).join('');
   return `<div class="h2-hero"><div class="h2-sc">${sl}</div>${up.length>1?`<div class="h2-dots">${up.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
 }
