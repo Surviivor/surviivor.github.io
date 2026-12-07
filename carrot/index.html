@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207212010"></script>
+<script src="../firebase-config.js?v=20261207212305"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207212010"></script>
+<script type="module" src="fb.js?v=20261207212305"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -709,13 +709,13 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207212010'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207212305'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
  const fmt=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});
  const code=tm=>{ const b=(tm.logo||'').split('/').pop().replace(/\.[a-z]+$/i,'').toLowerCase(); const c='t'+b.replace(/[^a-z0-9_]/g,'_'); if(tm.logo) LOGO[c]='../'+tm.logo; return c; };
- await Promise.all(['fra.1','eng.1','esp.1','ita.1','ger.1','uefa.champions','nba','top14'].map(async fk=>{ try{ const d=await (await fetch('../data/feeds/'+fk+'.json',{cache:'no-cache'})).json(); const T=d.teams||{}, od=d.odds||{};
+ await Promise.all(['fra.1','fra.2','eng.1','esp.1','ita.1','ger.1','uefa.champions','uefa.europa','fra.coupe_de_france','nba','top14','rugby.champions'].map(async fk=>{ try{ const d=await (await fetch('../data/feeds/'+fk+'.json',{cache:'no-cache'})).json(); const T=d.teams||{}, od=d.odds||{};
   // pas de match dans les 6 jours (trêve) : on prend la prochaine journée, jusqu'à 3 semaines
   let fEnd=end; const fut=Object.values(d.events||{}).filter(e=>e.st==='pre').map(e=>Date.parse(e.d)).filter(t=>t>now).sort((a,b)=>a-b); if(fut.length&&fut[0]>=end&&fut[0]<now+21*864e5) fEnd=fut[0]+3*864e5;
   for(const [eid,e] of Object.entries(d.events||{})){ const t=Date.parse(e.d); if(!(t<fEnd&&(e.st==='pre'?t>now-3*36e5:t>now-3*864e5))) continue; const h=T[e.h], a=T[e.a]; if(!h||!a||!SP[d.sport]) continue;

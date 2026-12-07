@@ -12,6 +12,9 @@ COMPS = {
     'ita.1': ('soccer', 'ita.1', 60, 70, True), 'ger.1': ('soccer', 'ger.1', 60, 70, True),
     'uefa.champions': ('soccer', 'uefa.champions', 45, 100, False),
     'nba': ('basketball', 'nba', 10, 21, True), 'top14': ('rugby', '270559', 45, 100, False),
+    'uefa.europa': ('soccer', 'uefa.europa', 45, 100, False),
+    'fra.coupe_de_france': ('soccer', 'fra.coupe_de_france', 45, 100, False),
+    'rugby.champions': ('rugby', '271937', 45, 100, False),
 }
 UA = {'User-Agent': 'Mozilla/5.0 (survivor-league data updater)'}
 PAUSE = 1.0
@@ -122,7 +125,7 @@ for key, (sport, lg, back, fwd, use_cal) in COMPS.items():
         time.sleep(PAUSE)
     st = get(f'https://site.api.espn.com/apis/v2/sports/{sport}/{lg}/standings'); time.sleep(PAUSE)
     h2h = fetch_h2h(key, sport, lg, events, today)
-    odds = fetch_odds(sport, lg, events, today, days=3 if sport == 'basketball' else 6) if key != 'top14' else {}
+    odds = fetch_odds(sport, lg, events, today, days=3 if sport == 'basketball' else 6) if sport != 'rugby' else {}
     dump['comps'][key] = {'scoreboard': {'events': list(events.values())}, 'standings': st, 'h2h': h2h, 'odds': odds}
     print(key, len(events), 'matchs', len(odds), 'cotes', 'classement OK' if st else 'pas de classement')
 

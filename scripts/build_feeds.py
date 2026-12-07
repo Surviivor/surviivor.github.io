@@ -22,8 +22,8 @@ for path in SRC.split(','):
 LOGOS={}
 for href,b64 in DUMP.get('logos',{}).items():
     path=href.split('espncdn.com')[-1].split('?')[0]; LOGOS[path.strip('/').replace('/','_')]=base64.b64decode(b64)
-NAMES={'fra.1':'Ligue 1','fra.2':'Ligue 2','eng.1':'Premier League','esp.1':'Liga','ita.1':'Serie A','ger.1':'Bundesliga','uefa.champions':'Ligue des champions','nba':'NBA','top14':'Top 14'}
-SPORT={'nba':'basketball','top14':'rugby'}
+NAMES={'fra.1':'Ligue 1','fra.2':'Ligue 2','eng.1':'Premier League','esp.1':'Liga','ita.1':'Serie A','ger.1':'Bundesliga','uefa.champions':'Ligue des champions','nba':'NBA','top14':'Top 14','uefa.europa':'Ligue Europa','fra.coupe_de_france':'Coupe de France','rugby.champions':'Champions Cup'}
+SPORT={'nba':'basketball','top14':'rugby','rugby.champions':'rugby'}
 os.makedirs(DST+'/feeds',exist_ok=True); os.makedirs(DST+'/logos',exist_ok=True)
 logo_files=set(LOGOS)
 used_logos=set()
@@ -62,7 +62,7 @@ LOGO_FIX={'top14':{'Bayonne':'data/logos/rugby_fix_bayonne.png','Aviron Bayonnai
 # Noms courts corrigés à la main (None = garder le nom complet)
 SHORT_FIX={'Manchester United':'Manchester UTD','Tottenham Hotspur':'Tottenham','Crystal Palace':None,'Red Star FC 93':None}
 def fix_logos(key, o):
-    fx=LOGO_FIX.get(key)
+    fx=LOGO_FIX.get('top14' if key=='rugby.champions' else key)
     if not fx: return
     if isinstance(o,dict):
         if isinstance(o.get('n'),str) and 'logo' in o and o['n'] in fx: o['logo']=fx[o['n']]
@@ -175,7 +175,7 @@ for key in NAMES:
         if seen[r['k']]>1: r['k']+=f"_{seen[r['k']]}"
         ds=[events[i]['d'] for i in r['ev']]; r['s']=min(ds); r['e']=max(ds)
     # matchday numbers (not NBA)
-    if key not in ('nba','top14') and gp_now:
+    if key not in ('nba','top14','rugby.champions','fra.coupe_de_france') and gp_now:
         team_ev=collections.defaultdict(list)
         for k,v in evl: team_ev[v['h']].append(k); team_ev[v['a']].append(k)
         for r in rounds:

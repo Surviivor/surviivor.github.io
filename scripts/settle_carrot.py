@@ -17,6 +17,8 @@ ESPN = {
     'fra.1': ('soccer', 'fra.1'), 'fra.2': ('soccer', 'fra.2'), 'eng.1': ('soccer', 'eng.1'), 'esp.1': ('soccer', 'esp.1'),
     'ita.1': ('soccer', 'ita.1'), 'ger.1': ('soccer', 'ger.1'), 'uefa.champions': ('soccer', 'uefa.champions'),
     'nba': ('basketball', 'nba'), 'top14': ('rugby', '270559'),
+    'uefa.europa': ('soccer', 'uefa.europa'), 'fra.coupe_de_france': ('soccer', 'fra.coupe_de_france'),
+    'rugby.champions': ('rugby', '271937'),
 }
 
 def get(url):

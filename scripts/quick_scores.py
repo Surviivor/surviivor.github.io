@@ -10,6 +10,8 @@ COMPS = {
     'esp.1': ('soccer', 'esp.1'), 'ita.1': ('soccer', 'ita.1'), 'ger.1': ('soccer', 'ger.1'),
     'uefa.champions': ('soccer', 'uefa.champions'), 'nba': ('basketball', 'nba'),
     'top14': ('rugby', '270559'),
+    'uefa.europa': ('soccer', 'uefa.europa'), 'fra.coupe_de_france': ('soccer', 'fra.coupe_de_france'),
+    'rugby.champions': ('rugby', '271937'),
 }
 UA = {'User-Agent': 'Mozilla/5.0 (survivor-league score updater)'}
 
