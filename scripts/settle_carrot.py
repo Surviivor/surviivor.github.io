@@ -33,6 +33,7 @@ def norm(s):
     return re.sub(r'[^a-z ]', '', s).strip()
 
 # --- index des matchs : 'e'+id -> (sport, ligue ESPN, coup d'envoi en ms)
+NEW_FIRST = 1796659785000   # deals « ouvre le score » créés après cette date (ms)
 EV = {}
 MTS = {}   # 'e'+id -> codes logo domicile / extérieur (comme dans la page Carrot)
 for f in glob.glob(os.path.join(DATA, 'feeds', '*.json')):
@@ -117,7 +118,8 @@ def evaluate(c, S):
     if t == 'cl7': return abs(hs - as_) < 7
     if t == 'first':
         g = goals(S)
-        if hs + as_ == 0: return False
+        # depuis le 07/12 17h : « X ouvre le score » contre « Y ouvre le score », 0-0 = chacun reprend sa mise
+        if hs + as_ == 0: return 'void' if (c.get('at') or 0) >= NEW_FIRST else False
         if not g: return None
         return str((g[0].get('team') or {}).get('id')) == me['id']
     if t == 'late':
@@ -178,7 +180,7 @@ def conditions(d):
         out = []
         for c in d['combo']:
             mt = c.get('mt') or ((d.get('mt') or {}) if c.get('m') == d.get('m') else MTS.get(c.get('m')) or {})
-            cc = {'m': c.get('m'), 't': c.get('t'), 'side': c.get('side'), 'n': c.get('n'), 'pl': c.get('pl')}
+            cc = {'m': c.get('m'), 't': c.get('t'), 'side': c.get('side'), 'n': c.get('n'), 'pl': c.get('pl'), 'at': d.get('at')}
             if not cc['t']:
                 fl = from_label(c, mt)
                 if not fl: return None
@@ -186,7 +188,7 @@ def conditions(d):
             out.append(cc)
         return out
     cg = d.get('cg') or {}
-    cc = {'m': d.get('m'), 't': d.get('t'), 'side': d.get('side'), 'n': d.get('n'), 'pl': d.get('pl')}
+    cc = {'m': d.get('m'), 't': d.get('t'), 'side': d.get('side'), 'n': d.get('n'), 'pl': d.get('pl'), 'at': d.get('at')}
     if cc['n'] is None:
         fl = from_label({'l': cg.get('l'), 'ic': cg.get('k')}, d.get('mt'))
         if fl and fl['t'] == cc['t']: cc['n'] = fl['n']
