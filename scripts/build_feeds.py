@@ -109,6 +109,9 @@ for key in NAMES:
             except Exception: return None
         ev={'d':e['date'],'h':str(h['team']['id']),'a':str(a['team']['id']),'st':state}
         if state in('in','post'): ev['hs']=sc(h); ev['as']=sc(a)
+        if state=='in':
+            st0=e.get('status') or comp.get('status') or {}; clk=st0.get('displayClock') or ''
+            ev['mn']=clk.split("'")[0].split('+')[0].split(':')[0] if clk else ''; ev['pd']=st0.get('period') or 0; ev['dt']=stt.get('shortDetail') or ''; ev['ct']=int(__import__('time').time())
         events[str(e['id'])]=ev
     # standings
     groups=[]; gp_now={}

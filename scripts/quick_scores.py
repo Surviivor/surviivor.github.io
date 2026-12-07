@@ -52,6 +52,14 @@ for key, (sport, lg) in COMPS.items():
             if 'POSTPONED' in name or 'CANCELED' in name or 'CANCELLED' in name: state = 'canc'
             new = dict(ev); new['st'] = state; new['d'] = e.get('date') or ev['d']
             if state in ('in', 'post'): new['hs'] = sc(h); new['as'] = sc(a)
+            for k in ('mn', 'pd', 'dt', 'ct'): new.pop(k, None)
+            if state == 'in':
+                st0 = e.get('status') or comp.get('status') or {}
+                clk = st0.get('displayClock') or ''
+                new['mn'] = clk.split("'")[0].split('+')[0].split(':')[0] if clk else ''
+                new['pd'] = st0.get('period') or 0
+                new['dt'] = stt.get('shortDetail') or ''
+                new['ct'] = int(time.time())
             if new != ev: events[str(e['id'])] = new; n += 1
     if n:
         feed['updatedAt'] = now.strftime('%Y-%m-%dT%H:%M:%SZ')

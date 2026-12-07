@@ -322,6 +322,15 @@ function feedEvent(lg, m){
   const f=S.feeds[m.comp||lg.comp]; if(!f || !f.events) return null;
   return f.events[m.ev]||null;
 }
+// Minute de jeu d'un match en direct : horloge ESPN (mn/pd/dt, relevée à ct) prolongée jusqu'à maintenant, sinon estimation depuis le coup d'envoi
+function liveMin(e, sp){ if(!e||e.st!=='in') return '';
+  const dt=String(e.dt||''); if(/^(HT|Halftime|Half)/i.test(dt)) return 'MT';
+  if(sp==='basketball'){ const p=+e.pd||0; return p>4?'Prol.':p?'Q'+p:''; }
+  const H=sp==='rugby'?40:45, run=Math.floor((now()-(+e.ct||0)*1000)/6e4);
+  let m=parseInt(e.mn,10), p=+e.pd||0;
+  if(isNaN(m)||!e.ct){ const el=Math.floor((now()-t(e.d))/6e4); if(el<0) return ''; if(el<=H+2){ m=el; p=1; } else if(el<=H+17) return 'MT'; else { m=el-15; p=2; } }
+  else m+=Math.max(0,run);
+  if(p===1&&m>H) return H+'+′'; if(p>=2&&m>2*H) return (2*H)+'+′'; return Math.max(1,m)+'′'; }
 function matchResult(lg, m){
   if(m.result) return {r:m.result, manual:true, hs:m.hs??null, as:m.as??null};
   const e=feedEvent(lg,m);
@@ -535,7 +544,7 @@ async function boot(){
 }
 
 /* ---------- Visiteurs non connectés ---------- */
-const GUEST_OK=new Set(['howGrill','svDay','gView','gSheet','hideBand','openSurv','reload','fmt','lfmt','hview','toLeagues','slide','install','hideInstall','filter','ltype','lsport','open','back','ltab','toggle','comp','peek']);
+const GUEST_OK=new Set(['ruleSh','howGrill','svDay','gView','gSheet','hideBand','openSurv','reload','fmt','lfmt','hview','toLeagues','slide','install','hideInstall','filter','ltype','lsport','open','back','ltab','toggle','comp','peek']);
 function askLogin(a,v){
   const lg=v&&S.leagues[String(v).split('|')[0]];
   if(a==='join' && lg){ try{ sessionStorage.setItem('survivor-after-login',JSON.stringify({a:'join',v:lg.id})); }catch(e){} }
@@ -1343,7 +1352,7 @@ function carrotMine(lid){
   sub('deals', x=>x.st==='open'&&x.to===S.me&&x.by!==S.me, 'offers');
   return o; }
 // Événement du flux (logos, score, statut) à partir de l'id Carrot « e123 »
-function carrotEv(mid){ const id=String(mid||'').replace(/^e/,''); if(!id) return null; for(const f of Object.values(S.feeds)){ const e=f&&f.events&&f.events[id]; if(e) return {id,e,h:teamOf(f,e.h),a:teamOf(f,e.a)}; } return null; }
+function carrotEv(mid){ const id=String(mid||'').replace(/^e/,''); if(!id) return null; for(const f of Object.values(S.feeds)){ const e=f&&f.events&&f.events[id]; if(e) return {id,e,sp:f.sport,h:teamOf(f,e.h),a:teamOf(f,e.a)}; } return null; }
 // --- Mes matchs : un match = une ligne (même parié dans plusieurs ligues), un badge par ligue
 function homeMatches(myL){
   if(S.guest) return '';
@@ -1364,7 +1373,7 @@ function homeMatches(myL){
         else if(c.points){ const p=cur==null?null:ok?3:cur==='D'?1:0; pill=p==null?['sv','3 pts']:p?['gq','+'+p+' pt'+(p>1?'s':'')]:['rq','0 pt']; }
         else pill=cur==null?['sv','Survie']:kind==='done'?(ok?['gq','Qualifié']:['rq','Éliminé']):(ok?['gq','Ça passe']:['rq','Ça casse']);
         const key=m.ev?String(m.ev):(m.d+'|'+teamKey(m.h)+'|'+teamKey(m.a));
-        let o=M.get(key); if(!o){ o={kind,kt,lg,m,hs,as,side:x.p,ok,lids:[],items:[]}; M.set(key,o); }
+        let o=M.get(key); if(!o){ o={kind,kt,lg,m,hs,as,side:x.p,ok,lids:[],items:[],ev:e,sp:(S.feeds[m.comp||lg.comp]||{}).sport}; M.set(key,o); }
         if(!o.lids.includes(lg.id)){ o.lids.push(lg.id); o.items.push({md,pill,lid:lg.id,name:lg.name,lot:!!lotOf(lg)}); }
         if(kind==='done'&&ok===false) o.ok=false; }); }); });
   // Carrot : une pastille par match où j'ai un duel ou une offre à traiter
@@ -1386,12 +1395,12 @@ function homeMatches(myL){
       const key=fe?fe.id:'c'+mid;
       let o=M.get(key);
       if(!o){ const m={h:fe?fe.h:{n:g.mt.hn||'?'},a:fe?fe.a:{n:g.mt.an||'?'},d:kt}; const hs=e&&e.hs!=null?+e.hs:null, as=e&&e.as!=null?+e.as:null;
-        o={kind,kt,lg,m,hs,as,side:null,ok:kind==='done'&&!open.length?(net<0?false:true):null,lids:[],items:[]}; M.set(key,o); }
+        o={kind,kt,lg,m,hs,as,side:null,ok:kind==='done'&&!open.length?(net<0?false:true):null,lids:[],items:[],ev:e,sp:fe&&fe.sp}; M.set(key,o); }
       if(!o.lids.includes(lg.id)){ o.lids.push(lg.id); o.items.push({md:'carrot',pill,lid:lg.id,name:lg.name,lot:!!lotOf(lg)}); } }); });
   const rows=[...M.values()]; if(!rows.length) return '';
   const day=kt=>{ const d=new Date(kt), dd=Math.round((new Date(kt).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/DAY); let l=dd===0?'Auj.':dd===-1?'Hier':dd===1?'Demain':d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'.'; return l.charAt(0).toUpperCase()+l.slice(1); };
   const row=o=>{ const {m,lg}=o, sc=o.kind!=='up'&&o.hs!=null;
-    const tm=o.kind==='live'?`<span class="h2-live">● LIVE</span>`:o.kind==='done'?`<b class="${o.ok===false?'ko':'ok'}">${o.ok===false?'✕':'✓'}</b><small>${day(o.kt)}</small>`:`<b>${new Date(o.kt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</b><small>${day(o.kt)}</small>`;
+    const lm=o.kind==='live'?liveMin(o.ev,o.sp):'', tm=o.kind==='live'?`<span class="h2-live">● LIVE</span>${lm?`<small class="h2-min">${lm}</small>`:''}`:o.kind==='done'?`<b class="${o.ok===false?'ko':'ok'}">${o.ok===false?'✕':'✓'}</b><small>${day(o.kt)}</small>`:`<b>${new Date(o.kt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</b><small>${day(o.kt)}</small>`;
     const team=(sd,me,g)=>`<span class="${me?'me':''}"><em>${sc?g:''}</em>${logoTag(sd,'h2-lg')||'<i class="h2-lg"></i>'}<span class="h2-tn">${esc(shortName(lg,m,sd))}</span>${me?'<i class="h2-dot"></i>':''}</span>`;
     const gb=o.items.map(it=>`<span class="h2-gc" data-a="open" data-v="${it.lid}" title="${esc(it.name)}"><span class="h2-p ${it.pill[0]}">${it.pill[1]}${it.md==='carrot'&&/[+−]?\d/.test(it.pill[1])&&!/duel|offre|régler/.test(it.pill[1])?'<img class="h2-pci" src="carrot/carrot.png" alt="">':''}</span><span class="h2-md">${WM(it.md)}</span></span>`).join('');
     return `<div class="h2-mr ${o.kind}"><div class="h2-tm">${tm}</div><div class="h2-tms">${team(m.h,o.side==='H',o.hs)}${team(m.a,o.side==='A',o.as)}</div><div class="h2-gbw ${o.items.length>2?'more':''}"><div class="h2-gb">${gb}</div>${o.items.length>2?`<button class="h2-gba" aria-label="Voir les autres ligues" onclick="const g=this.previousElementSibling;g.scrollBy({left:g.scrollLeft+g.clientWidth>=g.scrollWidth-4?-g.scrollWidth:70,behavior:'smooth'})">${HCHV}</button>`:''}</div></div>`; };
@@ -2508,10 +2517,10 @@ function viewParis(){
     const k='mp'+c.lg.id, todo=c.grill?gK<gN:!my, op=(k in S.open)?S.open[k]:todo;
     const pkLogos=c.grill?'':(!todo&&c.pick)?pickSides(my).map(x=>{ const m=(r.matches||{})[x.m]; if(!m) return ''; return x.p==='D'?logoTag(m.h,'mp-lg')+logoTag(m.a,'mp-lg'):logoTag(x.p==='H'?m.h:m.a,'mp-lg'); }).join(''):'';
     const pill=c.grill?(todo?`<span class="mp-st todo">${gK} / ${gN} pronos · ${until(pickUntil(c,r))||"1 min"}</span>`:`<span class="mp-st ok">✓ Grille faite</span>`):todo?`<span class="mp-st todo">À valider · ${until(pickUntil(c,r))||"1 min"}</span>`:`<span class="mp-st ok">✓ Choix fait${pkLogos?`<span class="mp-lgs">${pkLogos}</span>`:''}</span>`;
-    h+=`<details class="mpl" ${op?'open':''}><summary class="mp-sum" data-a="mpTog" data-v="${c.lg.id}|${todo?1:0}"><div class="mp-top"><div class="mp-nm">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:`<span>${esc(c.lg.name)}</span>`})()}</div>${lotOf(c.lg)?`<span class="mp-crn">${CROWN_S}</span>`:''}</div>${lotOf(c.lg)?`<div class="mp-lot">${CROWN_S}<b>${esc(lotOf(c.lg))}</b> à gagner</div>`:''}<div class="mp-row">${pill}${(()=>{ const n=(jokerOn(c.lg)&&!jokerRound(c.lg.id,S.me)?1:0)+0; return n?'<span class="mp-st jk" title="Jokers disponibles">'+JOKER_ICO+n+' joker'+(n>1?'s':'')+'</span>':''; })()}<span class="mp-d">${c.pick?'J':'Q'}${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))} · ${fmtD(r.deadline).slice(0,5)}</span>${I.chev}</div></summary><div class="mp-body">${c.pick&&!c.grill?statsCard(c):''}${c.grill?'':jokersCard(c,r)}${card}</div></details>`;
+    h+=`<details class="mpl" ${op?'open':''}><summary class="mp-sum" data-a="mpTog" data-v="${c.lg.id}|${todo?1:0}"><div class="mp-top"><div class="mp-nm">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:`<span>${esc(c.lg.name)}</span>`})()}<span class="rq" role="button" aria-label="La règle" data-a="ruleSh" data-v="${c.lg.id}">?</span></div>${lotOf(c.lg)?`<span class="mp-crn">${CROWN_S}</span>`:''}</div>${lotOf(c.lg)?`<div class="mp-lot">${CROWN_S}<b>${esc(lotOf(c.lg))}</b> à gagner</div>`:''}<div class="mp-row">${pill}${(()=>{ const n=(jokerOn(c.lg)&&!jokerRound(c.lg.id,S.me)?1:0)+0; return n?'<span class="mp-st jk" title="Jokers disponibles">'+JOKER_ICO+n+' joker'+(n>1?'s':'')+'</span>':''; })()}<span class="mp-d">${c.pick?'J':'Q'}${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))} · ${fmtD(r.deadline).slice(0,5)}</span>${I.chev}</div></summary><div class="mp-body">${c.pick&&!c.grill?statsCard(c):''}${c.grill?'':jokersCard(c,r)}${card}</div></details>`;
   });
   if(wait.length){ h+=`<div class="sec2">EN ATTENTE DES RÉSULTATS</div>`; wait.forEach(([c,r])=>{ h+=`<div class="card"><div class="mp-nm wt">${(()=>{const sb=splitBrand(c.lg.name);return sb?`${WM(sb.k)}<span>${xify(esc(sb.rest))}</span>`:esc(c.lg.name);})()}</div><div style="font-family:var(--bold);font-weight:700;font-size:14px;margin-top:6px">Journée ${((c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1))}</div>${c.grill?`<div style="margin-top:8px">${grillTiles(c,r,S.me)}</div>`:`<div class="muted" style="margin-top:4px">Ton choix : <b style="color:var(--on)">${esc(pickLabel(c.lg,r,pickOf(S.me,c.lg.id,r.k)))}</b></div>`}</div>`; }); }
-  h+=grillSheet();
+  h+=grillSheet()+ruleSheet();
   return h;
 }
 
@@ -2939,6 +2948,7 @@ const GA = {
     if(kicked((r.matches||{})[g[i].m])||kicked((r.matches||{})[g[j].m])) return toast('Un des deux matchs a commencé : ordre verrouillé.',true);
     [g[i],g[j]]=[g[j],g[i]]; if(!grillCheckTop(c,{...r,k:rk},g)) return; grillSave(c,{...r,k:rk},g); },
   gSheet(v){ S.view.gSheet=v||null; render(); },
+  ruleSh(v){ S.view.ruleSh=v||null; render(); },
   gView(v){ S.view.gv=v; render(); },
   gSet(v){ const [lid,k,val]=v.split('|'); const x=val==='1'?true:val==='0'?false:+val;
     if(lid){ const lg=S.leagues[lid]; if(!lg||!canManage(lg)) return; writeLeague(lid,{[k]:x}).then(()=>toast('Réglage mis à jour.')); }
@@ -2971,6 +2981,19 @@ function grillPlay(c, r){
       <div class="gm-bt ${draw?'':'nd'}">${btn('H',m.h)}${draw?btn('D',null):''}${btn('A',m.a)}</div></div>`; }).join('');
   if(can) h+=`<div class="gfoot"><span>${my.length<n?`Encore <b>${n-my.length}</b> prono${n-my.length>1?'s':''} à faire`:'Ta grille est complète'}</span><button data-a="gSheet" data-v="${lid}|${r.k}" ${my.length?'':'disabled'}>Voir ma grille</button></div>`;
   return h+'</div>';
+}
+// Résumé de la règle d'une ligue (fiche ouverte par le « ? » de Mes paris)
+function ruleSum(c){ const lg=c.lg;
+  if(lg.scoring==='carrot') return {k:'carrot',s:['Propose des deals à tes potes : « Je te donne X carottes si… ».','Ton pote accepte ou négocie. Le résultat du match règle le duel.','Le plus de carottes à la fin gagne la ligue.'],w:'Un deal accepté ne peut plus être annulé.'};
+  if(isGrill(lg)){ const r=c.rounds.find(x=>t(x.deadline)>now())||c.rounds[c.rounds.length-1], n=grillN(lg,r);
+    return {k:'grill',s:[`À chaque journée, choisis ${n} pronos : une équipe qui gagne, ou un match nul.`,`Classe-les du plus sûr au moins sûr : le n°1 vaut ×${n}, le dernier ×1.`,'Chaque prono juste te rapporte ses points. Le plus de points à la fin gagne.'],w:'Ton n°1 ne peut pas être n°1 la journée suivante.'}; }
+  if(isPoints(lg)) return {k:'race',s:['À chaque journée, choisis UNE équipe.','Elle gagne : 3 pts. Match nul : 1 pt. Elle perd ou pas de choix : 0 pt.',`Le premier à ${c.N} points gagne la ligue.`],w:'Tu ne peux choisir qu’une fois la même équipe dans toute la ligue.'};
+  if(isMerguez(lg)) return {k:'merguez',s:['À chaque journée, choisis UNE équipe qui va PERDRE.','Elle perd : tu continues. Elle gagne, fait nul, ou pas de choix : tu es éliminé.','Le dernier joueur en vie gagne la ligue.'],w:'Tu ne peux choisir qu’une fois la même équipe dans toute la ligue.'};
+  if(isPickMode(lg)) return {k:'survivor',s:['À chaque journée, choisis UNE équipe qui va gagner.','Elle gagne : tu continues. Elle perd, fait nul, ou pas de choix : tu es éliminé.','Le dernier joueur en vie gagne la ligue.'],w:'Tu ne peux choisir qu’une fois la même équipe dans toute la ligue.'};
+  return {k:'survivor',s:['À chaque question, vote pour l’option de ton choix.','Tu restes en vie si tu votes comme la majorité des survivants.','Les 2 derniers survivants gagnent la ligue.'],w:'Pas de vote = éliminé.'};
+}
+function ruleSheet(){ const lid=S.view.ruleSh; if(!lid) return ''; const c=C(lid); if(!c) return ''; const R=ruleSum(c), kk=splitBrand(c.lg.name);
+  return `<div class="rsh-dim" data-a="ruleSh" data-v=""></div><div class="rsh"><div class="rsh-g"></div>${WM(kk?kk.k:R.k)}<h4>La règle en 30 secondes</h4>${R.s.map((x,i)=>`<div class="rsh-st"><b>${i+1}</b><span>${esc(x)}</span></div>`).join('')}${R.w?`<div class="rsh-st"><b>!</b><span>${esc(R.w)}</span></div>`:''}<button class="rsh-ok" data-a="ruleSh" data-v="">J’ai compris</button></div>`;
 }
 function grillSheet(){
   const v=S.view.gSheet; if(!v) return ''; const [lid,rk]=v.split('|'); const c=C(lid); const r0=c&&c.lg.rounds[rk]; if(!r0) return ''; const r={...r0,k:rk};
