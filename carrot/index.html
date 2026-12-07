@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207162605"></script>
+<script src="../firebase-config.js?v=20261207163603"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207162605"></script>
+<script type="module" src="fb.js?v=20261207163603"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -796,7 +796,7 @@ document.addEventListener('click',async e=>{ const el=e.target.closest('[data-a]
  if(a==='nwok'){ stop(); if(busy()) return; const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc);
   const [g,b]=NW.lab(); const cg=NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g;
   const snap=k=>{ const x=MT[k]; return x?{h:x.h,a:x.a,hn:x.hn,an:x.an,w:x.w,o:x.o,sp:x.sp,lg:x.lg,d:x.d}:null; };
-  const nOf=(t,n)=>n??((TY[t]||{}).num?TY[t].num[2]:null);
+  const nOf=(t,n)=>n??((TY_[t]||{}).num?TY_[t].num[2]:null);
   const combo=NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l,t:c.t,side:c.side,n:nOf(c.t,c.n),pl:c.pl||null,mt:snap(c.m)})),{m:NW.m,ic:g[0],l:g[1],t:NW.t,side:NW.side,n:nOf(NW.t,NW.n),pl:NW.pl||null,mt:snap(NW.m)}]:null;
   const m=MT[NW.m]; if(!m||m.d<Date.now()) return toast('Ce match a déjà commencé');
   if(window.__pubBusy) return; const k0=dealKey({by:MYID,m:NW.m,cg:GO(cg),combo});
