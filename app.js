@@ -747,6 +747,7 @@ const A = {
   open(v){ S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; if(rcpDue(v)) S.recap=v; render(); scrollTo(0,0); celebrate(v); },
   openSurv(v){ A.open(v); S.view.ltab='surv'; render(); scrollTo(0,0); },
   back(){ S.view.league=null; render(); scrollTo(0,0); },
+  rhj(v){ S.view.rhj=v; render(); },
   ltab(v){ S.view.ltab=v; S.view.hv='days'; render(); if(v==='surv'){ const e=document.querySelector('.seg'); if(e&&e.getBoundingClientRect().top<0) e.scrollIntoView({behavior:'smooth',block:'start'}); } },
   recap(lid){ S.recap=lid; render(); },
   recapClose(){ const lid=S.recap; if(lid){ const c=C(lid), d=c&&recapData(c); if(d) try{ localStorage.setItem(rcpKey(lid,d.r.k),'1'); }catch(e){} } S.recap=null; render(); scrollTo(0,0); },
@@ -1933,6 +1934,24 @@ function pickPill(c, r, p, blur){
 }
 // Onglet CLASSEMENT d'une Race : tableau (rang, joueur, points, pari de la prochaine journée) puis « Les plus choisies »
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function raceHistCard(c){
+  if(c.grill) return ''; const lg=c.lg, lid=lg.id;
+  const past=c.rounds.filter(r=>t(r.deadline)<=now()); if(!past.length) return '';
+  let r=past.find(x=>x.k===S.view.rhj)||past[past.length-1];
+  const num=x=>(c.info[x.k]||{}).n||(c.rounds.indexOf(x)+1), ri=c.info[r.k]||{};
+  const tabs=past.length>1?`<div class="rh-tabs">${past.map(x=>`<button class="${x===r?'on':''}" data-a="rhj" data-v="${x.k}">J${num(x)}</button>`).join('')}</div>`:'';
+  const tm=(sd,m)=>`${logoTag(sd,'rh-lg')||''}<span>${esc(shortName(lg,m,sd))}</span>`;
+  const rows=c.ranking.map(x=>{ const u=x.u, p=effPick(u,lid,r);
+    let pk='<span class="rh-none">Pas de pari</span>', ml='';
+    if(p){ const sd=pickSides(p).map(y=>{ const m=(r.matches||{})[y.m]; if(!m) return ''; const sc=matchScore(lg,m);
+        const pick=y.p==='D'?`<b class="rh-pk"><span class="rh-eq">=</span>Nul</b>`:`<b class="rh-pk">${tm(y.p==='H'?m.h:m.a,m)}</b>`;
+        return pick+`<span class="rh-ml">${logoTag(m.h,'rh-sl')||''}<span>${esc(shortName(lg,m,m.h))}</span><em>${sc?esc(sc.replace(' - ',' – ')):'–'}</em><span>${esc(shortName(lg,m,m.a))}</span>${logoTag(m.a,'rh-sl')||''}</span>`; });
+      pk=sd.join(''); }
+    const pt=ri.pts&&ri.pts[u]!=null?ri.pts[u]:null;
+    const badge=pt==null?(p?'<span class="rh-pt w8">…</span>':'<span class="rh-pt z">0</span>'):`<span class="rh-pt ${pt>=3?'g':pt>0?'d':'z'}">${pt>0?'+'+pt:'0'}</span>`;
+    return `<div class="rh-r ${u===S.me?'me':''}">${avatarOf(u)}<span class="rh-nm">${esc(nameOf(u))}</span><div class="rh-c">${pk}</div>${badge}</div>`; }).join('');
+  return `<div class="card rh-card"><div class="sv-h"><span>Historique des paris</span></div>${tabs}${rows}</div>`;
+}
 function raceRanking(c){
   const lg=c.lg, lid=lg.id, r=pendR(c)||c.rounds.find(r=>t(r.deadline)>now()), vis=picksVisible(lg)||(!!r&&t(r.deadline)<=now());
   const n=r?((c.info[r.k]||{}).n||(c.rounds.indexOf(r)+1)):0;
@@ -1958,6 +1977,7 @@ function raceRanking(c){
   h+=c.ranking.map((x,i)=>`<div class="rk-tr ${x.pos===1?'first':''}"><div class="rk-pos">${x.pos}</div>${avatarOf(x.u)}<div class="rk-nm"><b>${esc(nameOf(x.u))}${x.u===S.me?'<span class="toi">TOI</span>':''}</b></div><div class="rk-ga ${x.ga>0?'p':x.ga<0?'n':''}">${x.ga>0?'+':''}${x.ga||0}</div><div class="rk-pts">${c.pts[x.u]||0}</div>${showPk?`<div class="rk-pk">${pill(x.u,i)}</div>`:''}</div>`).join('');
   if(showPk && !vis) h+=`<div class="rk-note">Les paris de la J${n} seront révélés le ${fmtDT(r.deadline)}. Tu vois seulement le tien.</div>`;
   h+=`</div>`;
+  h+=raceHistCard(c);
 
   return h;
 }
@@ -2225,7 +2245,7 @@ const CARD_ICO='<svg class="jcard" viewBox="0 0 32 32" aria-hidden="true"><rect 
 const CHEV_RND=up=>`<span class="cvr ${up?'up':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>`;
 const REF_RULES=`<div class="rfr"><p><span>1</span><span><b>Invite un pote</b> avec le bouton « Inviter » : ton code parrainage est inclus dans le message.</span></p><p><span>2</span><span><b>Il s'inscrit avec ton code</b> &amp; <b>participe à une ligue</b> : tu gagnes <b>1 joker</b>.</span></p><p><span>3</span><span><b>Ton joker</b> Double chance s'utilise dans une ligue qui accepte les jokers.</span></p><p><span>4</span><span><b>1 joker par ligue</b> au maximum, et <b>3 jokers</b> maximum en stock.</span></p><small>Ton code ne marche que pour les nouveaux inscrits, et tu ne peux pas l'utiliser toi-même.</small></div>`;
 function inviteCard(c){
-  if(c.status!=='upcoming') return ''; const lg=c.lg, k='ivh'+lg.id, op=!!S.open[k];
+  if(c.status!=='upcoming' && !(lateJoin(c) && isMember(c.lg.id))) return ''; const lg=c.lg, k='ivh'+lg.id, op=!!S.open[k];
   const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
   return `<div class="iva"><div class="iva-c"><div class="iva-r"><span class="iva-jk">${CARD_ICO}</span><div class="iva-tx"><b>Ramène tes potes</b><b class="j">et gagne des jokers</b></div><button class="ivc-go" data-a="invite" data-v="${lg.id}">${ico}Inviter</button></div>${op?`<div class="iva-b">${REF_RULES}</div>`:''}</div><button class="iva-m" data-a="toggle" data-v="${k}">${op?'Masquer':'Comment ça marche ?'}</button></div>`;
 }
