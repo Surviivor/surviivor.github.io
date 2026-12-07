@@ -744,7 +744,7 @@ const A = {
   pushX(){ try{ localStorage.setItem('survivor-push-x',String(Date.now())); }catch(e){} render(); },
   ltype(v){ S.view.ltype=S.view.ltype===v?null:v; render(); },
   lsport(v){ S.view.lsport=S.view.lsport===v?null:v; render(); },
-  open(v){ const lg_=S.leagues[v]; if(lg_&&lg_.scoring==='carrot'){ const go=()=>{ location.href='carrot/index.html?l='+encodeURIComponent(v); }; if(isMember(v)) return go(); if(guard()) return; return writeMe({leagues:{[v]:new Date().toISOString()}}).then(go); }
+  open(v){ const lg_=S.leagues[v]; if(lg_&&lg_.scoring==='carrot'){ const go=()=>{ location.href='carrot/index.html?l='+encodeURIComponent(v)+'&v='+Date.now(); }; if(isMember(v)) return go(); if(guard()) return; return writeMe({leagues:{[v]:new Date().toISOString()}}).then(go); }
     S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; if(rcpDue(v)) S.recap=v; render(); scrollTo(0,0); celebrate(v); },
   openSurv(v){ A.open(v); S.view.ltab='surv'; render(); scrollTo(0,0); },
   back(){ S.view.league=null; render(); scrollTo(0,0); },
@@ -2383,7 +2383,7 @@ function viewLeague(lid){
   let h=leagueHero(c,lid);
   if(lg.scoring==='carrot'){
     if(!mine) h+=`<div class="banner info"><span class="ico">🥕</span><div style="flex:1">Rejoins la ligue pour proposer et accepter des deals.</div><button class="btn sm green" data-a="join" data-v="${lid}">JE M'INSCRIS</button></div>`;
-    h+=`<div class="crt-card"><img class="crt-wm" src="img/carrot.png" alt="Carrot"><p>Chacun part de <b>50 carottes</b>. Propose des deals sur les matchs de ton choix, accepte ceux des autres. Le plus riche au 31/12 gagne <b>150 €</b> en bon d’achat Decathlon.</p><a class="btn crt-go" href="carrot/index.html?l=${encodeURIComponent(lid)}">Ouvrir Carrot</a></div>`;
+    h+=`<div class="crt-card"><img class="crt-wm" src="img/carrot.png" alt="Carrot"><p>Chacun part de <b>50 carottes</b>. Propose des deals sur les matchs de ton choix, accepte ceux des autres. Le plus riche au 31/12 gagne <b>150 €</b> en bon d’achat Decathlon.</p><a class="btn crt-go" href="carrot/index.html?l=${encodeURIComponent(lid)}&v=${Date.now()}">Ouvrir Carrot</a></div>`;
     return h; }
   if(c.points && c.status==='finished') h+= c.firsts.includes(S.me)?`<div class="banner win"><span class="ico">🏆</span>Tu es le premier à ${c.N} points : tu gagnes la ligue !</div>`:`<div class="banner dead"><span class="ico">🏁</span>Ligue terminée · ${c.firsts.map(w=>esc(nameOf(w))).join(' & ')} ${c.firsts.length>1?'gagnent':'gagne'} en atteignant ${c.N} points</div>`;
   else if(c.status==='finished') h+= c.winners.includes(S.me)?`<div class="banner win"><span class="ico">🏆</span>${c.winners.length>1?'Tu fais partie des 2 derniers survivants !':'Tu es le grand gagnant !'}</div>`:`<div class="banner dead"><span class="ico">🏁</span>Ligue terminée · ${c.winners.map(w=>esc(nameOf(w))).join(' & ')} ${c.winners.length>1?'gagnent':'gagne'}</div>`;
