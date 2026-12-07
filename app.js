@@ -1198,7 +1198,7 @@ function leagueCardNew(c){ let h='';
 function dashCard(myL, todo){
   if(S.guest) return '';
   let open=0, done=0, next=null, nextAll=null;
-  myL.forEach(c=>{ if(c.status!=='live'||!c.alive.includes(S.me)) return; const r=openR(c); if(!r) return; open++;
+  myL.forEach(c=>{ if(c.lg.scoring==='carrot'||c.status!=='live'||!c.alive.includes(S.me)) return; const r=openR(c); if(!r) return; open++;
     const ok=!!pickOf(S.me,c.lg.id,r.k), tt=t(r.deadline); if(ok) done++; else if(!next||tt<next) next=tt; if(!nextAll||tt<nextAll) nextAll=tt; });
   const ratio=open?done/open:1, C0=94.25, arc=Math.max(todo?4:0,Math.round(ratio*C0*10)/10);
   const ring=`<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${arc} 200"/></svg>`;
@@ -2434,7 +2434,7 @@ function viewLeague(lid){
 
 function viewParis(){
   let h=`<div class="ptitle">${titleImg('title-mes-paris.png','MES PARIS')}</div>`+notifBand();
-  const my=Object.keys(S.leagues).filter(lid=>isMember(lid)&&shownL(lid)).map(C).filter(Boolean);
+  const my=Object.keys(S.leagues).filter(lid=>isMember(lid)&&shownL(lid)).map(C).filter(c=>c&&c.lg.scoring!=='carrot'); // Carrot n'a jamais de pari à valider
   if(!my.length) return h+`<div class="empty"><div class="ico">🎟️</div><h3>AUCUNE LIGUE</h3><p>Inscris-toi à une ligue pour jouer.</p><button class="btn" data-a="tab" data-v="ligues">VOIR LES LIGUES</button></div>`;
   const next=[], wait=[], hist=[];
   my.forEach(c=>{
@@ -2701,7 +2701,7 @@ function myPendDone(c){
   if(c.points) return rs.every(Boolean);
   return sd.some((o,i)=>rs[i] && pickOk(c.lg,rs[i].r,o.x.p)) && aliveNow(c).includes(S.me);
 }
-function countTodo(){ let n=0; Object.keys(S.leagues).filter(lid=>isMember(lid)&&shownL(lid)).forEach(lid=>{ const c=C(lid); if(!c||c.status==='finished'||!c.alive.includes(S.me)) return; const r=openR(c); if(r && (c.grill?grillPicks(pickOf(S.me,lid,r.k)).length<grillN(c.lg,r):!pickOf(S.me,lid,r.k))) n++; }); return n; }
+function countTodo(){ let n=0; Object.keys(S.leagues).filter(lid=>isMember(lid)&&shownL(lid)).forEach(lid=>{ const c=C(lid); if(!c||c.lg.scoring==='carrot'||c.status==='finished'||!c.alive.includes(S.me)) return; const r=openR(c); if(r && (c.grill?grillPicks(pickOf(S.me,lid,r.k)).length<grillN(c.lg,r):!pickOf(S.me,lid,r.k))) n++; }); return n; }
 // ---------- Écran « verdict » : résultat de la dernière journée, montré une seule fois
 const vKey=(lid,rk)=>'survivor-verdict-'+lid+'-'+rk;
 const vSeen=(lid,rk)=>{ try{ return !!localStorage.getItem(vKey(lid,rk)); }catch(e){ return true; } };

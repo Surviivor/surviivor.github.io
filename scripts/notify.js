@@ -78,7 +78,7 @@ function build(app, now) {
     const url = SITE + '?l=' + lid;
 
     // 1. Rappel avant l'heure limite
-    if (c.status !== 'finished') {
+    if (c.status !== 'finished' && lg.scoring !== 'carrot') { // Carrot : jamais de rappel « valide tes paris »
       for (const r of c.rounds) {
         const left = t(r.deadline) - now; if (left <= 0 || left > REMIND_H * 36e5) continue;
         const who = c.points ? c.mem : c.alive;
