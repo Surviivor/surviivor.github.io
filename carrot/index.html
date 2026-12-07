@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207195402"></script>
+<script src="../firebase-config.js?v=20261207195903"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207195402"></script>
+<script type="module" src="fb.js?v=20261207195903"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -363,7 +363,7 @@ function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${
  let extra='';
  if(d.state==='live'&&d.buyIn) extra=`<div class="buy"><span><b>${P[d.u].n}</b> te donne <b>${d.buyIn} 🥕</b> pour annuler le duel</span><button data-a="buyok" data-v="${d.id}">Accepter</button><button class="n" data-a="buyno" data-v="${d.id}">Non</button></div>`;
  else if(d.state==='live'&&d.buySent) extra=`<div class="tagw">⏳ Rachat proposé : tu donnes ${d.buySent} 🥕 pour annuler · en attente de ${P[d.u].n}</div>`;
- 
+ else if(d.state==='live') extra=`<div class="ac"><button data-a="buy" data-v="${d.id}">💸 Proposer un rachat</button></div>`;
  else if(d.state==='wait') extra='';
  else if(0) extra=`<div class="buy" style="background:#FBF3DA;color:#16181D"><span><b>${P[d.u].n}</b> a mordu à ton deal. Tu le reproposes à d’autres ?</span><button data-a="repro" data-v="${d.id}">↻ Reproposer</button></div>`;
  return `<div class="card du">${d.combo?comboHdr(d).replace('</div>',st+'</div>').replace(/<small>[^<]*<\/small>/,''):`<div class="h1r">${L(m.h)}${m.hn} – ${m.an}${L(m.a)}${st}</div>`}
@@ -708,7 +708,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207195402'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207195903'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
@@ -741,24 +741,26 @@ function sync(){
  const duels=Object.entries(RD.duels).map(([id,d])=>({id,...d})).sort((a,b)=>(b.at||0)-(a.at||0));
  duels.forEach(d=>{ ensureMT(d.m,d.mt); (d.combo||[]).forEach(c=>ensureMT(c.m,c.mt)); [d.a,d.b].forEach(x=>{ if(!(x in bal)){ bal[x]=50; wl[x]={w:0,l:0}; ids.add(x);} });
   if(d.res==='g'){ bal[d.a]+=d.want; bal[d.b]-=d.want; wl[d.a].w++; wl[d.b].l++; }
-  else if(d.res==='b'){ bal[d.a]-=d.give; bal[d.b]+=d.give; wl[d.a].l++; wl[d.b].w++; } });
+  else if(d.res==='b'){ bal[d.a]-=d.give; bal[d.b]+=d.give; wl[d.a].l++; wl[d.b].w++; }
+  else if(d.res==='r'){ const [,amt,buyer]=String(d.score||'').split('|'); const n=+amt||0, other=buyer===d.a?d.b:d.a; if(buyer in bal){ bal[buyer]-=n; bal[other]+=n; } } });
  // joueurs
  for(const k in P) if(k!=='me') delete P[k];
  [...ids].forEach((id,i)=>{ const k=K(id); const base=k==='me'?P.me:(P[k]={}); Object.assign(base,{img:IMGS[id]||'',n:k==='me'?(NAMES[id]||'Toi'):(NAMES[id]||'Joueur'),c:k==='me'?'#E0803A':COLS[Object.keys(ID2K).indexOf(id)%COLS.length],car:bal[id],w:wl[id].w,l:wl[id].l,vs:[0,0,0],h:[]}); });
  // duels du point de vue de chacun
  const mine=[], past=[]; MOV=[];
  duels.forEach(d=>{ const iamA=d.a===MYID, iamB=d.b===MYID, oth=iamA?d.b:d.a; const snap=MT[d.m]?{}:{};
-  const sc=(d.score||'').replace(/\s*-\s*/,' – '); const won=d.res==='g'?d.a:d.res==='b'?d.b:null;
+  const sc=d.res==='r'?'':(d.score||'').replace(/\s*-\s*/,' – '); const won=d.res==='g'?d.a:d.res==='b'?d.b:null;
   if(won){ const wk=K(won), lk=K(won===d.a?d.b:d.a), amt=d.res==='g'?d.want:d.give;
    past.push({id:'p'+d.id,a:K(d.a),b:K(d.b),m:d.m,t:escH(G(d.cg)[1]),win:amt,w:won===d.a?'a':'b'});
    P[wk]&&P[wk].h.push([lk,`${MT[d.m].hn} – ${MT[d.m].an}`,amt]); P[lk]&&P[lk].h.push([wk,`${MT[d.m].hn} – ${MT[d.m].an}`,-amt]); }
   if(!iamA&&!iamB) return;
-  const mts=(d.combo?d.combo.map(c=>c.m):[d.m]).map(k=>MT[k]).filter(Boolean), isLive=!d.res&&mts.some(x=>x.st==='in'), isDone=!d.res&&mts.length&&mts.every(x=>x.st==='post');
-  const st=d.res==='x'?'off':d.res?((d.res==='g')===iamA?'won':'lost'):isLive?'live':'wait';
+  const mts=(d.combo?d.combo.map(c=>c.m):[d.m]).map(k=>MT[k]).filter(Boolean), isLive=!d.res&&mts.some(x=>x.st==='in'||(x.st!=='post'&&Date.now()>x.d&&Date.now()<x.d+(x.sp==='basket'?3:2.3)*36e5)), isDone=!d.res&&mts.length&&mts.every(x=>x.st==='post');
+  const st=d.res==='x'||d.res==='r'?'off':d.res?((d.res==='g')===iamA?'won':'lost'):isLive?'live':'wait';
   const M0=MT[d.m]; let lnow=null, lsc='', lmn='';
-  if(isLive&&M0){ lmn=lmin(M0); if(!d.combo&&M0.hs!=null){ lsc=`${M0.hs} – ${M0.as}`; const v=liveEval(d.t,d.side,d.n,M0); if(v!=null) lnow=(v===iamA)?'g':'b'; } }
-  const x={id:d.id,t:d.t,m:d.m,u:K(oth),g:iamA?G(d.cg):G(d.cb),b:iamA?G(d.cb):G(d.cg),win:iamA?d.want:d.give,lose:iamA?d.give:d.want,state:st,score:isLive?lsc:(isDone&&!d.combo&&M0&&M0.hs!=null?`${M0.hs} – ${M0.as}`:sc),min:lmn,now:lnow,chk:isDone?1:0,combo:d.combo||null,cv:d.combo&&iamB?1:0,mine:iamA?1:0};
+  if(isLive&&M0){ lmn=lmin(M0); if(!d.combo&&M0.hs!=null&&M0.st==='in'){ lsc=`${M0.hs} – ${M0.as}`; const v=liveEval(d.t,d.side,d.n,M0); if(v!=null) lnow=(v===iamA)?'g':'b'; } }
+  const x={id:d.id,t:d.t,m:d.m,u:K(oth),g:iamA?G(d.cg):G(d.cb),b:iamA?G(d.cb):G(d.cg),win:iamA?d.want:d.give,lose:iamA?d.give:d.want,state:st,score:isLive?lsc:(isDone&&!d.combo&&M0&&M0.hs!=null?`${M0.hs} – ${M0.as}`:sc),min:lmn,now:lnow,chk:isDone?1:0,buySent:!d.res&&((RD.players[MYID]||{}).buys||{})[d.id]?RD.players[MYID].buys[d.id].amt:0,buyIn:(()=>{ if(d.res) return 0; const o=((RD.players[oth]||{}).buys||{})[d.id], no=(((RD.players[MYID]||{}).buyNo)||{})[d.id]||0; return o&&o.at>no?o.amt:0; })(),combo:d.combo||null,cv:d.combo&&iamB?1:0,mine:iamA?1:0};
   mine.push(x); const ok=P[x.u]; if(ok&&won){ if(st==='won'){ ok.vs[1]++; } else ok.vs[0]++; }
+  if(d.res==='r'){ const [,amt,buyer]=String(d.score||'').split('|'); MOV.push([x.u,'Rachat '+(buyer===MYID?'payé à ':'reçu de ')+P[x.u].n,MT[d.m]?`${MT[d.m].hn} – ${MT[d.m].an}`:'',buyer===MYID?-(+amt):+amt]); }
   if(won) MOV.push([x.u,(st==='won'?'Gagné':'Perdu')+' contre '+P[x.u].n,`${MT[d.m].hn} – ${MT[d.m].an}${sc?' · '+sc:''}`,st==='won'?x.win:-x.lose]); });
  MOV=MOV.slice(0,6); S.duels=mine; S.past=past;
  // deals ouverts
@@ -781,6 +783,10 @@ function buildNotifs(open,duels,negsOn){ const out=[], sn=seen(), nm=u=>P[K(u)]?
  duels.forEach(d=>{
   if(d.a===MYID) add('Tes deals',d.b,`<b>${nm(d.b)}</b> a accepté ton deal ${d.combo?'combiné':mt(d.m)}`,d.at);
   if(d.res==='x'&&(d.a===MYID||d.b===MYID)) add('Tes duels',d.a===MYID?d.b:d.a,`Duel annulé contre <b>${nm(d.a===MYID?d.b:d.a)}</b> : match reporté ou annulé`,d.settledAt);
+  if(d.a===MYID||d.b===MYID){ const oth=d.a===MYID?d.b:d.a, ob=((RD.players[oth]||{}).buys||{})[d.id];
+   if(!d.res&&ob&&ob.at>((((RD.players[MYID]||{}).buyNo)||{})[d.id]||0)) add('Tes duels',oth,`<b>${nm(oth)}</b> te propose un rachat : il te donne ${ob.amt} 🥕 pour annuler le duel ${mt(d.m)}`,ob.at);
+   if(d.res==='r'&&d.settledBy!==MYID){ const [,amt]=String(d.score||'').split('|'); add('Tes duels',oth,`<b>${nm(oth)}</b> a accepté ton rachat : duel annulé (−${amt} 🥕)`,d.settledAt); }
+   const mb=((RD.players[MYID]||{}).buys||{})[d.id], rn=(((RD.players[oth]||{}).buyNo)||{})[d.id]; if(!d.res&&mb&&rn&&rn>=mb.at) add('Tes duels',oth,`<b>${nm(oth)}</b> a refusé ton rachat : le duel continue`,rn); }
   if((d.res==='g'||d.res==='b')&&(d.a===MYID||d.b===MYID)&&d.settledBy!==MYID){ const iamA=d.a===MYID, won=(d.res==='g')===iamA, amt=d.res==='g'?d.want:d.give, oth=iamA?d.b:d.a;
    add('Tes duels',oth,won?`Duel gagné contre <b>${nm(oth)}</b> : +${amt} 🥕`:`Duel perdu contre <b>${nm(oth)}</b> : −${amt} 🥕`,d.settledAt); } });
  open.forEach(d=>{ if(d.by===MYID){ negsOn(d.id).forEach(([u,n])=>add('Tes deals',u,`<b>${nm(u)}</b> veut négocier ton deal ${d.combo?'combiné':mt(d.m)} : il veut ${n.win} 🥕 au lieu de ${d.give}`,n.at)); return; }
@@ -844,7 +850,12 @@ document.addEventListener('click',async e=>{ const el=e.target.closest('[data-a]
  if(a==='pubsend'){ stop(); const ids=Object.keys(PUB.sel).filter(k=>PUB.sel[k]&&K2ID[k]).map(k=>K2ID[k]); const did=window.__lastDeal; if(!ids.length) return toast('Coche au moins un copain'); if(!did) return;
   const me=RD.players[MYID]||{joined:Date.now()}; try{ await DB.doc('players/'+MYID).set({...me,pings:{...(me.pings||{}),[did]:ids}}); toast('Notification envoyée à '+Object.keys(PUB.sel).filter(k=>PUB.sel[k]).map(k=>P[k].n).join(', ')); PUB.sel={}; pubDraw(); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
  if(a==='notifs'){ setTimeout(()=>{ try{ localStorage.setItem(SEENK(),String(Date.now())); }catch(e){} },300); }
- if(['buy','byok','buyok','buyno'].includes(a)){ stop(); toast('Bientôt disponible'); return; }
+ if(a==='byok'){ stop(); if(busy()) return; const d=RD.duels[BY.id]; if(!d||d.res){ close(); return toast('Ce duel est déjà réglé'); }
+  const me=RD.players[MYID]||{joined:Date.now()}; try{ await DB.doc('players/'+MYID).set({...me,buys:{...(me.buys||{}),[BY.id]:{amt:BY.v,at:Date.now()}}}); close(); toast('Proposition de rachat envoyée'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
+ if(a==='buyok'){ stop(); if(busy()) return; const d=RD.duels[v]; if(!d||d.res) return toast('Ce duel est déjà réglé'); const oth=d.a===MYID?d.b:d.a, o=((RD.players[oth]||{}).buys||{})[v]; if(!o) return toast('Ce rachat n’est plus valable');
+  try{ await DB.doc('duels/'+v).update({res:'r',score:'rachat|'+o.amt+'|'+oth,settledBy:MYID,settledAt:Date.now()}); toast(`Duel annulé : +${o.amt} 🥕 de la part de ${P[K(oth)]?P[K(oth)].n:'ton adversaire'}`); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
+ if(a==='buyno'){ stop(); if(busy()) return; const me=RD.players[MYID]||{joined:Date.now()}; try{ await DB.doc('players/'+MYID).set({...me,buyNo:{...(me.buyNo||{}),[v]:Date.now()}}); toast('Rachat refusé : le duel continue'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
+ if(['repro'].includes(a)){ stop(); toast('Bientôt disponible'); return; }
 },true);
 /* Enregistrer les copains après le traitement normal */
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-a]'); if(!el||!DB||!MYID) return; const a=el.dataset.a; if(a!=='friend'&&a!=='frt') return;

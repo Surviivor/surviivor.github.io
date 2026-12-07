@@ -110,8 +110,11 @@ service cloud.firestore {
       // Créé par celui qui vient d'accepter le deal
       allow create: if signedIn() && request.resource.data.b == request.auth.uid
         && get(/databases/$(database)/documents/carrot/$(lid)/deals/$(request.resource.data.deal)).data.takenBy == request.auth.uid;
-      // Régler le duel : un des deux joueurs ou l'admin
-      allow update: if signedIn() && (request.auth.uid in [resource.data.a, resource.data.b] || isAdmin())
+      // Les duels sont réglés par la tâche automatique (compte de service).
+      // Un joueur peut seulement accepter un rachat (res = 'r') sur un duel pas encore réglé.
+      allow update: if signedIn() && request.auth.uid in [resource.data.a, resource.data.b]
+        && resource.data.get('res', null) == null && request.resource.data.res == 'r'
+        && request.resource.data.settledBy == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['res', 'score', 'settledBy', 'settledAt']);
       allow delete: if isAdmin();
     }

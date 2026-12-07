@@ -1417,7 +1417,7 @@ function carrotBal(lid){
   if(S.mode==='demo'||!db){ CRB[lid].bal={[S.me]:7}; return CRB[lid].bal; }
   try{ db.collection('carrot/'+lid+'/duels').onSnapshot(sn=>{ const b={};
     sn.docs.forEach(d=>{ const x=d.data&&d.data(); if(!x||!x.res) return; const add=(u,v)=>{ b[u]=(b[u]||0)+v; };
-      if(x.res==='g'){ add(x.a,+x.want||0); add(x.b,-(+x.want||0)); } else if(x.res==='b'){ add(x.a,-(+x.give||0)); add(x.b,+x.give||0); } });
+      if(x.res==='g'){ add(x.a,+x.want||0); add(x.b,-(+x.want||0)); } else if(x.res==='b'){ add(x.a,-(+x.give||0)); add(x.b,+x.give||0); } else if(x.res==='r'){ const [,n,buyer]=String(x.score||'').split('|'); add(buyer,-(+n||0)); add(buyer===x.a?x.b:x.a,+n||0); } });
     CRB[lid].bal=b; render(); }, ()=>{}); }catch(e){}
   return null; }
 function homeRanks(myL){
