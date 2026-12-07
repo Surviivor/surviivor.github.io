@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207163603"></script>
+<script src="../firebase-config.js?v=20261207163858"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207163603"></script>
+<script type="module" src="fb.js?v=20261207163858"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -698,6 +698,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207163858'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
@@ -786,7 +787,7 @@ function setUnavailable(msg){ const b=document.querySelector('.demo'); if(b){ b.
 const busy=()=>{ if(!DB||!MYID){ toast('Connexion en cours…'); return true; } return false; };
 function dealDoc(id){ return DB.doc('deals/'+id); }
 // Un même pari (même match, même condition) ne peut pas être publié deux fois tant que le premier est ouvert
-const dealKey=d=>d.by+'|'+(d.combo?d.combo.map(c=>c.m+':'+c.l).join('+'):d.m+':'+G(d.cg)[1]);
+const dealKey=d=>d.by+'|'+(d.combo?d.combo.map(c=>c.m+':'+c.l).join('+'):d.m+':'+(d.t||'')+':'+G(d.cg)[1]);
 async function dedupe(){ if(!OWNER||window.__cleaned||!DB) return; window.__cleaned=1; const seenK={}, del=[];
  Object.entries(RD.deals).filter(([id,d])=>d.st==='open').sort((a,b)=>(a[1].at||0)-(b[1].at||0)).forEach(([id,d])=>{ const k=dealKey(d); if(seenK[k]) del.push(id); else seenK[k]=1; });
  let n=0; for(const id of del){ try{ await dealDoc(id).delete(); n++; }catch(e){ console.warn('dedupe',id,e); } } if(n) toast(n+' deal'+(n>1?'s':'')+' en double supprimé'+(n>1?'s':'')); }
@@ -799,15 +800,17 @@ document.addEventListener('click',async e=>{ const el=e.target.closest('[data-a]
   const nOf=(t,n)=>n??((TY_[t]||{}).num?TY_[t].num[2]:null);
   const combo=NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l,t:c.t,side:c.side,n:nOf(c.t,c.n),pl:c.pl||null,mt:snap(c.m)})),{m:NW.m,ic:g[0],l:g[1],t:NW.t,side:NW.side,n:nOf(NW.t,NW.n),pl:NW.pl||null,mt:snap(NW.m)}]:null;
   const m=MT[NW.m]; if(!m||m.d<Date.now()) return toast('Ce match a déjà commencé');
-  if(window.__pubBusy) return; const k0=dealKey({by:MYID,m:NW.m,cg:GO(cg),combo});
+  if(window.__pubBusy) return; const k0=dealKey({by:MYID,m:NW.m,t:NW.t,cg:GO(cg),combo});
   if(Object.values(RD.deals).some(d=>d.st==='open'&&d.by===MYID&&(!MT[d.m]||MT[d.m].d>Date.now())&&dealKey(d)===k0)) return toast('Tu as déjà publié ce deal : modifie ses carottes dans Mes deals');
-  window.__pubBusy=1; setTimeout(()=>window.__pubBusy=0,3000);
+  window.__pubBusy=1; setTimeout(()=>window.__pubBusy=0,1500);
   const ref=DB.collection('deals').doc(); const toId=NW.to&&K2ID[NW.to]; const body={...(toId?{to:toId}:{}),by:MYID,m:NW.m,mt:{h:m.h,a:m.a,hn:m.hn,an:m.an,w:m.w,o:m.o,sp:m.sp,lg:m.lg,d:m.d},t:NW.t,side:NW.side,n:nOf(NW.t,NW.n),pl:NW.pl||null,cg:GO(cg),cb:GO(b),want:NW.want,give:NW.give,st:'open',at:Date.now(),...(combo?{combo}:{})};
-  try{ await ref.set(body); }catch(err){ return toast('Impossible de publier ('+(err.code||'erreur')+')'); }
+  // enregistrement en arrière-plan : la page n'attend pas la réponse du serveur (réseau lent = pas d'écran figé)
+  ref.set(body).catch(err=>toast('Impossible de publier ('+(err.code||'erreur')+')'));
   window.__lastDeal=ref.id;
   const sd={m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo,to:NW.to}; close(); setTimeout(()=>pubSheet(sd),220); return; }
  if(a==='acc'){ stop(); if(busy()) return; const d=S.deals.find(x=>x.id==v); if(!d) return toast('Ce deal n’est plus disponible'); const raw=RD.deals[v]; if(!raw||raw.st!=='open') return toast('Trop tard : quelqu’un l’a déjà pris');
-  close(); try{ await dealDoc(v).update({st:'taken',takenBy:MYID,takenAt:Date.now()}); await DB.collection('duels').doc().set({deal:v,a:raw.by,b:MYID,m:raw.m,mt:raw.mt,t:raw.t,cg:raw.cg,cb:raw.cb,want:raw.want,give:raw.give,at:Date.now(),res:null,...(raw.combo?{combo:raw.combo}:{})}); }catch(err){ return toast('Impossible d’accepter ('+(err.code||'erreur')+')'); }
+  if(window.__accBusy) return; window.__accBusy=1; close(); toast('Acceptation…'); try{ await dealDoc(v).update({st:'taken',takenBy:MYID,takenAt:Date.now()}); await DB.collection('duels').doc().set({deal:v,a:raw.by,b:MYID,m:raw.m,mt:raw.mt,t:raw.t,cg:raw.cg,cb:raw.cb,want:raw.want,give:raw.give,at:Date.now(),res:null,...(raw.combo?{combo:raw.combo}:{})}); }catch(err){ window.__accBusy=0; return toast('Impossible d’accepter ('+(err.code||'erreur')+')'); }
+  window.__accBusy=0;
   setTimeout(()=>accSheet(d),220); return; }
  if(a==='settle'){ stop(); const d=RD.duels[v]; if(!d) return; const can=OWNER||d.a===MYID||d.b===MYID; if(!can) return toast('Seuls les deux joueurs ou l’admin peuvent régler ce duel');
   window.__settle=v; sheet(`<div class="ac-big">Régler le duel</div><div class="ac-sub">${escH(MT[d.m].hn)} – ${escH(MT[d.m].an)} · en attendant le règlement automatique</div>
