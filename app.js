@@ -1261,7 +1261,8 @@ function ruleLine(c){ const lg=c.lg, pz=prizeOf(lg), win=pz?`remporte <b>${esc(p
   if(c.points) return `Une équipe par journée, ses points sont les tiens. Le premier à ${c.N} pts ${win}`;
   return `Une équipe par journée. Si elle ne gagne pas, tu sors. Le dernier en vie ${win}`; }
 function homeHero(all){
-  const up=[...all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt)), ...all.filter(c=>lateJoin(c)&&!isMember(c.lg.id))];
+  const feat=all.filter(c=>c.grill&&/ligue\s*1/i.test(c.lg.name)&&c.status!=='finished'&&(c.status==='upcoming'||isMember(c.lg.id)||lateJoin(c)));
+  const up=[...feat, ...[...all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt)), ...all.filter(c=>lateJoin(c)&&!isMember(c.lg.id))].filter(c=>!feat.includes(c))];
   const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   if(!up.length){ const last=[...all].sort((x,y)=>t(y.lg.startAt)-t(x.lg.startAt))[0];
     return `<div class="h2-hero h2-empty"><div class="h2-sc"><div class="h2-sl">${last?`<div class="h2-cv">${coverHtml(last.lg)}</div>`:''}<div class="h2-sh"></div><div class="h2-sb e1">
