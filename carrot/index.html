@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207160637"></script>
+<script src="../firebase-config.js?v=20261207162440"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207160637"></script>
+<script type="module" src="fb.js?v=20261207162440"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -103,6 +103,7 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .who .nm,.ph .nm{font:inherit;font-weight:700;padding:0;margin:0;border:0!important;text-decoration:underline dotted #9A9DA3;text-decoration-thickness:1.5px;text-underline-offset:4px;vertical-align:baseline;line-height:inherit}
 .lht{display:flex;align-items:center;justify-content:space-between;gap:10px}.bell{position:relative!important;right:auto!important;top:auto!important;flex:none}
 .avf{position:relative;display:inline-flex;flex:none}.avf .av{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #F6C343}.avf i{position:absolute;right:-5px;bottom:-4px;font-style:normal;font-size:10px;background:#fff;border-radius:50%;width:15px;height:15px;display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.dnbn{margin-top:8px;font:500 12.5px P;color:#8A8F98;text-align:center}.grpav{display:inline-flex;margin-right:4px}.grpav>*{border:2px solid #F1EEE7;border-radius:50%;box-sizing:content-box}.grpav>*+*{margin-left:-7px}
 .grp{display:flex;align-items:center;gap:6px;font:700 11px G;letter-spacing:1.3px;text-transform:uppercase;color:#5F636B;margin:6px 4px 8px}
 .seg button em{font-style:normal;font:700 10.5px P;background:#16181D;color:#F6C343;border-radius:8px;padding:1px 6px;margin-left:4px;letter-spacing:0}
 .cat{font:700 10.5px G;letter-spacing:1.2px;text-transform:uppercase;color:#9A9DA3;margin:10px 0 5px}
@@ -345,12 +346,13 @@ function comboRows(d,winTxt,loseTxt,win,lose,cg='',cb='',inv=false,who=''){
  const box=`<div class="cch">${d.combo.map((c,i)=>`${i?'<i>+</i>':''}<span>${ic(c.ic)}${ART(c.l)}</span>`).join('')}</div>`;
  const row=(cls,v,a,t,x)=>`<div class="oc ${cls} ${x}"><span class="l">${v} <span class="n">${a}${C}</span> ${t}</span></div>`;
  return box+(inv?row('g',winTxt,win,'si c’est faux',cg)+row('r',loseTxt,lose,'si tout se réalise',cb):row('g',winTxt,win,'si tout se réalise',cg)+row('r',loseTxt,lose,'si c’est faux',cb)); }
+const DNB=d=>d&&d.t==='dnb'?'<div class="dnbn">Match nul : chacun reprend sa mise</div>':'';
 function dealCard(d){ const sent=S.sent[d.id], fr=S.friends[d.u];
  const share=`<button class="wa" data-a="wa" data-v="${d.id}" aria-label="Partager sur WhatsApp">${WA}</button>`;
  const mt=d.combo?`<span class="dh-c">Combiné · ${[...new Set(d.combo.map(c=>c.m))].length} matchs</span>`:`${MT[d.m].hn} – ${MT[d.m].an}`;
  const lg=d.combo?'':`<span class="dh-lg">${Ls(MT[d.m].h)}${Ls(MT[d.m].a)}</span>`;
  return `<div class="card"><div class="dh">${av(d.u,36)}<span class="dh-t dh-2"><span class="dh-n"><button class="nm" data-a="prof" data-v="${d.u}">${P[d.u].n}</button> te propose</span><small class="dh-s">${mt}${d.max?` · ${d.max-d.taken} place${d.max-d.taken>1?'s':''} sur ${d.max}`:''}</small></span>${lg}</div>
- ${d.combo?comboRows(d,VG(d.u),VL(d.u),d.win,d.lose,'','',!!d.cv,d.cv?P[d.u].n+' parie que :':'Si tu acceptes, tu paries que :'):ocRow(d,'g','g',d.win,VG(d.u))+ocRow(d,'b','r',d.lose,VL(d.u))}
+ ${d.combo?comboRows(d,VG(d.u),VL(d.u),d.win,d.lose,'','',!!d.cv,d.cv?P[d.u].n+' parie que :':'Si tu acceptes, tu paries que :'):ocRow(d,'g','g',d.win,VG(d.u))+ocRow(d,'b','r',d.lose,VL(d.u))+DNB(d)}
  ${sent?`<div class="tagw">⏳ Ta contre-offre : +${sent[0]} / −${sent[1]} · en attente de ${P[d.u].n}</div><div class="ac"><button class="y" data-a="acc" data-v="${d.id}">J’accepte tel quel</button>${share}</div>`
  :`<div class="ac"><button class="y" data-a="acc" data-v="${d.id}">J’accepte</button><button data-a="neg" data-v="${d.id}">Négocier</button>${share}</div>`}</div>`;}
 function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${d.score} · ${d.min}</span>`,wait:`<span class="st wait">⏱ ${m.w}</span>`,won:`<span class="st won">✓ Gagné · ${d.score}</span>`,lost:`<span class="st lost">Perdu · ${d.score}</span>`,off:`<span class="st wait">Annulé</span>`}[d.state];
@@ -365,7 +367,7 @@ function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${
  else if(0) extra=`<div class="buy" style="background:#FBF3DA;color:#16181D"><span><b>${P[d.u].n}</b> a mordu à ton deal. Tu le reproposes à d’autres ?</span><button data-a="repro" data-v="${d.id}">↻ Reproposer</button></div>`;
  return `<div class="card du">${d.combo?comboHdr(d).replace('</div>',st+'</div>').replace(/<small>[^<]*<\/small>/,''):`<div class="h1r">${L(m.h)}${m.hn} – ${m.an}${L(m.a)}${st}</div>`}
  <div class="who">${avF(d.u,22)}<p class="ph">Contre <button class="nm" data-a="prof" data-v="${d.u}">${P[d.u].n}</button></p></div>
- ${d.combo?comboRows(d,VG(d.u,d.state),VL(d.u,d.state),d.win,d.lose,cg,cb,!!d.cv,d.cv?P[d.u].n+' parie que :':'Tu paries que :'):ocRow(d,'g','g '+cg,d.win,VG(d.u,d.state),cg==='now'?nb:'')+ocRow(d,'b','r '+cb,d.lose,VL(d.u,d.state),cb==='now'?nb:'')}${extra}</div>`;}
+ ${d.combo?comboRows(d,VG(d.u,d.state),VL(d.u,d.state),d.win,d.lose,cg,cb,!!d.cv,d.cv?P[d.u].n+' parie que :':'Tu paries que :'):ocRow(d,'g','g '+cg,d.win,VG(d.u,d.state),cg==='now'?nb:'')+ocRow(d,'b','r '+cb,d.lose,VL(d.u,d.state),cb==='now'?nb:'')+DNB(d)}${extra}</div>`;}
 function vis(){ const q=S.q.toLowerCase(); return S.deals.filter(d=>(S.fs==='all'||!S.fs||MT[d.combo?d.combo[0].m:d.m].sp===S.fs)&&(S.mf==='all'||(S.mf==='fr'?S.friends[d.u]:(d.combo?d.combo.some(c=>c.m===S.mf):d.m===S.mf)))&&(!q||((d.combo||[{m:d.m,l:d.g&&d.g[1]}]).map(c=>MT[c.m].hn+' '+MT[c.m].an+' '+c.l).join(' ')+' '+P[d.u].n).toLowerCase().includes(q))).sort((a,b)=>(S.friends[b.u]?1:0)-(S.friends[a.u]?1:0)); }
 var LOGO={};function LP(k){return LOGO[k]||"l/"+k+".png"}
 function render(){
@@ -388,12 +390,12 @@ function render(){
   <div class="secT"><b>Deals proposés</b><button class="new" data-a="new">＋ Proposer un deal</button></div>`;
   const v=vis(), vf=v.filter(d=>S.friends[d.u]), vo=v.filter(d=>!S.friends[d.u]);
   if(!v.length) h+=`<div class="card empty">Aucun deal pour ce filtre.</div>`;
-  if(vf.length) h+=`<div class="grp">👯 Par tes potes</div>`+vf.map(dealCard).join('')+(vo.length?`<div class="grp" style="margin-top:14px">Les autres</div>`:'');
+  if(vf.length) h+=`<div class="grp"><span class="grpav">${vf.map(d=>d.u).filter((u,i,a)=>a.indexOf(u)===i).slice(0,3).map(u=>av(u,20)).join('')}</span>Par tes potes</div>`+vf.map(dealCard).join('')+(vo.length?`<div class="grp" style="margin-top:14px">Les autres</div>`:'');
   h+=vo.map(dealCard).join('');
   h+=`<div class="mk-end"><button class="new" data-a="new">＋ Proposer un deal</button></div>`;
  } else if(S.tab==='du'){
   const cur=S.duels.filter(d=>d.state==='live'||d.state==='wait'), done=S.duels.filter(d=>!(d.state==='live'||d.state==='wait'));
-  const pendCard=d=>{const m=MT[d.m]; return `<div class="pend"><div class="dh">${av('me',30)}<span class="dh-t"><b>Ton deal</b></span><span class="dh-m">${d.combo?`<span class="dh-c">Combiné · ${[...new Set(d.combo.map(c=>c.m))].length} matchs</span>`:`<span class="dh-l">${Ls(m.h)}</span>${m.hn} – ${m.an}<span class="dh-l r">${Ls(m.a)}</span>`}</span></div>${d.combo?comboRows(d,'Tu me donnes','Je te donne',d.win,d.lose,'','',false,'Je parie que :'):ocRow(d,'g','g',d.win,'Tu me donnes')+ocRow(d,'b','r',d.lose,'Je te donne')}${d.offers.length?d.offers.map(([u,x,y])=>`<div class="off"><span><b>${P[u].n}</b> veut négocier : il veut ${x} 🥕 au lieu de ${d.lose}${y!=null&&y!==d.win?` et te donne ${y} au lieu de ${d.win}`:''}</span><button data-a="offok" data-v="${d.id}|${u}">Accepter</button></div>`).join(''):''}<div class="ft"><span>⏱ Expire au coup d’envoi</span><span class="sp"></span><button data-a="edm" data-v="${d.id}">Modifier</button><button data-a="mwa" data-v="${d.id}">Partager</button></div></div>`};
+  const pendCard=d=>{const m=MT[d.m]; return `<div class="pend"><div class="dh">${av('me',30)}<span class="dh-t"><b>Ton deal</b></span><span class="dh-m">${d.combo?`<span class="dh-c">Combiné · ${[...new Set(d.combo.map(c=>c.m))].length} matchs</span>`:`<span class="dh-l">${Ls(m.h)}</span>${m.hn} – ${m.an}<span class="dh-l r">${Ls(m.a)}</span>`}</span></div>${d.combo?comboRows(d,'Tu me donnes','Je te donne',d.win,d.lose,'','',false,'Je parie que :'):ocRow(d,'g','g',d.win,'Tu me donnes')+ocRow(d,'b','r',d.lose,'Je te donne')+DNB(d)}${d.offers.length?d.offers.map(([u,x,y])=>`<div class="off"><span><b>${P[u].n}</b> veut négocier : il veut ${x} 🥕 au lieu de ${d.lose}${y!=null&&y!==d.win?` et te donne ${y} au lieu de ${d.win}`:''}</span><button data-a="offok" data-v="${d.id}|${u}">Accepter</button></div>`).join(''):''}<div class="ft"><span>⏱ Expire au coup d’envoi</span><span class="sp"></span><button data-a="edm" data-v="${d.id}">Modifier</button><button data-a="mwa" data-v="${d.id}">Partager</button></div></div>`};
   const gain=cur.reduce((a,d)=>a+d.win,0), loss=cur.reduce((a,d)=>a+d.lose,0);
   h+=`<div class="tsum"><div class="g">À gagner<b>+${gain} 🥕</b></div><div class="r">À perdre<b>−${loss} 🥕</b></div><div>Duels<b>${cur.length}</b></div></div>`;
   const row=(k,d,isMine)=>{ const m=MT[d.m], st=isMine?'pend':d.state, live=st==='live', open=S.open[k];
@@ -472,12 +474,13 @@ function clash1(a,b){ if(a.m!==b.m) return ''; const m=MT[a.m], W=['win','big'];
  if(a.t===b.t&&['o25','cor','pts','ecr'].includes(a.t)) return 'Tu as déjà une condition de ce type sur ce match.';
  return ''; }
 const clash=c=>NW.combo.map(x=>clash1(c,x)).find(Boolean)||''; let TY_;
-function fairness(){ const m=MT[NW.m]; let o; if(NW.t==='win') o=NW.side==='h'?m.o[0]:m.o[2]; else o=TY_[NW.t].od||1.9;
+function fairness(){ const m=MT[NW.m]; let o; if(NW.t==='win') o=NW.side==='h'?m.o[0]:m.o[2]; else if(NW.t==='dnb'){ const ph=1/(NW.side==='h'?m.o[0]:m.o[2]), pa=1/(NW.side==='h'?m.o[2]:m.o[0]); o=(ph+pa)/ph; } else o=TY_[NW.t].od||1.9;
  const fairW=(o-1)*NW.give; const ratio=NW.want/Math.max(.1,fairW); return {o,ratio,fairW}; }
 function similar(){ if(!['win','btts','o25'].includes(NW.t)||(NW.t==='o25'&&(NW.n??2)!==2)) return []; const mySide=NW.t==='win'?NW.side:(NW.t==='btts'?'y':'o');
  return S.deals.filter(d=>d.m===NW.m&&d.t===NW.t).map(d=>({d,same:d.vs===mySide})); }
 function newDeal(to){ NW={combo:[],to:to&&to!=='me'?to:null,m:Object.keys(MT).find(k=>!MT[k].past&&MT[k].sp==='foot'),sp:'foot',lg:'',t:'win',side:"h",give:4,want:1,max:1,n:null,pk:0,...(window.__pre||{})}; if(window.__pre) NW.pk=1; window.__pre=null;
  TY_={
+  dnb:{sp:'foot rugby',c:'Résultat',n:'Vainqueur, nul remboursé',side:1,lab:(m,t,o)=>[[t,`${o.n} gagne`],[o.x,`${o.on} gagne`]]},
   win:{sp:'foot rugby basket tennis',c:'Résultat',n:'Vainqueur',side:1,lab:(m,t,o)=>m.sp==='foot'||m.sp==='rugby'?[[t,`${o.n} gagne`],[o.x,`Nul ou ${o.on} gagne`]]:[[t,`${o.n} gagne`],[o.x,`${o.on} gagne`]]},
   big:{sp:'foot',c:'Résultat',n:'Gagne par X buts +',side:1,num:[1,5,2],od:3.2,lab:(m,t,o,p,n)=>[[t,`${o.n} gagne par ${n} but${n>1?'s':''} d’écart ou plus`],[o.x,`${o.n} ne gagne pas par ${n} but${n>1?'s':''} d’écart ou plus`]]},
   ht:{sp:'foot rugby',c:'Résultat',n:'Mène à la pause',side:1,od:2.6,lab:(m,t,o)=>[[t,`${o.n} mène à la mi-temps`],[o.x,`${o.n} ne mène pas à la pause`]]},
@@ -530,7 +533,7 @@ function newDeal(to){ NW={combo:[],to:to&&to!=='me'?to:null,m:Object.keys(MT).fi
   const pos=Math.max(4,Math.min(96,(f.ratio)*45)); const cls=f.ratio<=1.15?'ok':f.ratio<=1.8?'mid':'ko';
   const txt={ok:'✓ Deal équitable : il a des chances d’être accepté',mid:'Un peu à ton avantage : il risque de ne pas prendre',ko:'Trop gonflé : personne ne l’acceptera. Baisse ce que tu veux ou monte ce que tu donnes.'}[cls];
   const opp=sim.filter(x=>x.same), sm=sim.filter(x=>!x.same);
-  const simH=sim.length&&!NW.to?(opp.length?(()=>{const d=opp[0].d;return `<div class="opq"><div class="opq-t">💡 ${P[d.u].n} propose déjà l’inverse</div><div class="opq-s">Accepte son deal : pas besoin d’attendre un preneur, et pas de risque qu’il expire sans preneur.</div><div class="opq-c"><div class="dh">${av(d.u,26)}<span class="dh-t"><b>${P[d.u].n}</b> te propose</span><span class="dh-m">${MT[d.m].hn} – ${MT[d.m].an}</span></div>${ocRow(d,'g','g',d.win,VG(d.u))+ocRow(d,'b','r',d.lose,VL(d.u))}</div><div class="opq-b"><button class="y" data-a="simacc" data-v="${d.id}">J’accepte son deal</button><button data-a="simgo" data-v="${d.id}">Voir</button></div></div>`})():'')+(sm.length?`<div class="sim">${sm.map(({d})=>`<div class="row">${av(d.u,24)}<span><b>${P[d.u].n}</b> fait déjà le même pari que toi</span></div>`).join('')}</div>`:''):'';
+  const simH=sim.length&&!NW.to?(opp.length?(()=>{const d=opp[0].d;return `<div class="opq"><div class="opq-t">💡 ${P[d.u].n} propose déjà l’inverse</div><div class="opq-s">Accepte son deal : pas besoin d’attendre un preneur, et pas de risque qu’il expire sans preneur.</div><div class="opq-c"><div class="dh">${av(d.u,26)}<span class="dh-t"><b>${P[d.u].n}</b> te propose</span><span class="dh-m">${MT[d.m].hn} – ${MT[d.m].an}</span></div>${ocRow(d,'g','g',d.win,VG(d.u))+ocRow(d,'b','r',d.lose,VL(d.u))+DNB(d)}</div><div class="opq-b"><button class="y" data-a="simacc" data-v="${d.id}">J’accepte son deal</button><button data-a="simgo" data-v="${d.id}">Voir</button></div></div>`})():'')+(sm.length?`<div class="sim">${sm.map(({d})=>`<div class="row">${av(d.u,24)}<span><b>${P[d.u].n}</b> fait déjà le même pari que toi</span></div>`).join('')}</div>`:''):'';
   sheet(`<div class="sh" style="margin-top:0">Proposer un deal</div>
   <div class="pkh">${Ls(m.h)}${Ls(m.a)}<span>${m.hn} – ${m.an}<small>${m.w}</small></span><button data-a="nwpk" data-v="0" aria-label="Changer de match">✕</button></div>${['Résultat','Buts','Points','Essais','Sets','Service','Joueurs','Fun'].filter(c=>Object.entries(TY).some(([k,v])=>v.c===c&&v.sp.includes(m.sp)&&(!v.pl||(PL[m.h]||[]).length)&&!((k,sp)=>['ssc','top','ppts','tdbl','tri','trp','b4'].includes(k)||(k==='ht'&&sp!=='foot'))(k,m.sp))).map(c=>`<div class="cat">${c}</div><div class="opts">${Object.entries(TY).filter(([k,v])=>v.c===c&&v.sp.includes(m.sp)&&(!v.pl||(PL[m.h]||[]).length)&&!((k,sp)=>['ssc','top','ppts','tdbl','tri','trp','b4'].includes(k)||(k==='ht'&&sp!=='foot'))(k,m.sp)).map(([k,v])=>`<button class="${NW.t===k?'on':''}" data-a="nw" data-v="t|${k}">${v.n}</button>${NW.t===k&&v.side&&!v.num?`<span class="tmg">${['h','a'].map(sd=>{const bad=clash({...cand(),side:sd}); return `<button class="${NW.side===sd?'on':''} ${bad?'dis':''}" ${bad?`data-a="clash" data-v="${sd}"`:`data-a="nw" data-v="side|${sd}"`}>${Ls(sd==='h'?m.h:m.a)}${sd==='h'?m.hn:m.an}</button>`}).join('')}</span>`:''}${NW.t===k&&(v.num||v.pl)?`<div class="det">${TY[NW.t].num&&!TY[NW.t].sl?(()=>{const n=NW.n??TY[NW.t].num[2], f=THR[NW.t]||['','',0]; if(TY[NW.t].side){ const u=NW.t==='ecr'||NW.t==='pts'?'pts':'buts'; return `<div class="one"><span class="oneT">${['h','a'].map(sd=>`<button class="${NW.side===sd?'on':''}" data-a="nw" data-v="side|${sd}" aria-label="${sd==='h'?m.hn:m.an}">${Ls(sd==='h'?m.h:m.a)}</button>`).join('')}</span><span class="oneL">gagne de</span><span class="oneS"><button data-a="nw" data-v="n|-1">−</button><b>${n}</b><button data-a="nw" data-v="n|1">+</button></span><span class="oneL">${u} ou +</span></div>`; }
   return `<div class="thr"><span>${f[0]}</span><button data-a="nw" data-v="n|-1">−</button><b>${n}${f[2]?',5':''}</b><button data-a="nw" data-v="n|1">+</button><span>${f[1]}</span></div>`})():''}
@@ -544,7 +547,7 @@ function newDeal(to){ NW={combo:[],to:to&&to!=='me'?to:null,m:Object.keys(MT).fi
   <div class="hint" style="margin-top:10px">On ne peut pas miser plus de 10 🥕 par deal. Proposer est gratuit. Mais à ton 3ᵉ deal expiré sans preneur, tu perds 1 🥕 en pénalité.</div>
   <div class="hint" style="margin-top:12px">${NW.combo.length?'Ton deal :':'Ce que verront les autres :'}</div>
   ${NW.combo.length?(()=>{const cd={combo:[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]};return `<div class="prev"><div class="dh">${av('me',30)}<span class="dh-t"><b>Tu</b> proposes</span><span class="dh-m"><span class="dh-c">Combiné · ${[...new Set(cd.combo.map(c=>c.m))].length} matchs</span></span></div>${comboRows(cd,'Tu me donnes','Je te donne',NW.want,NW.give,'','',false,'Je parie que :')}</div>`})():`<div class="prev">${hdr({m:NW.m})}<div class="who">${av('me')}<p class="ph">Je te propose ce deal</p></div>
-   ${ocRow({g:b,b:g},'g','g',NW.give,'Je te donne')+ocRow({g:b,b:g},'b','r',NW.want,'Tu me donnes')}</div>`}
+   ${ocRow({g:b,b:g},'g','g',NW.give,'Je te donne')+ocRow({g:b,b:g},'b','r',NW.want,'Tu me donnes')+DNB(NW)}</div>`}
   <div class="cta"><button data-a="nwok">Publier le deal</button></div>
   `); };
  NW.draw=draw; NW.lab=lab; draw(); }
@@ -611,7 +614,7 @@ function repSheet(id){ const x=S.past.find(y=>y.id===id), m=MT[x.m]; RP={id,r:0}
  <div class="ac-sec">Un mot pour l’admin (facultatif)</div><textarea class="rpt" placeholder="Ce qui te paraît louche…"></textarea>
  <button class="rpok" data-a="rpok">Signaler</button><div class="ac-note">Ton signalement est anonyme. Dès 3 signalements, l’admin vérifie le deal.</div>`); RP.draw(); }
 function wa(id){ const d=S.deals.find(x=>x.id==id), m=MT[d.combo?d.combo[0].m:d.m]; SHD=d; SHF=null; SHT=`${P[d.u].n} propose ça sur Carrot. T’en dis quoi ? 🥕 ${location.href.split('#')[0]}#deal-${d.id}`;
- const html=`<img class="wm" src="carrot_word.png" alt=""><div class="card"><div class="dh">${av(d.u,30)}<span class="dh-t"><b>${P[d.u].n}</b> propose</span><span class="dh-m">${d.combo?'<span class="dh-c">Combiné</span>':m.hn+' – '+m.an}</span></div>${d.combo?comboRows(d,VG(d.u),VL(d.u),d.win,d.lose,'','',!!d.cv):ocRow(d,'g','g',d.win,VG(d.u))+ocRow(d,'b','r',d.lose,VL(d.u))}</div><div class="ft">Réponds dans Carrot 🥕</div>`.replace(/🥕/g,C);
+ const html=`<img class="wm" src="carrot_word.png" alt=""><div class="card"><div class="dh">${av(d.u,30)}<span class="dh-t"><b>${P[d.u].n}</b> propose</span><span class="dh-m">${d.combo?'<span class="dh-c">Combiné</span>':m.hn+' – '+m.an}</span></div>${d.combo?comboRows(d,VG(d.u),VL(d.u),d.win,d.lose,'','',!!d.cv):ocRow(d,'g','g',d.win,VG(d.u))+ocRow(d,'b','r',d.lose,VL(d.u))+DNB(d)}</div><div class="ft">Réponds dans Carrot 🥕</div>`.replace(/🥕/g,C);
  sheet(`<div class="ac-big">Partager ce deal</div><div class="ac-sub">L’image du deal part avec ton message</div>
  <div class="ac-sec">Ce que ton pote reçoit</div><div class="wac"><div class="wac-top"><span class="av" style="width:28px;height:28px;font-size:12px;background:#9AA0A8">?</span>Ton pote</div><div class="wac-b"><div class="wac-card">${html}</div><p>${SHT.split(' https')[0]}</p></div></div>
  <button class="wabig" data-a="shwa">${WA}Choisir à qui l’envoyer</button>`);
@@ -692,7 +695,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwm'){ const x=MT[v]; NW.m=v; NW.sp=x.sp; NW.lg=x.lg; NW.pl=null; NW.n=null; if(!TY_[NW.t].sp.includes(x.sp)) NW.t='win'; NW.draw(); }
  else if(a==='nwbr'){ if(NW.br&&NW.sp===v){ NW.br=0; } else { NW.br=1; NW.sp=v; NW.lg=Object.values(MT).find(x=>x.sp===v).lg; } NW.draw(); }
  else if(a==='nwqx'){ NW.q=''; NW.draw(); }
- else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
+ else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
@@ -736,7 +739,7 @@ function sync(){
    P[wk]&&P[wk].h.push([lk,`${MT[d.m].hn} – ${MT[d.m].an}`,amt]); P[lk]&&P[lk].h.push([wk,`${MT[d.m].hn} – ${MT[d.m].an}`,-amt]); }
   if(!iamA&&!iamB) return;
   const st=d.res==='x'?'off':d.res?((d.res==='g')===iamA?'won':'lost'):'wait';
-  const x={id:d.id,m:d.m,u:K(oth),g:iamA?G(d.cg):G(d.cb),b:iamA?G(d.cb):G(d.cg),win:iamA?d.want:d.give,lose:iamA?d.give:d.want,state:st,score:sc,combo:d.combo||null,cv:d.combo&&iamB?1:0,mine:iamA?1:0};
+  const x={id:d.id,t:d.t,m:d.m,u:K(oth),g:iamA?G(d.cg):G(d.cb),b:iamA?G(d.cb):G(d.cg),win:iamA?d.want:d.give,lose:iamA?d.give:d.want,state:st,score:sc,combo:d.combo||null,cv:d.combo&&iamB?1:0,mine:iamA?1:0};
   mine.push(x); const ok=P[x.u]; if(ok&&won){ if(st==='won'){ ok.vs[1]++; } else ok.vs[0]++; }
   if(won) MOV.push([x.u,(st==='won'?'Gagné':'Perdu')+' contre '+P[x.u].n,`${MT[d.m].hn} – ${MT[d.m].an}${sc?' · '+sc:''}`,st==='won'?x.win:-x.lose]); });
  MOV=MOV.slice(0,6); S.duels=mine; S.past=past;
@@ -745,7 +748,7 @@ function sync(){
  open.forEach(d=>{ ensureMT(d.m,d.mt); (d.combo||[]).forEach(c=>ensureMT(c.m,c.mt)); });
  S.deals=open.filter(d=>d.by!==MYID&&MT[d.m]).map(d=>({id:d.id,m:d.m,u:K(d.by),t:d.t,vs:d.side,g:G(d.cb),b:G(d.cg),win:d.give,lose:d.want,combo:d.combo||null,cv:d.combo?1:0}));
  const negsOn=id=>Object.entries(RD.players).filter(([u,p])=>u!==MYID&&p.negs&&p.negs[id]&&(p.negs[id].at||0)>(RD.deals[id].editedAt||0)).map(([u,p])=>[u,p.negs[id]]);
- S.mine=open.filter(d=>d.by===MYID&&MT[d.m]).map(d=>({id:d.id,m:d.m,g:G(d.cg),b:G(d.cb),win:d.want,lose:d.give,offers:negsOn(d.id).map(([u,n])=>[K(u),n.win,n.lose]),combo:d.combo||null}));
+ S.mine=open.filter(d=>d.by===MYID&&MT[d.m]).map(d=>({id:d.id,t:d.t,m:d.m,g:G(d.cg),b:G(d.cb),win:d.want,lose:d.give,offers:negsOn(d.id).map(([u,n])=>[K(u),n.win,n.lose]),combo:d.combo||null}));
  const me=RD.players[MYID]; S.friends={}; if(me&&me.friends) Object.keys(me.friends).forEach(id=>{ if(me.friends[id]) S.friends[K(id)]=1; });
  buildNotifs(open,duels,negsOn);
  document.head.insertAdjacentHTML('beforeend','<style>.stin{width:100%;border:0;border-radius:12px;background:#F2EFE8;padding:11px 12px;font:600 15px P;outline:0}</style>');

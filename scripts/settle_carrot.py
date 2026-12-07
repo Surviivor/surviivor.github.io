@@ -104,6 +104,7 @@ def evaluate(c, S):
     diff = me['score'] - ot['score']
     n = 0 if n is None else int(n)
     if t == 'win': return diff > 0
+    if t == 'dnb': return 'void' if diff == 0 else diff > 0
     if t in ('big', 'ecr'): return diff >= n
     if t == 'ht':
         if S['sport'] != 'soccer' or not me['ls'] or not ot['ls']: return None
@@ -200,6 +201,7 @@ def settle(d):
         if S == 'void': return ('x', '')
         if S is None: return None
         v = evaluate(c, S)
+        if v == 'void': return ('x', f"{S['h']['score']} – {S['a']['score']}" if len(conds) == 1 else '')
         if v is None:
             print('  condition non tranchable :', c); return None
         res.append(v)
