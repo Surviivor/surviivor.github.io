@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207200118"></script>
+<script src="../firebase-config.js?v=20261207202132"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207200118"></script>
+<script type="module" src="fb.js?v=20261207202132"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -483,9 +483,9 @@ function newDeal(to){ NW={combo:[],to:to&&to!=='me'?to:null,m:Object.keys(MT).fi
  TY_={
   dnb:{sp:'foot rugby',c:'Résultat',n:'Vainqueur, nul remboursé',side:1,lab:(m,t,o)=>[[t,`${o.n} gagne`],[o.x,`${o.on} gagne`]]},
   win:{sp:'foot rugby basket tennis',c:'Résultat',n:'Vainqueur',side:1,lab:(m,t,o)=>m.sp==='foot'||m.sp==='rugby'?[[t,`${o.n} gagne`],[o.x,`Nul ou ${o.on} gagne`]]:[[t,`${o.n} gagne`],[o.x,`${o.on} gagne`]]},
-  big:{sp:'foot',c:'Résultat',n:'Gagne par X buts +',side:1,num:[1,5,2],od:3.2,lab:(m,t,o,p,n)=>[[t,`${o.n} gagne par ${n} but${n>1?'s':''} d’écart ou plus`],[o.x,`${o.n} ne gagne pas par ${n} but${n>1?'s':''} d’écart ou plus`]]},
+  big:{sp:'foot',c:'Résultat',n:'Gagne par X buts +',side:1,num:[1,5,2],od:3.2,lab:(m,t,o,p,n)=>[[t,`${o.n} gagne avec ${n} but${n>1?'s':''} d’écart ou plus`],[o.x,n<=1?`${o.n} fait nul ou perd`:n===2?`${o.n} gagne d’un seul but, fait nul ou perd`:`${o.n} gagne de ${n-1} buts ou moins, fait nul ou perd`]]},
   ht:{sp:'foot rugby',c:'Résultat',n:'Mène à la pause',side:1,od:2.6,lab:(m,t,o)=>[[t,`${o.n} mène à la mi-temps`],[o.x,`${o.n} ne mène pas à la pause`]]},
-  ecr:{sp:'rugby basket',c:'Résultat',n:'Gagne par X points +',side:1,num:[1,30,10],od:2.6,lab:(m,t,o,p,n)=>[[t,`${o.n} gagne par ${n} points d’écart ou plus`],[o.x,`${o.n} ne gagne pas par ${n} points d’écart ou plus`]]},
+  ecr:{sp:'rugby basket',c:'Résultat',n:'Gagne par X points +',side:1,num:[1,30,10],od:2.6,lab:(m,t,o,p,n)=>[[t,`${o.n} gagne avec ${n} point${n>1?'s':''} d’écart ou plus`],[o.x,n<=1?`${o.n} ${m&&m.sp==='basket'?'perd':'fait nul ou perd'}`:`${o.n} gagne de moins de ${n} points${m&&m.sp==='basket'?' ou perd':', fait nul ou perd'}`]]},
   btts:{sp:'foot',c:'Buts',n:'Les 2 marquent',od:1.9,lab:()=>[['⚽','Les 2 équipes marquent'],['0','Une des 2 ne marque pas']]},
   o25:{sp:'foot',c:'Buts',n:'Nombre de buts',num:[0,6,2],od:1.9,lab:(m,t,o,p,n)=>[['⚽',`Plus de ${n},5 buts`],['0',`${n} but${n>1?'s':''} ou moins`]]},
   first:{sp:'foot',c:'Buts',n:'Marque en 1er',side:1,od:1.8,lab:(m,t,o)=>[[t,`${o.n} ouvre le score`],[o.x,`${o.on} ouvre le score`]]},
@@ -708,7 +708,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207200118'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207202132'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};

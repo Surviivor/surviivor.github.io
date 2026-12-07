@@ -164,7 +164,7 @@ def from_label(c, mt):
     ic = c.get('ic') or ''
     side = 'h' if mt and ic == mt.get('h') else 'a' if mt and ic == mt.get('a') else None
     m = re.search(r'(\d+)', l); n = int(m.group(1)) if m else None
-    rules = [(r'gagne par .* buts? d', 'big'), (r'gagne par .* points? d', 'ecr'), (r'mène à la mi-temps', 'ht'),
+    rules = [(r'gagne (par|avec) .* buts? d', 'big'), (r'gagne (par|avec) .* points? d', 'ecr'), (r'mène à la mi-temps', 'ht'),
              (r'Les 2 équipes marquent', 'btts'), (r'Plus de .* buts', 'o25'), (r'ouvre le score', 'first'),
              (r'0 – 0 à la mi-temps', 'zero'), (r'après la 85', 'late'), (r'Plus de .* points', 'pts'),
              (r'prolongation', 'ot'), (r'Plus de .* corners', 'cor'), (r'carton rouge', 'red'),
