@@ -12,9 +12,9 @@ COMPS = {
     'ita.1': ('soccer', 'ita.1', 60, 70, True), 'ger.1': ('soccer', 'ger.1', 60, 70, True),
     'uefa.champions': ('soccer', 'uefa.champions', 45, 100, False),
     'nba': ('basketball', 'nba', 10, 21, True), 'top14': ('rugby', '270559', 45, 100, False),
-    'uefa.europa': ('soccer', 'uefa.europa', 45, 100, False),
-    'fra.coupe_de_france': ('soccer', 'fra.coupe_de_france', 45, 100, False),
-    'rugby.champions': ('rugby', '271937', 45, 100, False),
+    'uefa.europa': ('soccer', 'uefa.europa', 7, 40, False),
+    'fra.coupe_de_france': ('soccer', 'fra.coupe_de_france', 7, 40, False),
+    'rugby.champions': ('rugby', '271937', 7, 40, False),
 }
 UA = {'User-Agent': 'Mozilla/5.0 (survivor-league data updater)'}
 PAUSE = 1.0
