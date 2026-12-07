@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207163858"></script>
+<script src="../firebase-config.js?v=20261207164330"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207163858"></script>
+<script type="module" src="fb.js?v=20261207164330"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -82,6 +82,7 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .fr{font:700 10.5px P;background:#EDE7FF;color:#5B47D6;border-radius:6px;padding:2px 6px;margin-left:8px}
 .exp{margin-left:8px;font:700 11px P;color:#C2412D;background:#FBE3DF;border-radius:6px;padding:2px 6px;white-space:nowrap}
 .multi{margin-left:auto;font:600 11.5px P;color:#5F636B;background:#F2EFE8;border-radius:999px;padding:3px 9px}
+.dwa{align-items:center;gap:8px}.dwa span{font:600 12.5px P;color:#5F636B}
 .wa{width:36px;height:36px;border-radius:50%!important;padding:0!important;background:#E7F8EE!important;display:grid;place-items:center}.wa svg{width:19px;height:19px}
 .bell{position:absolute;right:16px;top:16px;width:38px;height:38px;border-radius:50%;background:#2A2D34;display:grid;place-items:center}.bell svg{width:19px;height:19px}
 .bell i{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:#F6C343;color:#16181D;font:700 11px P;font-style:normal;display:grid;place-items:center;padding:0 4px}
@@ -367,7 +368,7 @@ function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${
  else if(0) extra=`<div class="buy" style="background:#FBF3DA;color:#16181D"><span><b>${P[d.u].n}</b> a mordu à ton deal. Tu le reproposes à d’autres ?</span><button data-a="repro" data-v="${d.id}">↻ Reproposer</button></div>`;
  return `<div class="card du">${d.combo?comboHdr(d).replace('</div>',st+'</div>').replace(/<small>[^<]*<\/small>/,''):`<div class="h1r">${L(m.h)}${m.hn} – ${m.an}${L(m.a)}${st}</div>`}
  <div class="who">${avF(d.u,22)}<p class="ph">Contre <button class="nm" data-a="prof" data-v="${d.u}">${P[d.u].n}</button></p></div>
- ${d.combo?comboRows(d,VG(d.u,d.state),VL(d.u,d.state),d.win,d.lose,cg,cb,!!d.cv,d.cv?P[d.u].n+' parie que :':'Tu paries que :'):ocRow(d,'g','g '+cg,d.win,VG(d.u,d.state),cg==='now'?nb:'')+ocRow(d,'b','r '+cb,d.lose,VL(d.u,d.state),cb==='now'?nb:'')+DNB(d)}${extra}</div>`;}
+ ${d.combo?comboRows(d,VG(d.u,d.state),VL(d.u,d.state),d.win,d.lose,cg,cb,!!d.cv,d.cv?P[d.u].n+' parie que :':'Tu paries que :'):ocRow(d,'g','g '+cg,d.win,VG(d.u,d.state),cg==='now'?nb:'')+ocRow(d,'b','r '+cb,d.lose,VL(d.u,d.state),cb==='now'?nb:'')+DNB(d)}${extra}${d.state==='live'||d.state==='wait'?`<div class="ac dwa"><button class="wa" data-a="dwa" data-v="${d.id}" aria-label="Envoyer sur WhatsApp">${WA}</button><span>Envoyer le duel sur WhatsApp</span></div>`:''}</div>`;}
 function vis(){ const q=S.q.toLowerCase(); return S.deals.filter(d=>(S.fs==='all'||!S.fs||MT[d.combo?d.combo[0].m:d.m].sp===S.fs)&&(S.mf==='all'||(S.mf==='fr'?S.friends[d.u]:(d.combo?d.combo.some(c=>c.m===S.mf):d.m===S.mf)))&&(!q||((d.combo||[{m:d.m,l:d.g&&d.g[1]}]).map(c=>MT[c.m].hn+' '+MT[c.m].an+' '+c.l).join(' ')+' '+P[d.u].n).toLowerCase().includes(q))).sort((a,b)=>(S.friends[b.u]?1:0)-(S.friends[a.u]?1:0)); }
 var LOGO={};function LP(k){return LOGO[k]||"l/"+k+".png"}
 function render(){
@@ -613,6 +614,14 @@ function repSheet(id){ const x=S.past.find(y=>y.id===id), m=MT[x.m]; RP={id,r:0}
  <div class="ac-sec">Pourquoi ?</div><div class="rpr">${['Ils se refilent des carottes','Le deal est trop gonflé pour être vrai','Autre chose'].map((t,i)=>`<button class="${RP.r===i?'on':''}" data-a="rpr" data-v="${i}">${t}</button>`).join('')}</div>
  <div class="ac-sec">Un mot pour l’admin (facultatif)</div><textarea class="rpt" placeholder="Ce qui te paraît louche…"></textarea>
  <button class="rpok" data-a="rpok">Signaler</button><div class="ac-note">Ton signalement est anonyme. Dès 3 signalements, l’admin vérifie le deal.</div>`); RP.draw(); }
+function dwa(id){ const d=S.duels.find(x=>x.id==id); if(!d) return; SHD=d; SHF=null; SHT='😅'; const m=MT[d.m];
+ const hd=d.combo?'<span class="dh-c">Combiné</span>':m.hn+' – '+m.an;
+ const body=d.combo?comboRows(d,'Tu me donnes','Je te donne',d.win,d.lose,'','',!!d.cv,d.cv?P[d.u].n+' parie que :':'Je parie que :'):ocRow(d,'g','g',d.win,'Tu me donnes')+ocRow(d,'b','r',d.lose,'Je te donne')+DNB(d);
+ const html=`<img class="wm" src="carrot_word.png" alt=""><div class="card"><div class="dh">${av('me',30)}<span class="dh-t"><b>${P.me.n==='Toi'?'Moi':P.me.n}</b> contre <b>${P[d.u].n}</b></span><span class="dh-m">${hd}</span></div>${body}</div><div class="ft">Duel en cours sur Carrot 🥕</div>`.replace(/🥕/g,C);
+ sheet(`<div class="ac-big">Envoyer ce duel</div><div class="ac-sub">L’image du duel part avec ton message</div>
+ <div class="ac-sec">Ce que ton pote reçoit</div><div class="wac"><div class="wac-top">${av(d.u,28)}${P[d.u].n}</div><div class="wac-b"><div class="wac-card">${html}</div><p>😅</p></div></div>
+ <button class="wabig" data-a="shwa">${WA}Choisir à qui l’envoyer</button>`);
+ cardImg(html).then(b=>{ if(SHD===d) SHF=b; }).catch(()=>{}); }
 function wa(id){ const d=S.deals.find(x=>x.id==id), m=MT[d.combo?d.combo[0].m:d.m]; SHD=d; SHF=null; SHT=`${P[d.u].n} propose ça sur Carrot. T’en dis quoi ? 🥕 ${location.href.split('#')[0]}#deal-${d.id}`;
  const html=`<img class="wm" src="carrot_word.png" alt=""><div class="card"><div class="dh">${av(d.u,30)}<span class="dh-t"><b>${P[d.u].n}</b> propose</span><span class="dh-m">${d.combo?'<span class="dh-c">Combiné</span>':m.hn+' – '+m.an}</span></div>${d.combo?comboRows(d,VG(d.u),VL(d.u),d.win,d.lose,'','',!!d.cv):ocRow(d,'g','g',d.win,VG(d.u))+ocRow(d,'b','r',d.lose,VL(d.u))+DNB(d)}</div><div class="ft">Réponds dans Carrot 🥕</div>`.replace(/🥕/g,C);
  sheet(`<div class="ac-big">Partager ce deal</div><div class="ac-sub">L’image du deal part avec ton message</div>
@@ -665,6 +674,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='edm'){ const d=S.mine.find(x=>x.id==v); if(!d) return; window.ED={id:d.id,want:d.win,give:d.lose}; edSheet(); }
  else if(a==='edv'){ const [k,dv]=v.split('|'); window.ED[k]=Math.max(1,Math.min(10,window.ED[k]+(+dv))); edSheet(); }
  else if(a==='edok'){ const d=S.mine.find(x=>x.id==window.ED.id); if(d){ d.win=window.ED.want; d.lose=window.ED.give; } close(); render(); toast('Deal modifié'); }
+ else if(a==='dwa'){ dwa(v); }
  else if(a==='mwa'){ const d=S.mine.find(x=>x.id==v); pubSheet({m:d.m,g:d.b,b:d.g,win:d.lose,lose:d.win,combo:null}); }
  else if(a==='nwto'){ NW.to=v||null; NW.draw(); }
  else if(a==='hx'){ S.hx=!S.hx; render(); }
@@ -698,7 +708,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207163858'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207164330'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
