@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207164330"></script>
+<script src="../firebase-config.js?v=20261207164429"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207164330"></script>
+<script type="module" src="fb.js?v=20261207164429"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -419,7 +419,7 @@ function render(){
   if(done.length) h+=`<div class="secT"><b>Terminés</b><small>${done.length}</small></div><div class="ttab">${done.map(d=>row('r'+d.id,d)).join('')}</div>`;
  } else {
   const r=fullRank();
-  h+=`<div class="card"><div class="secT" style="margin:0 0 6px"><b>Les plus riches</b><small>départ 50${C}</small></div>${r.map((k,i)=>`<button class="rk ${k==='me'?'me':''}" data-a="${k==='me'?'':'prof'}" data-v="${k}"><span class="n">${i+1}</span>${k==='me'?av(k,32):avF(k,32)}<div><b>${P[k].n}</b><small><span style="color:#17834A">${P[k].w} gagné${P[k].w>1?'s':''}</span> · <span style="color:#C2412D">${P[k].l} perdu${P[k].l>1?'s':''}</span></small></div><span class="c">${P[k].car}${C}</span>${k=='me'?'':`<span class="dfy" data-a="new" data-v="${k}">Défier</span>`}</button>`).join('')}</div>
+  h+=`<div class="card"><div class="secT" style="margin:0 0 6px"><b>Les plus riches</b><small>départ 50${C}</small></div>${r.map((k,i)=>`<button class="rk ${k==='me'?'me':''}" data-a="${k==='me'?'':'prof'}" data-v="${k}"><span class="n">${i+1}</span>${k==='me'?av(k,32):avF(k,32)}<div><b>${P[k].n}</b><small><span style="color:#17834A">${P[k].w} victoire${P[k].w>1?'s':''}</span> · <span style="color:#C2412D">${P[k].l} défaite${P[k].l>1?'s':''}</span></small></div><span class="c">${P[k].car}${C}</span>${k=='me'?'':`<span class="dfy" data-a="new" data-v="${k}">Défier</span>`}</button>`).join('')}</div>
   <div class="card"><div class="secT" style="margin:0 0 4px"><b>Deals passés</b><small>toute la ligue</small></div>
   <div class="pfl">${[['all','Tous'],['5','+5 🥕 et plus'],['8','+8 🥕 et plus'],['fr','Mes potes']].map(([k,l])=>`<button class="${S.pf===k?'on':''}" data-a="pf" data-v="${k}">${l}</button>`).join('')}</div>
   ${(()=>{ const ls=S.past.filter(x=>S.pf==='all'||(S.pf==='fr'?(S.friends[x.a]||S.friends[x.b]):x.win>=+S.pf));
@@ -708,7 +708,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207164330'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207164429'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
