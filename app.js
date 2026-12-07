@@ -1457,7 +1457,7 @@ function homeRanks(myL){
       line=`<div class="h2-trk h2sv">${order.slice(0,24).map(u=>`<i class="${an.includes(u)?'a':''}"></i>`).join('')}</div><span class="h2-lbl"><b>${a}</b> / ${n} en vie</span>`;
       body=`<div class="h2-svs">${an.slice(0,16).map(u=>avatarOf(u)).join('')}</div>`; }
     return `<div class="h2-clr ${out?'out':''} ${open?'open':''}"><button class="h2-clh" data-a="toggle" data-v="${key}"><span class="h2-r1"><span class="h2-cn">${h2Title(lg,false)}</span>${lotOf(lg)&&!out?`<span class="h2-lot">${CROWN_S}${esc(lotOf(lg))}</span>`:''}<span class="h2-rr">${right}${canHide(c)?`<span class="h2-x" role="button" aria-label="Supprimer de mes classements" data-a="hideL" data-v="${lg.id}|1">✕</span>`:`<span class="h2-chv">${HCHV}</span>`}</span></span><span class="h2-l2">${line}</span></button>
-      ${open?`<div class="h2-clb">${body}<button class="h2-full" data-a="open" data-v="${lg.id}">Classement complet →</button></div>`:''}</div>`; };
+      ${open?`<div class="h2-clb">${body}<button class="h2-full" data-a="openSurv" data-v="${lg.id}">Classement complet →</button></div>`:''}</div>`; };
   return `<div class="h2-sec"><b>Mes classements</b></div><div class="h2-cl">${L.map(row).join('')}</div>`;
 }
 // --- Les favoris de la journée : équipes les plus jouées par tous les joueurs, par championnat (journée close)
