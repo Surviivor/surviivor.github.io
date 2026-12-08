@@ -366,7 +366,7 @@ function compute(lid){
   if(isPoints(lg)) return computePoints(lg, mem, rounds);
   let alive=new Set(mem); const elimAt={}; const info={}; let finished=false, blocked=false, n=0;
   // Vies (Survivor) : lg.lives = vie(s) en réserve au départ ; lg.awayBonus = +1 vie après 3 paris gagnés de suite sur l'équipe à l'extérieur
-  const lives={}, streak={}; mem.forEach(u=>{ lives[u]=pick?(+lg.lives||0):0; streak[u]=0; });
+  const lives={}, streak={}, lateT={}; mem.forEach(u=>{ const j=((S.players[u]||{}).lateJ||{})[lid]; if(j&&pick) lateT[u]=t(j); lives[u]=pick&&!lateT[u]?(+lg.lives||0):0; streak[u]=0; });
   for(const r of rounds){
     n++; const ri={n, aliveBefore:[...alive], state:'open'}; info[r.k]=ri;
     const closed=t(r.deadline)<=now();
@@ -381,18 +381,20 @@ function compute(lid){
       ms.forEach(m=>{ const x=matchResult(lg,m); if(x) res[m.k]=x.r; else if(picked.has(m.k)) all=false; });
       ri.res=res;
       if(!ms.length || !all){ ri.state='waiting'; blocked=true; continue; }
-      let correct=A.filter(u=>{ const p=effPick(u,lid,r); return p && pickSides(p).some(x=>pickOk(lg,res[x.m],x.p)); });
+      const skip=u=>lateT[u]&&lateT[u]>t(r.deadline); // inscrit après cette journée : ni gagnée ni perdue
+      const realOk=A.filter(u=>{ if(skip(u)) return false; const p=effPick(u,lid,r); return p && pickSides(p).some(x=>pickOk(lg,res[x.m],x.p)); });
+      let correct=[...realOk, ...A.filter(skip)];
       const anyPick=A.some(u=>pickOf(u,lid,r.k));
       if(!anyPick){ ri.state='cancelled'; ri.out=[]; }
       // tous les survivants perdent la même journée : tout le monde est repêché, la journée est annulée pour eux
-      else if(!correct.length && !A.some(u=>lives[u]>0)){ const out=A.filter(u=>!pickOf(u,lid,r.k)); out.forEach(u=>elimAt[u]=r.k); if(out.length){ alive=new Set(A.filter(u=>!out.includes(u))); } ri.state=out.length?'done':'cancelled'; ri.out=out; ri.rescued=true; }
+      else if(!realOk.length && !A.some(u=>lives[u]>0)){ const out=A.filter(u=>!skip(u)&&!pickOf(u,lid,r.k)); out.forEach(u=>elimAt[u]=r.k); if(out.length){ alive=new Set(A.filter(u=>!out.includes(u))); } ri.state=out.length?'done':'cancelled'; ri.out=out; ri.rescued=true; }
       else {
         // bonus extérieur : tous les 3 paris sur une équipe qui joue à l'extérieur (gagnés ou non, pas forcément de suite) = +1 vie
         if(lg.redLantern){ ri.lantern=[]; A.forEach(u=>{ const p=effPick(u,lid,r); if(p && !p.j && correct.includes(u) && isLantern(lg,r,p)){ lives[u]++; ri.lantern.push(u); } }); }
         const wrong=A.filter(u=>!correct.includes(u)), saved=wrong.filter(u=>lives[u]>0); saved.forEach(u=>lives[u]--);
         const out=wrong.filter(u=>!saved.includes(u)); out.forEach(u=>elimAt[u]=r.k); alive=new Set(A.filter(u=>!out.includes(u))); ri.state='done'; ri.out=out; ri.saved=saved;
       }
-      if(ri.state==='done'){ let bold=null, br=0; correct.forEach(u=>{ const rk=pickRank(lg,r,pickOf(u,lid,r.k)); if(rk&&rk>br){ br=rk; bold=u; } }); if(bold) ri.bold={u:bold,rk:br}; }
+      if(ri.state==='done'){ let bold=null, br=0; realOk.forEach(u=>{ const rk=pickRank(lg,r,pickOf(u,lid,r.k)); if(rk&&rk>br){ br=rk; bold=u; } }); if(bold) ri.bold={u:bold,rk:br}; }
       if(mem.length>1 && alive.size<=1) finished=true;
     } else {
       let ca=0, cb=0; A.forEach(u=>{ const p=pickOf(u,lid,r.k); if(p&&p.p==='A') ca++; else if(p&&p.p==='B') cb++; });
@@ -778,7 +780,8 @@ const A = {
     const c=C(lid); if(!c) return;
     if(c.started && !lateJoin(c)) return toast('Inscriptions closes : la ligue a commencé.',true);
     if(guard()) return;
-    writeMe({leagues:{[lid]:new Date().toISOString()}}).then(()=>toast('Tu es inscrit ! Bonne chance 🍀'));
+    const svLate=c.started&&c.pick&&!c.points&&!c.grill&&c.lg.scoring!=='carrot', at=new Date().toISOString();
+    writeMe(svLate?{leagues:{[lid]:at},lateJ:{[lid]:at}}:{leagues:{[lid]:at}}).then(()=>toast(svLate?'Tu es inscrit ! Tu pars sans vie : ne te rate pas 🍀':'Tu es inscrit ! Bonne chance 🍀'));
   },
   leave(lid){
     const c=C(lid); if(!c||!isMember(lid)) return;
@@ -799,7 +802,8 @@ const A = {
       if(isMember(lg.id)){ A.open(lg.id); return; }
       const c=C(lg.id); if(c.started && !lateJoin(c)){ toast('Cette ligue a déjà commencé.',true); return false; }
       if(guard()) return false;
-      writeMe({leagues:{[lg.id]:new Date().toISOString()}}).then(()=>{ toast('Bienvenue dans '+lg.name+' !'); A.open(lg.id); });
+      const svLate=c.started&&c.pick&&!c.points&&!c.grill&&lg.scoring!=='carrot', at=new Date().toISOString();
+      writeMe(svLate?{leagues:{[lg.id]:at},lateJ:{[lg.id]:at}}:{leagues:{[lg.id]:at}}).then(()=>{ toast('Bienvenue dans '+lg.name+' !'); A.open(lg.id); });
     });
   },
   pick(lid, rk, mk, p){
@@ -1109,7 +1113,8 @@ function celebrate(lid){
 
 /* ================================================================ Views */
 // Race et Grill : on peut s'inscrire en cours de route (on part de 0 point)
-const lateJoin = c => !!c && ((c.points && c.status==='live') || (c.lg.scoring==='carrot' && c.status!=='finished'));
+// Inscription tardive : Race en cours, Carrot, ou Survivor en cours tant que personne n'est éliminé (le retardataire part sans vie)
+const lateJoin = c => !!c && ((c.points && c.status==='live') || (c.lg.scoring==='carrot' && c.status!=='finished') || (c.pick && !c.points && !c.grill && c.lg.scoring!=='carrot' && c.status==='live' && !Object.keys(c.elimAt||{}).length));
 function statusPill(c){ if(c.status==='upcoming') return '<span class="pill green">À venir</span>'; if(c.status==='finished') return '<span class="pill grey">Terminée</span>'; return '<span class="pill">En cours</span>'; }
 const catTag = k => `<span class="tag">${I[cat(k).icon]}${esc(cat(k).label)}</span>`;
 const HIDDEN_CATS=['tuprefere']; // « Tu préfères » désactivé pour le moment
