@@ -8,7 +8,7 @@ const CATS = {
   basket:{label:'Basketball',icon:'basket',emo:'🏀',mode:'pick',draw:false,cover:'orage',comps:['nba']},
   tuprefere:{label:'Tu préfères',icon:'flash',emo:'⚡',mode:'majority',draw:false,cover:'orage',comps:[]}
 };
-const COMP_NAMES = {'fra.1':'Ligue 1','fra.2':'Ligue 2','eng.1':'Premier League','esp.1':'Liga','ita.1':'Serie A','ger.1':'Bundesliga','uefa.champions':'Ligue des champions','nba':'NBA','top14':'Top 14'};
+const COMP_NAMES = {'fra.1':'Ligue 1','fra.2':'Ligue 2','eng.1':'Premier League','esp.1':'Liga','ita.1':'Serie A','ger.1':'Bundesliga','uefa.champions':'Ligue des champions','nba':'NBA','top14':'Top 14','uefa.europa':'Ligue Europa','fra.coupe_de_france':'Coupe de France','rugby.champions':'Champions Cup'};
 const COVERS = [
   {k:'gazon',label:'Gazon',emo:'🏟️',bg:'linear-gradient(160deg,#16A34A,#064E3B)'},
   {k:'terre',label:'Terre battue',emo:'🎾',bg:'linear-gradient(160deg,#EA580C,#7C2D12)'},
@@ -1401,7 +1401,9 @@ function homeMatches(myL){
       else pill=net>0?['gq','+'+net]:net<0?['rq','−'+(-net)]:['sv','0'];
       const key=fe?fe.id:'c'+mid;
       let o=M.get(key);
-      if(!o){ const m={h:fe?fe.h:{n:g.mt.hn||'?'},a:fe?fe.a:{n:g.mt.an||'?'},d:kt}; const hs=e&&e.hs!=null?+e.hs:null, as=e&&e.as!=null?+e.as:null;
+      if(!fe&&g.mt.lg){ const fk=Object.keys(COMP_NAMES).find(k=>COMP_NAMES[k]===g.mt.lg); if(fk&&!S.feeds[fk]) loadFeed(fk); } // charge le flux du match : logos, direct et score
+      if(!o){ const lgo=k=>/^t[a-z0-9_]+$/.test(k||'')?'data/logos/'+k.slice(1)+'.png':''; // logo d'après le code enregistré dans le deal (flux pas chargé sur l'accueil)
+        const m={h:fe?fe.h:{n:g.mt.hn||'?',logo:lgo(g.mt.h)},a:fe?fe.a:{n:g.mt.an||'?',logo:lgo(g.mt.a)},d:kt}; const hs=e&&e.hs!=null?+e.hs:null, as=e&&e.as!=null?+e.as:null;
         o={kind,kt,lg,m,hs,as,side:null,ok:kind==='done'&&!open.length?(net<0?false:true):null,lids:[],items:[],ev:e,sp:fe&&fe.sp}; M.set(key,o); }
       if(!o.lids.includes(lg.id)){ o.lids.push(lg.id); o.items.push({md:'carrot',pill,lid:lg.id,name:lg.name,lot:!!lotOf(lg)}); } }); });
   const rows=[...M.values()]; if(!rows.length) return '';
