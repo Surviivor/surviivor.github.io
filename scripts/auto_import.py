@@ -12,6 +12,9 @@ COMP_NAMES = {'fra.1': 'Ligue 1', 'fra.2': 'Ligue 2', 'eng.1': 'Premier League',
 AUTO_DAYS = 21
 
 
+MIN_MATCHES = 7  # une journée de moins de 7 matchs n'est jamais ajoutée automatiquement
+
+
 def ts(iso):
     if not iso:
         return 0
@@ -84,6 +87,8 @@ def main(data_dir):
             b = build_round(feed, comp, fr, n + 1)
             if not b or b[0] in rounds or b[0] in add:
                 continue
+            if len(b[1]['matches']) < MIN_MATCHES or (lg.get('skipRounds') or {}).get(b[0]):
+                continue  # journée incomplète, ou supprimée à la main par l'admin
             add[b[0]] = b[1]
             n += 1
         if add:

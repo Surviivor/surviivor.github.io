@@ -704,7 +704,7 @@ function buildRound(lg, comp, fr, nFallback){
 }
 // Automatic import: upcoming rounds of the league's championship (next 3 weeks), done by a manager's device.
 const autoBusy={};
-const AUTO_DAYS=21;
+const AUTO_DAYS=21, AUTO_MIN=7;
 function autoImport(lid){
   const lg=S.leagues[lid];
   if(!lg || !canManage(lg) || !lg.comp || !isPickMode(lg) || lg.autoImport===false || S.readOnly) return;
@@ -715,6 +715,7 @@ function autoImport(lid){
   f.rounds.filter(r=>t(r.s)>now() && t(r.s)>=start && t(r.s)<=horizon).forEach(fr=>{
     if(n>=cap) return;
     const b=buildRound(lg, lg.comp, fr, n+1); if(!b) return;
+    if(b.count<AUTO_MIN || (lg.skipRounds||{})[b.rk]) return; // journée incomplète, ou supprimée à la main : jamais ajoutée
     if((lg.rounds||{})[b.rk] || autoBusy[lid+b.rk]) return;
     add[b.rk]=b.round; autoBusy[lid+b.rk]=1; n++;
   });
@@ -1000,7 +1001,7 @@ const A = {
   },
   delRound(arg){
     const [lid,rk]=arg.split('|');
-    modal('<h3>SUPPRIMER LA JOURNÉE ?</h3><div class="muted">Les choix des joueurs sur cette journée ne compteront plus.</div>','SUPPRIMER',()=>{ const full=clone(S.leagues[lid]); delete full.id; delete full.rounds[rk]; replaceLeague(lid,full).then(()=>toast('Journée supprimée.')); });
+    modal('<h3>SUPPRIMER LA JOURNÉE ?</h3><div class="muted">Les choix des joueurs sur cette journée ne compteront plus.</div>','SUPPRIMER',()=>{ const full=clone(S.leagues[lid]); delete full.id; delete full.rounds[rk]; full.skipRounds={...(full.skipRounds||{}),[rk]:true}; replaceLeague(lid,full).then(()=>toast('Journée supprimée.')); });
   },
   delMatch(arg){
     const [lid,rk,mk]=arg.split('|');
