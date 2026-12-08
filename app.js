@@ -1294,7 +1294,7 @@ function homeHero(all){
   const crSl=cr?`<div class="h2-sl crs"><div class="h2-cv" data-a="open" data-v="${cr.lg.id}"><div class="crs-bg"><div class="crs-card"><div class="crs-hd"><img class="crs-av" src="${DEFAULT_AVATAR}" alt=""><span><b>Manu</b> te propose</span><span class="crs-m"><img src="data/logos/soccer_160.png" alt=""><img src="data/logos/soccer_7868.png" alt=""></span></div><div class="crs-g">Il te donne 4 ${CI} si le PSG ne gagne pas</div><div class="crs-r">Tu lui donnes 1 ${CI} si le PSG gagne</div><div class="crs-bt"><span class="y">J’accepte</span><span>Négocier</span></div></div></div></div><div class="h2-sh"></div><div class="h2-sb e1">
       <span class="h2-nl">Nouveau jeu</span>
       <div class="h2-tt" data-a="open" data-v="${cr.lg.id}">${whiteTitle('Carrot')}</div>
-      <div class="crs-sub">Parie des carottes contre tes potes<span class="h2-lot">${CROWN_S}150€</span></div>
+      <div class="crs-sub">Parie des carottes contre tes potes</div><div class="crs-win">${CROWN_S}Le gagnant remporte 150 €</div>
       <button class="h2-c1" data-a="open" data-v="${cr.lg.id}">Je joue<i>${ARR}</i></button></div></div>`:'';
   if(!up.length&&crSl) return `<div class="h2-hero"><div class="h2-sc">${crSl}</div></div>`;
   if(!up.length){ const last=[...all].sort((x,y)=>t(y.lg.startAt)-t(x.lg.startAt))[0];

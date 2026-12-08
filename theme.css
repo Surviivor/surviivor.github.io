@@ -2045,3 +2045,9 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .nc-join.nc-carrot img{width:20px;height:20px;flex:none;margin-top:-2px}
 .nc-carrot .nc-ct{font:600 15px/1 var(--bold);white-space:nowrap}
 .nc-carrot .nc-ct .ncwm{display:inline-block;width:60px;height:11.2px;margin:0 0 0 6px;vertical-align:baseline;-webkit-mask-position:left bottom;mask-position:left bottom}
+.crs-win{margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px;font:700 15px var(--bold);color:#F6C343}.crs-win .crw{width:20px;height:14px}
+.crs-card{top:100px}
+.crs-card .crs-g,.crs-card .crs-r{margin-top:6px;padding:8px 11px}
+.crs-card .crs-bt{margin-top:9px}
+.crs-win .crw path{fill:#F6C343}
+.crs-win{margin-top:-4px}
