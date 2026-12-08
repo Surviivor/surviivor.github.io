@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261207215004"></script>
+<script src="../firebase-config.js?v=20261208093639"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261207215004"></script>
+<script type="module" src="fb.js?v=20261208093639"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -183,6 +183,12 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .tmg{display:inline-flex;align-items:center;gap:2px;background:#E9E4D8;border-radius:999px;padding:3px}.tmg button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:999px;padding:6px 11px 6px 7px;font:700 13px P;color:#5F636B;cursor:pointer}.tmg button.on{background:#fff;color:#16181D;box-shadow:0 1px 3px #0002}.tmg button .lg.s,.tmg button img{width:20px;height:20px}
 .thr{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font:600 14px P;color:#16181D;flex-wrap:wrap}.thr button{width:34px;height:34px;border-radius:50%;border:0;background:#16181D;color:#fff;font:700 18px P;cursor:pointer;display:grid;place-items:center;padding:0}.thr b{font:800 20px G;min-width:34px;text-align:center}
 .cbch .ic{flex:none!important;width:30px;height:30px;display:inline-grid!important;place-items:center;flex-direction:row!important;font-size:15px}
+.cc2{margin-top:12px}.cc2r{background:#F6F3EC;border-radius:14px;padding:8px 11px;margin-bottom:6px}
+.cc2m{display:flex;align-items:center;gap:7px;font:600 13px P;color:#8A8F98;min-width:0}.cc2m img{width:20px;height:20px;object-fit:contain;flex:none}
+.cc2m .op,.cc2m .me{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc2m .me{color:#16181D;font-weight:700;background:#fff;border-radius:999px;padding:3px 9px 3px 4px;box-shadow:0 0 0 2px #F2C14E inset;flex:none}
+.cc2m i{font-style:normal;color:#C8C2B5}.cc2m em{margin-left:auto;font-style:normal;font:600 11px P;color:#8A8F98;white-space:nowrap;padding-left:4px}
+.cc2r small{display:block;font:600 12.5px P;color:#16181D;margin-top:4px}.cc2n{font:500 11.5px P;color:#8A8F98;margin:0 2px}
 .cch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.cch span{display:inline-flex;align-items:center;gap:6px;background:#F2EFE8;border-radius:999px;padding:5px 12px 5px 6px;font:600 13px P}.cch img{width:22px;height:22px;object-fit:contain}.cch em{font-style:normal;font-size:15px;width:22px;text-align:center}.cch i{font-style:normal;font:800 13px G;color:#8A8F98;width:22px;height:22px;border-radius:50%;background:#F2EFE8;display:grid;place-items:center}
 .pb-ok{width:52px;height:52px;border-radius:50%;background:#DDF3E5;color:#17834A;display:grid;place-items:center;font:800 24px G;margin:4px auto 8px}
 .wac{background:#EFE7DC;border-radius:18px;padding:12px}.wac-top{display:flex;align-items:center;gap:8px;font:700 13px P;margin-bottom:10px}.wac-b{background:#D9FDD3;border-radius:14px 4px 14px 14px;padding:6px;margin-left:34px}.wac-b p{font:500 13px P;padding:6px 6px 2px}
@@ -348,7 +354,10 @@ const VG=(u)=>`${IL(u)} te donne`, VL=()=>'Tu lui donnes';
 const ART=t=>t.replace(/^PSG\b/,'Le PSG').replace(/^OM\b/,'L’OM');
 function comboRows(d,winTxt,loseTxt,win,lose,cg='',cb='',inv=false,who=''){
  const ic=k=>/^[a-z][a-z0-9_]*$/.test(k)?`<img src="${LP(k)}" alt="">`:`<em>${k==='0'?'⚽':k}</em>`;
- const box=`<div class="cch">${d.combo.map((c,i)=>`${i?'<i>+</i>':''}<span>${ic(c.ic)}${ART(c.l)}</span>`).join('')}</div>`;
+ const TM=(k,n,me)=>`<span class="${me?'me':'op'}"><img class="lg" src="${LP(k)}" alt="">${n}</span>`; let anyW=false;
+ const box=`<div class="cc2">${d.combo.map(c=>{ const mm=MT[c.m]||c.mt; if(!mm||!mm.h) return `<div class="cc2r"><div class="cc2m"><span class="me">${ic(c.ic)}${ART(c.l)}</span></div></div>`;
+   const sd=c.side, simple=(sd==='h'||sd==='a')&&/ gagne$/.test(c.l||''); if(simple) anyW=true;
+   return `<div class="cc2r"><div class="cc2m">${TM(mm.h,mm.hn,simple&&sd==='h')}<i>–</i>${TM(mm.a,mm.an,simple&&sd==='a')}<em>${mm.w||''}</em></div>${simple?'':`<small>${ART(c.l)}</small>`}</div>`; }).join('')}${anyW?'<div class="cc2n">Entouré : l’équipe qui doit gagner</div>':''}</div>`;
  const row=(cls,v,a,t,x)=>`<div class="oc ${cls} ${x}"><span class="l">${v} <span class="n">${a}${C}</span> ${t}</span></div>`;
  return box+(inv?row('g',winTxt,win,'si c’est faux',cg)+row('r',loseTxt,lose,'si tout se réalise',cb):row('g',winTxt,win,'si tout se réalise',cg)+row('r',loseTxt,lose,'si c’est faux',cb)); }
 const DNB=d=>d&&d.t==='dnb'?'<div class="dnbn">Match nul : chacun reprend sa mise</div>':d&&d.t==='first'?'<div class="dnbn">0 – 0 : chacun reprend sa mise</div>':'';
@@ -717,7 +726,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261207215004'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261208093639'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
