@@ -747,13 +747,13 @@ const A = {
     scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:'smooth'}); },
   invX(){ try{ localStorage.setItem('survivor-inv-x',String(Date.now())); }catch(e){} render(); },
   howGrill(){ const g=Object.values(S.leagues).filter(l=>isGrill(l)&&shownL(l.id)&&/^\s*grill\s*x\s*ligue\s*1\b/i.test(l.name||'')).sort((a,b)=>(!!a.private-!!b.private)||t(b.createdAt)-t(a.createdAt))[0]; if(g) return A.open(g.id);
-    S.view.fmt='grill'; S.open.howX=false; S.slide=0; render(); setTimeout(()=>{ const s_=document.getElementById('slides'); if(s_) s_.scrollLeft=0; const e=document.querySelector('.how-card'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); },30); },
+    S.view.fmt='grill'; S.open.howX=false; S.open.howG=false; S.slide=0; render(); setTimeout(()=>{ const s_=document.getElementById('slides'); if(s_) s_.scrollLeft=0; const e=document.querySelector('.how-card'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); },30); },
   pushOn(){ enablePush(); },
   pushOff(){ disablePush(); },
   pushX(){ try{ localStorage.setItem('survivor-push-x',String(Date.now())); }catch(e){} render(); },
   ltype(v){ S.view.ltype=S.view.ltype===v?null:v; render(); },
   lsport(v){ S.view.lsport=S.view.lsport===v?null:v; render(); },
-  open(v){ const lg_=S.leagues[v]; if(lg_&&lg_.scoring==='carrot'){ const go=()=>{ location.href='carrot/index.html?l='+encodeURIComponent(v)+'&v='+Date.now(); }; if(isMember(v)) return go(); if(guard()) return; return writeMe({leagues:{[v]:new Date().toISOString()}}).then(go); }
+  open(v){ const lg_=S.leagues[v]; if(lg_&&lg_.scoring==='carrot'){ if(S.guest) return window.survivorLogin&&window.survivorLogin('Connecte-toi pour jouer à Carrot avec tes potes.'); const go=()=>{ location.href='carrot/index.html?l='+encodeURIComponent(v)+'&v='+Date.now(); }; if(isMember(v)) return go(); if(guard()) return; return writeMe({leagues:{[v]:new Date().toISOString()}}).then(go); }
     S.view.league=v; S.view.ltab='paris'; S.view.hv='days'; S.view.tab='ligues'; if(rcpDue(v)) S.recap=v; render(); scrollTo(0,0); celebrate(v); },
   openSurv(v){ A.open(v); S.view.ltab='surv'; render(); scrollTo(0,0); },
   back(){ S.view.league=null; render(); scrollTo(0,0); },
@@ -1494,7 +1494,7 @@ function viewHome(){
   const all=Object.values(S.leagues).filter(visible).map(l=>C(l.id)).filter(Boolean);
   const order={upcoming:0,live:1,finished:2};
   all.sort((a,b)=>(+(b.lg.pin||0))-(+(a.lg.pin||0)) || order[a.status]-order[b.status] || (a.status==='upcoming'?t(a.lg.startAt)-t(b.lg.startAt):t(b.lg.createdAt)-t(a.lg.createdAt)));
-  const fmt=S.view.fmt||'survivor', howOpen=!S.open.howX;
+  const fmt=S.view.fmt||'survivor', howK=S.guest?'howG':'howX', howOpen=!S.open[howK];
   const DESC={survivor:'Un mauvais pari et tu es éliminé. Le dernier en vie gagne.', oneshot:'Pas d’élimination : cumule des points pour gagner la ligue.'};
   const nOs=all.filter(c=>c.points).length, nSv=all.length-nOs;
   const cats=Object.keys(CATS).filter(k=>!HIDDEN_CATS.includes(k));
@@ -1515,7 +1515,7 @@ function viewHome(){
   let nextDl=null; myL.forEach(c=>{ if(c.status==='finished'||!c.alive.includes(S.me)) return; const r=openR(c); if(!r) return; const done=!!pickOf(S.me,c.lg.id,r.k); const cand={t:t(r.deadline), name:stripPrefix(c.lg.name), done};
     if(!nextDl || (nextDl.done && !done) || (nextDl.done===done && cand.t<nextDl.t)) nextDl=cand; });
   const avImg=`<img src="${me.avatar?blobUrl(me.avatar):DEFAULT_AVATAR}" data-fb="${esc(initials(nm))}" alt="">`;
-  let howH=`<div class="how-card ${howOpen?'open':''}"><div class="how"><button class="how-t how-tg" data-a="toggle" data-v="howX" aria-expanded="${howOpen}"><span class="how-l">${IC.qmark}Comment on joue&nbsp;?</span>${I.chev}</button>${howOpen?`
+  let howH=`<div class="how-card ${howOpen?'open':''}"><div class="how"><button class="how-t how-tg" data-a="toggle" data-v="${howK}" aria-expanded="${howOpen}"><span class="how-l">${IC.qmark}Comment on joue&nbsp;?</span>${I.chev}</button>${howOpen?`
     <div class="how-sw" role="tablist"><button role="tab" class="${fmt==='survivor'?'on':''}" data-a="fmt" data-v="survivor" aria-label="Survivor">${WM('survivor', false)}</button><button role="tab" class="${fmt==='oneshot'?'on':''}" data-a="fmt" data-v="oneshot" aria-label="Race">${WM('oneshot', false)}</button><button role="tab" class="${fmt==='grill'?'on':''}" data-a="fmt" data-v="grill" aria-label="Grill">${WM('grill', false)}</button></div></div>
   <div class="how-d">${fmt==='grill'?'– Range tes pronos –':fmt==='oneshot'?'– Cumule des points –':'– Le dernier en vie gagne –'}</div>
   <div class="slider"><div class="slides" id="slides">
@@ -1558,7 +1558,7 @@ ${fmt==='grill'?`    <div class="sl slide "><div class="sl-ph"><div class="il il
   const showList=S.guest||!myL.length;
   const joinB=`<button class="nc-join" data-a="joinCode">${I.key} Rejoindre une ligue privée avec un code</button><button class="nc-join nc-create" data-a="tab" data-v="admin">${I.plus} Créer une ligue et invite tes amis</button>`+carrotBtn(all);
   const hero=homeHero(all); S._hasHero=!!hero;
-  return `<div class="h2 ${hero?'has-hero':''}">`+homeBar()+hero+`<div class="h2-bands">`+installBand()+notifBand()+`</div>`+homeMine(myL,todo)+homeMatches(myL)+homeRanks(myL)+(showList?h:`<div class="h2-join">${joinB}</div>`)+`<div class="h2-how">${howH}</div></div>`;
+  return `<div class="h2 ${hero?'has-hero':''}">`+homeBar()+hero+`<div class="h2-bands">`+installBand()+notifBand()+`</div>`+(S.guest?`<div class="h2-how">${howH}</div>`:'')+homeMine(myL,todo)+homeMatches(myL)+homeRanks(myL)+(showList?h:`<div class="h2-join">${joinB}</div>`)+(S.guest?'':`<div class="h2-how">${howH}</div>`)+`</div>`;
 }
 
 function dlLine(r){
