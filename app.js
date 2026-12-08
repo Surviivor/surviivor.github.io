@@ -1292,7 +1292,7 @@ const carrotBtn=all=>{ const c=carrotLg(all); return c?`<button class="nc-join n
 function homeHero(all){
   const feat=all.filter(c=>c.grill&&/ligue\s*1/i.test(c.lg.name)&&c.status!=='finished'&&(c.status==='upcoming'||isMember(c.lg.id)||lateJoin(c)));
   const isCr=c=>c.lg.scoring==='carrot';
-  const up=[...feat, ...[...all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt)), ...all.filter(c=>lateJoin(c)&&!isMember(c.lg.id))].filter(c=>!feat.includes(c))].filter(c=>!isCr(c));
+  const up=[...feat, ...[...all.filter(c=>c.status==='upcoming').sort((a,b)=>t(a.lg.startAt)-t(b.lg.startAt)), ...all.filter(c=>lateJoin(c)&&(!isMember(c.lg.id)||(!c.points&&c.lg.scoring!=='carrot')))].filter(c=>!feat.includes(c))].filter(c=>!isCr(c));
   const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   // Carrot : une slide dédiée en tête (ligue dont je suis membre, sinon une ligue publique)
   const cr=carrotLg(all);
