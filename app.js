@@ -235,7 +235,7 @@ const defaultRules = lg => isGrill(lg) ? '' : isPoints(lg) ? pointsRules(nRounds
 const isMerguez = lg => !!(lg && lg.merguez && !isPoints(lg) && !isGrill(lg));
 // Merguez : on survit si l'équipe choisie PERD
 const pickOk = (lg, res, side) => isMerguez(lg) ? ((side==='H'&&res==='A')||(side==='A'&&res==='H')) : res===side;
-const allowDraw = lg => isGrill(lg) ? false : isPoints(lg) ? false : isMerguez(lg) ? false : lg.allowDraw!==undefined ? lg.allowDraw : cat(lg.category).draw;
+const allowDraw = lg => isGrill(lg) ? true : (lg.comp==='top14'||lg.category==='rugby') ? false : isPoints(lg) ? false : isMerguez(lg) ? false : lg.allowDraw!==undefined ? lg.allowDraw : cat(lg.category).draw;
 const roundsOf = lg => Object.entries(lg.rounds||{}).map(([k,r])=>({...r,k})).sort((a,b)=>t(a.deadline)-t(b.deadline)||a.k.localeCompare(b.k));
 const matchesOf = r => Object.entries(r.matches||{}).map(([k,m])=>({...m,k})).sort((a,b)=>t(a.d)-t(b.d)||a.k.localeCompare(b.k));
 const teamKey = side => side ? String(side.id || side.n || '').toLowerCase() : '';
