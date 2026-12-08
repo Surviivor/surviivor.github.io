@@ -199,6 +199,19 @@ def conditions(d):
 def settle(d):
     conds = conditions(d)
     if not conds: return None
+    if len(conds) > 1:
+        # Combiné : dès qu'une condition est perdue, le duel est réglé (le créateur avait besoin de tout)
+        pend = void = False
+        for c in conds:
+            S = summary(c['m'])
+            if S == 'void': void = True; continue
+            if S is None: pend = True; continue
+            v = evaluate(c, S)
+            if v == 'void': void = True; continue
+            if v is None: print('  condition non tranchable :', c); pend = True; continue
+            if not v: return ('b', '')
+        if pend: return None
+        return ('x', '') if void else ('g', '')
     res = []
     for c in conds:
         S = summary(c['m'])
