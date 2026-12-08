@@ -351,7 +351,8 @@ function teamLabel(lg, m, side, right){
   const nm=`<span class="tn">${esc(shortName(lg,m,side))}</span>`, n=sideRank(lg,m,side), rk=n?`<span class="rk2">${n}${n===1?'er':'e'}</span>`:'';
   return right?rk+nm:nm+rk;
 }
-function sideRank(lg, m, side){ if(!side) return null; if(side.rk) return side.rk; const map=rankMap(m.comp||lg.comp); return map&&side.id?map[String(side.id)]||null:null; }
+// Rang au classement : classement à jour tant que le match n'a pas commencé (le rang enregistré à l'import vieillit), rang figé ensuite
+function sideRank(lg, m, side){ if(!side) return null; const map=rankMap(m.comp||lg.comp), live=map&&side.id?map[String(side.id)]||null:null; if(live&&(!m.d||t(m.d)>now())) return live; return side.rk||live; }
 function pickRank(lg, r, p){ if(!p||p.p==='D'||!r.matches) return null; const m=r.matches[p.m]; if(!m) return null; return sideRank(lg, m, p.p==='H'?m.h:m.a); }
 function audacity(lg, rounds, info, uid, upto){
   let sum=0, n=0;
