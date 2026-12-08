@@ -2459,10 +2459,10 @@ function viewLeague(lid){
   if(tab==='paris' && c.grill){
     const r=openR(c), pr=pendR(c);
     if(c.status==='finished') h+=`<div class="empty"><div class="ico">🏁</div><h3>C'EST FINI</h3><p>Revis la ligue dans le classement.</p></div>`;
-    else if(r){ const n=(c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1); h+=`<div class="jbig">Journée ${n}</div><div class="jsub">${I.clock}<span>Choix ouvert jusqu'au ${fmtDT(r.deadline)}</span></div>`+grillPlay(c,r); }
+    else if(r){ const n=(c.info[r.k]||{}).n||(c.rounds.findIndex(x=>x.k===r.k)+1); h+=`<div class="jbig">Journée ${n}</div><div class="jsub">${I.clock}<span>Choix ouvert jusqu'au ${fmtDT(r.deadline)}</span></div>`+statsCard(c)+grillPlay(c,r); }
     else if(pr && !canPick(c,pr)) h+=`<div class="card muted" style="text-align:center;font-size:15px">⏳ La prochaine journée s'ouvrira dès que les résultats de la journée en cours seront connus.</div>`;
     else if(!pr) h+=`<div class="card muted" style="text-align:center;font-size:15px">Pas de journée ouverte pour l'instant.${canManage(lg)?' Importe la prochaine depuis « Gérer la ligue ».':' La prochaine arrive bientôt !'}</div>`;
-    if(pr && canPick(c,pr)){ const n=(c.info[pr.k]||{}).n||(c.rounds.findIndex(x=>x.k===pr.k)+1); h+=`<div class="jbig"${r?' style="margin-top:22px"':''}>Journée ${n}</div><div class="jsub">${I.clock}<span>Journée commencée : choix possibles sur les matchs pas encore joués</span></div>`+grillPlay(c,pr); }
+    if(pr && canPick(c,pr)){ const n=(c.info[pr.k]||{}).n||(c.rounds.findIndex(x=>x.k===pr.k)+1); h+=`<div class="jbig"${r?' style="margin-top:22px"':''}>Journée ${n}</div><div class="jsub">${I.clock}<span>Journée commencée : choix possibles sur les matchs pas encore joués</span></div>`+(r?'':statsCard(c))+grillPlay(c,pr); }
     else if(pr && isMember(lid) && grillPicks(pickOf(S.me,lid,pr.k)).length){ const n=(c.info[pr.k]||{}).n; h+=`<div class="sec2">EN ATTENTE DES RÉSULTATS</div><div class="card"><div class="g-hd"><b>Ma grille · J${n}</b><small>+${((c.info[pr.k]||{}).pts||{})[S.me]||0} pts</small></div>${grillTiles(c,pr,S.me)}</div>`; }
     h+=rulesCard(lg)+grillSheet();
   } else if(tab==='surv' && c.grill){
