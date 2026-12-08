@@ -1282,7 +1282,7 @@ function ruleLine(c){ const lg=c.lg, pz=prizeOf(lg), win=pz?`remporte <b>${esc(p
   return `Une équipe par journée. Si elle ne gagne pas, tu sors. Le dernier en vie ${win}`; }
 // Ligue Carrot à mettre en avant : celle dont je suis membre, sinon une ligue publique
 function carrotLg(all){ return all.filter(c=>c.lg.scoring==='carrot'&&c.status!=='finished').sort((a,b)=>isMember(b.lg.id)-isMember(a.lg.id)||(!!a.lg.private)-(!!b.lg.private)).find(c=>isMember(c.lg.id)||!c.lg.private); }
-const carrotBtn=all=>{ const c=carrotLg(all); return c?`<button class="nc-join nc-carrot" data-a="open" data-v="${c.lg.id}"><img src="carrot/carrot.png" alt="">${isMember(c.lg.id)?'Ma ligue':'Rejoins la ligue'}<span class="ncwm" role="img" aria-label="Carrot"></span></button>`:''; };
+const carrotBtn=all=>{ const c=carrotLg(all); return c?`<button class="nc-join nc-carrot" data-a="open" data-v="${c.lg.id}"><img src="carrot/carrot.png" alt=""><span class="nc-ct">${isMember(c.lg.id)?'Ma ligue':'Rejoins la ligue'}<span class="ncwm" role="img" aria-label="Carrot"></span></span></button>`:''; };
 function homeHero(all){
   const feat=all.filter(c=>c.grill&&/ligue\s*1/i.test(c.lg.name)&&c.status!=='finished'&&(c.status==='upcoming'||isMember(c.lg.id)||lateJoin(c)));
   const isCr=c=>c.lg.scoring==='carrot';

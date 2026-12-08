@@ -2041,3 +2041,7 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .rsh-st b{flex:none;width:26px;height:26px;border-radius:50%;background:#F6C343;display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--bold)}
 .rsh-ok{display:block;margin:16px auto 0;border:0;background:#F2EFE8;color:#16181D;border-radius:999px;padding:9px 22px;font:700 13px var(--bold);cursor:pointer}
 .h2-min{display:block;font:700 12px var(--bold);color:#D9534F;margin-top:2px;text-align:center}
+.nc-join.nc-carrot{gap:8px;height:50px}
+.nc-join.nc-carrot img{width:20px;height:20px;flex:none;margin-top:-2px}
+.nc-carrot .nc-ct{font:600 15px/1 var(--bold);white-space:nowrap}
+.nc-carrot .nc-ct .ncwm{display:inline-block;width:60px;height:11.2px;margin:0 0 0 6px;vertical-align:baseline;-webkit-mask-position:left bottom;mask-position:left bottom}
