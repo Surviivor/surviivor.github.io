@@ -109,6 +109,7 @@ def evaluate(c, S):
     if t == 'win': return diff > 0
     if t == 'lose': return diff < 0
     if t == 'dnb': return 'void' if diff == 0 else diff > 0
+    if t == 'ldnb': return 'void' if diff == 0 else diff < 0
     if t in ('big', 'ecr'): return diff >= n
     if t == 'ht':
         if S['sport'] != 'soccer' or not me['ls'] or not ot['ls']: return None

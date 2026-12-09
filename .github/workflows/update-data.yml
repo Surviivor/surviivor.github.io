@@ -28,6 +28,8 @@ jobs:
         run: python scripts/fetch_espn.py dump.json data/logos
       - name: Construire les fichiers du site
         run: python scripts/build_feeds.py dump.json data
+      - name: Effectifs (paris buteur Carrot)
+        run: python scripts/fetch_rosters.py data || echo "effectifs : erreur"
       - name: Enregistrer les changements
         run: |
           rm -f dump.json
