@@ -1388,7 +1388,10 @@ function homeMatches(myL){
     const add=(x,kind)=>{ if(!x||!x.m) return; (per[x.m]=per[x.m]||{mt:x.mt||{},duels:[],offers:[]})[kind].push(x); };
     Object.values(cd.duels).forEach(x=>add(x,'duels')); Object.values(cd.offers).forEach(x=>add(x,'offers'));
     Object.entries(per).forEach(([mid,g])=>{ const fe=carrotEv(mid), e=fe&&fe.e, kt=e?t(e.d):+g.mt.d||0;
-      const open=g.duels.filter(x=>!x.res), done=g.duels.filter(x=>x.res);
+      // duel déjà réglé (combiné perdu/gagné avant ce match) : le match n'est plus à suivre tant qu'il n'est pas joué
+      const played=(e&&e.st==='post')||(kt&&kt<now()-3*36e5);
+      const open=g.duels.filter(x=>!x.res), done=played?g.duels.filter(x=>x.res):[];
+      if(!open.length&&!done.length&&!g.offers.length) return;
       const net=done.reduce((n,x)=>{ const me=x.a===S.me; return n+(x.res==='g'?(me?+x.want:-x.want):x.res==='b'?(me?-x.give:+x.give):0)||0; },0);
       let kind; if(e&&e.st==='post'){ if(!open.length&&!done.length) return; kind='done'; } else if(open.length||g.offers.length) kind=(e&&e.st==='in')||(kt&&kt<=now())?'live':'up';
       else kind='done';
