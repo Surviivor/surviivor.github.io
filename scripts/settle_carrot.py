@@ -211,9 +211,9 @@ def settle(d):
             v = evaluate(c, S)
             if v == 'void': void = True; continue
             if v is None: print('  condition non tranchable :', c); pend = True; continue
-            if not v: return ('b', '')
+            if not v: return ('g' if d.get('cneg') else 'b', '')  # cneg : le créateur pariait qu'au moins un raterait
         if pend: return None
-        return ('x', '') if void else ('g', '')
+        return ('x', '') if void else ('b' if d.get('cneg') else 'g', '')
     res = []
     for c in conds:
         S = summary(c['m'])
