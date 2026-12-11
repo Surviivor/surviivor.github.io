@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261211092109"></script>
+<script src="../firebase-config.js?v=20261211093821"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261211092109"></script>
+<script type="module" src="fb.js?v=20261211093821"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -283,6 +283,9 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .oc .ar{flex:none;width:16px;height:16px;opacity:.65;display:block}
 .oc .v{margin-left:0;font:600 14px/1.3 P;display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;flex:none;min-width:112px}
 .oc .v b{font:700 16px/1.3 P}.oc .v .ci{width:17px;height:17px;vertical-align:0;display:block;margin-left:1px}
+.oc .v b s{font-weight:600;opacity:.5;margin-right:4px;font-size:14px}
+.ngb{display:inline-flex;align-items:center;gap:7px;background:#16181D;color:#fff;border-radius:999px;padding:6px 12px;font:600 12px P;margin-top:12px}.ngb i{width:7px;height:7px;border-radius:50%;background:#F2C14E;animation:ngp 1.2s infinite}@keyframes ngp{50%{opacity:.3}}
+.ac .dref{margin-left:auto;background:none!important;border:0;color:#8A8F98;font:600 13px P;text-decoration:underline;text-underline-offset:3px;padding:9px 2px;cursor:pointer;box-shadow:none}
 </style></head><body>
 <div class="demo" style="display:none"></div>
 <div class="app" id="app" style="padding-top:34px"></div>
@@ -370,14 +373,14 @@ function comboRows(d,winTxt,loseTxt,win,lose,cg='',cb='',inv=false,who=''){ if(d
  const row=(cls,v,a,t,x)=>OCR(cls+' '+x,CT(t),v,a);
  return box+(inv?row('g',winTxt,win,'si c’est faux',cg)+row('r',loseTxt,lose,'si tout se réalise',cb):row('g',winTxt,win,'si tout se réalise',cg)+row('r',loseTxt,lose,'si c’est faux',cb)); }
 const DNB=d=>d&&(d.t==='dnb'||d.t==='ldnb')?'<div class="dnbn">Match nul : chacun reprend sa mise</div>':d&&d.t==='first'?'<div class="dnbn">0 – 0 : chacun reprend sa mise</div>':'';
-function dealCard(d){ const sent=S.sent[d.id], fr=S.friends[d.u];
+function dealCard(d){ const sent=S.sent[d.id]||d.sent, fr=S.friends[d.u]; const SX=(o,n)=>n!=null&&n!==o?`<s>${o}</s>${n}`:o; const wv=sent?SX(d.win,sent[0]):d.win, lv=sent?SX(d.lose,sent[1]):d.lose;
  const share=`<button class="wa" data-a="wa" data-v="${d.id}" aria-label="Partager sur WhatsApp">${WA}</button>`;
  const mt=d.combo?`<span class="dh-c">Combiné · ${[...new Set(d.combo.map(c=>c.m))].length} matchs</span>`:`${MT[d.m].hn} – ${MT[d.m].an}`;
  const lg=d.combo?'':`<span class="dh-lg">${Ls(MT[d.m].h)}${Ls(MT[d.m].a)}</span>`;
  return `<div class="card"><div class="dh">${av(d.u,36)}<span class="dh-t dh-2"><span class="dh-n"><button class="nm" data-a="prof" data-v="${d.u}">${P[d.u].n}</button> te propose</span><small class="dh-s">${mt}${d.max?` · ${d.max-d.taken} place${d.max-d.taken>1?'s':''} sur ${d.max}`:''}</small></span>${lg}</div>
- ${d.combo?comboRows(d,VG(d.u),VL(d.u),d.win,d.lose,'','',!!d.cv,d.cv?P[d.u].n+' parie que :':'Si tu acceptes, tu paries que :'):ocRow(d,'g','g',d.win,VG(d.u))+ocRow(d,'b','r',d.lose,VL(d.u))+DNB(d)}
- ${sent?`<div class="tagw">⏳ Ta contre-offre : +${sent[0]} / −${sent[1]} · en attente de ${P[d.u].n}</div><div class="ac"><button class="y" data-a="acc" data-v="${d.id}">J’accepte tel quel</button>${share}</div>`
- :`<div class="ac"><button class="y" data-a="acc" data-v="${d.id}">J’accepte</button><button data-a="neg" data-v="${d.id}">Négocier</button>${share}</div>`}</div>`;}
+ ${d.combo?comboRows(d,VG(d.u),VL(d.u),wv,lv,'','',!!d.cv,d.cv?P[d.u].n+' parie que :':'Si tu acceptes, tu paries que :'):ocRow(d,'g','g',wv,VG(d.u))+ocRow(d,'b','r',lv,VL(d.u))+DNB(d)}
+ ${sent?`<div class="ngb"><i></i>Contre-offre envoyée · en attente de ${P[d.u].n}</div><div class="ac"><button class="y" data-a="acc" data-v="${d.id}">J’accepte à ${d.win}</button><button data-a="neg" data-v="${d.id}">Modifier</button>${share}<button class="dref" data-a="dref" data-v="${d.id}">Refuser</button></div>`
+ :`<div class="ac"><button class="y" data-a="acc" data-v="${d.id}">J’accepte</button><button data-a="neg" data-v="${d.id}">Négocier</button>${share}<button class="dref" data-a="dref" data-v="${d.id}">Refuser</button></div>`}</div>`;}
 function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${d.score} · ${d.min}</span>`,wait:d.chk?`<span class="st wait">⏳ Résultat en cours de vérification</span>`:`<span class="st wait">⏱ ${m.w}</span>`,won:`<span class="st won">✓ Gagné · ${d.score}</span>`,lost:`<span class="st lost">Perdu · ${d.score}</span>`,off:`<span class="st wait">Annulé</span>`}[d.state];
  const cg=d.state==='live'?(d.now==null?'':d.now==='g'?'now':'fade'):d.state==='won'?'now':d.state==='lost'?'fade':'';
  const cb=d.state==='live'?(d.now==null?'':d.now==='b'?'now':'fade'):d.state==='lost'?'now':d.state==='won'?'fade':'';
@@ -425,7 +428,7 @@ function render(){
     const side=d.g&&d.g[0]===m.a?'a':d.g&&d.g[0]===m.h?'h':''; const sc=(live||st==='won'||st==='lost')&&(d.score||'').includes('–')?(d.score||'').split('–').map(x=>x.trim()):null;
     const tm=live?`<div class="tt live">${d.min}<small>live</small></div>`:st==='won'||st==='lost'||d.chk?`<div class="tt">${(d.score||'').includes('–')?d.score.replace(/\s/g,''):'✓'}<small>fini</small></div>`:`<div class="tt">${m.w.split(' ')[1]}<small>${m.w.split(' ')[0].replace('.','')}.</small></div>`;
     const tl=(t,n,x,i)=>`<div class="${side===x?'':'d'}">${Ls(t)}${n}${side===x?'<span class="ydot"></span>':''}${sc?`<b>${sc[i]}</b>`:''}</div>`;
-    let pill; if(isMine) pill=`<span class="tp n"><img class="dgr" src="danger.png" alt="">sans preneur</span>`;
+    let pill; if(isMine) pill=d.offers&&d.offers.length?`<span class="tp y">💬 ${d.offers.length} négo${d.offers.length>1?'s':''}</span>`:`<span class="tp n"><img class="dgr" src="danger.png" alt="">sans preneur</span>`;
     else if(live) pill=d.now==null?`<span class="tp y">${av(d.u,18)}+${d.win} / −${d.lose}</span>`:`<span class="tp ${d.now==='g'?'g':'r'}">${av(d.u,18)}${d.now==='g'?'+'+d.win:'−'+d.lose} 🥕</span>`;
     else if(st==='won') pill=`<span class="tp g">${av(d.u,18)}✓ +${d.win} 🥕</span>`;
     else if(st==='lost') pill=`<span class="tp r">${av(d.u,18)}−${d.lose} 🥕</span>`;
@@ -436,7 +439,7 @@ function render(){
       const l2=(t,n,y)=>`<div class="${sd===y?'':'d'}">${Ls(t)}${n}${sd===y?'<span class="ydot"></span>':''}</div>`;
       return `<div class="tmb">${t2}<div class="tms">${l2(mm.h,mm.hn,'h')}${l2(mm.a,mm.an,'a')}</div></div>`; }).join('')}</div>`; })():`${tm}<div class="tms">${tl(m.h,m.hn,'h',0)}${tl(m.a,m.an,'a',1)}</div>`;
     return `<div class="trw ${open?'op':''}"><button class="tr" data-a="coll" data-v="${k}">${blk}<span class="tpw">${pill}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${open?`<div class="rx">${isMine?pendCard(d):duelCard(d)}</div>`:''}</div>`; };
-  const list=[...cur.filter(d=>d.state==='live').map(d=>row('r'+d.id,d)),...cur.filter(d=>d.state==='wait').map(d=>row('r'+d.id,d)),...S.mine.map(d=>row('r'+d.id,d,1))];
+  const ng=d=>d.offers&&d.offers.length; const list=[...S.mine.filter(ng).map(d=>row('r'+d.id,d,1)),...cur.filter(d=>d.state==='live').map(d=>row('r'+d.id,d)),...cur.filter(d=>d.state==='wait').map(d=>row('r'+d.id,d)),...S.mine.filter(d=>!ng(d)).map(d=>row('r'+d.id,d,1))];
   h+=`<div class="ttab">${list.join('')||'<div class="empty">Aucun duel en cours. Accepte un deal !</div>'}</div>`;
   if(done.length) h+=`<div class="secT"><b>Terminés</b><small>${done.length}</small></div><div class="ttab">${done.map(d=>row('r'+d.id,d)).join('')}</div>`;
  } else {
@@ -471,7 +474,7 @@ function prof(k){ const p=P[k], [w,l]=p.vs, fr=S.friends[k], od=S.deals.filter(x
  ${od.length?`<div class="sh">Ses deals ouverts · ${od.length}</div>${od.map(x=>`<div class="dl1">${L(/^[a-z][a-z0-9_]*$/.test(x.g[0])?x.g[0]:MT[x.m].h)}<div class="tx">${x.g[1]}<small>${MT[x.m].hn} – ${MT[x.m].an} · ${MT[x.m].w}</small></div><span class="pm"><span style="color:#17834A">+${x.win}</span> / <span style="color:#C2412D">−${x.lose}</span></span><button class="ok" data-a="acc" data-v="${x.id}">J’accepte</button></div>`).join('')}`:''}
  <div class="sh">Ses derniers duels</div>${p.h.map(([o,m,v])=>`<div class="hrow">${av(o,22)}<span>contre <b>${P[o].n}</b> · ${m}</span><span class="p ${v>0?'g':'r'}">${v>0?'+':'−'}${Math.abs(v)} 🥕</span></div>`).join('')}
  <div class="cta"><button data-a="new" data-v="${k}">Proposer un deal à ${p.n}</button></div></div>`); }
-function notifs(){ if(!S.notifs.length) return sheet(`<div class="sh" style="margin-top:0">Notifications</div><div class="empty">Rien de neuf pour l’instant.</div>`); const gs=[...new Set(S.notifs.map(n=>n.g))]; sheet(`<div class="sh" style="margin-top:0">Notifications</div>${gs.map(g=>`<div class="ntg">${g}</div>`+S.notifs.filter(n=>n.g===g).map(n=>`<div class="nt ${n.n?'unread':''}"><span class="dot ${n.n?'':'r'}"></span>${n.u?av(n.u,28):`<span class="nic">${n.ic==='flag'?'<img src="flag.png" alt="">':n.ic}</span>`}<div>${n.t}<small>${n.w}</small>${n.re?`<button class="new" style="margin-top:6px;padding:6px 12px" data-a="repro" data-v="d2">↻ Relancer le même deal</button>`:''}</div></div>`).join('')).join('')}`); S.notifs.forEach(n=>n.n=0); render(); }
+function notifs(){ if(!S.notifs.length) return sheet(`<div class="sh" style="margin-top:0">Notifications</div><div class="empty">Rien de neuf pour l’instant.</div>`); const gs=[...new Set(S.notifs.map(n=>n.g))]; sheet(`<div class="sh" style="margin-top:0">Notifications</div>${gs.map(g=>`<div class="ntg">${g}</div>`+S.notifs.filter(n=>n.g===g).map(n=>`<div class="nt ${n.n?'unread':''}" ${n.go?`data-a="ntgo" data-v="${n.go}" style="cursor:pointer"`:''}><span class="dot ${n.n?'':'r'}"></span>${n.u?av(n.u,28):`<span class="nic">${n.ic==='flag'?'<img src="flag.png" alt="">':n.ic}</span>`}<div>${n.t}<small>${n.w}</small>${n.re?`<button class="new" style="margin-top:6px;padding:6px 12px" data-a="repro" data-v="d2">↻ Relancer le même deal</button>`:''}</div></div>`).join('')).join('')}`); S.notifs.forEach(n=>n.n=0); render(); }
 let NG=null;
 function neg(id){ const d=S.deals.find(x=>x.id==id); NG={id,win:d.win,lose:d.lose};
  const draw=()=>sheet(`<div class="sh" style="margin-top:0">Négocier avec ${P[d.u].n}</div>${hdr(d)}
@@ -681,6 +684,8 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='ref'){ const i=S.deals.findIndex(x=>x.id==v); S.refused.push(S.deals[i]); S.deals.splice(i,1); render(); toast(`👎 Noté. Au-delà de 3 « Abusé », le deal de ${P[S.refused[S.refused.length-1].u].n} est supprimé`); }
  else if(a==='unref'){ const i=S.refused.findIndex(x=>x.id==v); S.deals.push(S.refused[i]); S.refused.splice(i,1); render(); }
  else if(a==='neg'){ neg(v); }
+ else if(a==='dref'){ S.deals=S.deals.filter(x=>x.id!=v); render(); toast('Deal refusé : il n’apparaît plus pour toi'); }
+ else if(a==='ntgo'){ const [tb,k]=v.split('|'); close(); S.tab=tb; if(k) S.open[k]=true; render(); setTimeout(()=>{ const e=document.querySelector(`[data-a=coll][data-v="${k}"]`); if(e) e.scrollIntoView({behavior:'smooth',block:'center'}); },250); }
  else if(a==='ng'){ const [k,s]=v.split('|'); NG[k]=Math.max(1,Math.min(10,NG[k]+(+s))); NG.draw(); }
  else if(a==='ngok'){ S.sent[NG.id]=[NG.win,NG.lose]; close(); render(); toast('Contre-offre envoyée'); }
  else if(a==='buy'){ buy(v); }
@@ -738,7 +743,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211092109'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211093821'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
@@ -808,7 +813,8 @@ function sync(){
  // deals ouverts
  const open=Object.entries(RD.deals).map(([id,d])=>({id,...d})).filter(d=>d.st==='open'&&(!MT[d.m]||MT[d.m].d>now)).sort((a,b)=>(b.at||0)-(a.at||0));
  open.forEach(d=>{ ensureMT(d.m,d.mt); (d.combo||[]).forEach(c=>ensureMT(c.m,c.mt)); });
- S.deals=open.filter(d=>d.by!==MYID&&MT[d.m]).map(d=>({id:d.id,m:d.m,u:K(d.by),t:d.t,vs:d.side,g:G(d.cb),b:G(d.cg),win:d.give,lose:d.want,combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo?1:0}));
+ const MEP=RD.players[MYID]||{}, HID=MEP.hide||{}, MYN=MEP.negs||{};
+ S.deals=open.filter(d=>d.by!==MYID&&MT[d.m]&&!HID[d.id]).map(d=>({sent:(()=>{ const n=MYN[d.id]; return n&&(n.at||0)>(d.editedAt||0)&&!(n.win===d.give&&n.lose===d.want)?[n.win,n.lose]:null; })(),id:d.id,m:d.m,u:K(d.by),t:d.t,vs:d.side,g:G(d.cb),b:G(d.cg),win:d.give,lose:d.want,combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo?1:0}));
  const negsOn=id=>Object.entries(RD.players).filter(([u,p])=>u!==MYID&&p.negs&&p.negs[id]&&(p.negs[id].at||0)>(RD.deals[id].editedAt||0)).map(([u,p])=>[u,p.negs[id]]);
  S.mine=open.filter(d=>d.by===MYID&&MT[d.m]).map(d=>({id:d.id,t:d.t,m:d.m,g:G(d.cg),b:G(d.cb),win:d.want,lose:d.give,offers:negsOn(d.id).map(([u,n])=>[K(u),n.win,n.lose]),combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0}));
  const me=RD.players[MYID]; S.friends={}; if(me&&me.friends) Object.keys(me.friends).forEach(id=>{ if(me.friends[id]) S.friends[K(id)]=1; });
@@ -821,7 +827,7 @@ function ago(t){ const m=Math.max(1,Math.round((Date.now()-t)/6e4)); return m<60
 const SEENK=()=>'carrot-seen-'+(window.__lid||'x');
 function seen(){ try{ return +localStorage.getItem(SEENK())||0; }catch(e){ return 0; } }
 function buildNotifs(open,duels,negsOn){ const out=[], sn=seen(), nm=u=>P[K(u)]?P[K(u)].n:'Un joueur', mt=m=>MT[m]?`${escH(MT[m].hn)} – ${escH(MT[m].an)}`:'';
- const add=(g,u,t,at)=>{ if(at) out.push({g,u:u&&P[K(u)]?K(u):null,ic:'🥕',t,w:ago(at),n:at>sn?1:0,at}); };
+ const add=(g,u,t,at,go)=>{ if(at) out.push({g,u:u&&P[K(u)]?K(u):null,ic:'🥕',t,w:ago(at),n:at>sn?1:0,at,go:go||''}); };
  duels.forEach(d=>{
   if(d.a===MYID) add('Tes deals',d.b,`<b>${nm(d.b)}</b> a accepté ton deal ${d.combo?'combiné':mt(d.m)}`,d.at);
   if(d.res==='x'&&(d.a===MYID||d.b===MYID)) add('Tes duels',d.a===MYID?d.b:d.a,`Duel annulé contre <b>${nm(d.a===MYID?d.b:d.a)}</b> : match reporté ou annulé`,d.settledAt);
@@ -831,7 +837,8 @@ function buildNotifs(open,duels,negsOn){ const out=[], sn=seen(), nm=u=>P[K(u)]?
    const mb=((RD.players[MYID]||{}).buys||{})[d.id], rn=(((RD.players[oth]||{}).buyNo)||{})[d.id]; if(!d.res&&mb&&rn&&rn>=mb.at) add('Tes duels',oth,`<b>${nm(oth)}</b> a refusé ton rachat : le duel continue`,rn); }
   if((d.res==='g'||d.res==='b')&&(d.a===MYID||d.b===MYID)&&d.settledBy!==MYID){ const iamA=d.a===MYID, won=(d.res==='g')===iamA, amt=d.res==='g'?d.want:d.give, oth=iamA?d.b:d.a;
    add('Tes duels',oth,won?`Duel gagné contre <b>${nm(oth)}</b> : +${amt} 🥕`:`Duel perdu contre <b>${nm(oth)}</b> : −${amt} 🥕`,d.settledAt); } });
- open.forEach(d=>{ if(d.by===MYID){ negsOn(d.id).forEach(([u,n])=>add('Tes deals',u,`<b>${nm(u)}</b> veut négocier ton deal ${d.combo?'combiné':mt(d.m)} : il veut ${n.win} 🥕 au lieu de ${d.give}`,n.at)); return; }
+ const HID2=((RD.players[MYID]||{}).hide)||{};
+ open.forEach(d=>{ if(HID2[d.id]) return; if(d.by===MYID){ negsOn(d.id).forEach(([u,n])=>add('Tes deals',u,`<b>${nm(u)}</b> veut négocier ton deal ${d.combo?'combiné':mt(d.m)} : il veut ${n.win} 🥕 au lieu de ${d.give}`,n.at,'du|r'+d.id)); return; }
   const pg=(RD.players[d.by]||{}).pings||{}; if(d.to===MYID||(pg[d.id]||[]).includes(MYID)) add('Tes potes',d.by,`<b>${nm(d.by)}</b> te propose un deal ${d.combo?'combiné':mt(d.m)}`,d.at);
   const mn=((RD.players[MYID]||{}).negs||{})[d.id]; if(mn&&d.editedAt&&d.editedAt>=mn.at&&d.want===mn.lose&&d.give===mn.win) add('Tes deals',d.by,`<b>${nm(d.by)}</b> a accepté ta contre-offre : accepte son deal avant les autres !`,d.editedAt); });
  S.notifs=out.sort((a,b)=>b.at-a.at).slice(0,30); }
@@ -884,6 +891,7 @@ document.addEventListener('click',async e=>{ const el=e.target.closest('[data-a]
  if(a==='settleok'){ stop(); const id=window.__settle; const sc=(document.getElementById('stsc')||{}).value||''; try{ await DB.doc('duels/'+id).update({res:v,score:sc.slice(0,12),settledBy:MYID,settledAt:Date.now()}); close(); toast('Duel réglé'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
  if(a==='edok'){ stop(); if(busy()) return; const e=window.ED, raw=RD.deals[e.id]; if(!raw||raw.st!=='open') { close(); return toast('Trop tard : ton deal a déjà été accepté'); }
   try{ await dealDoc(e.id).update({want:e.want,give:e.give,editedAt:Date.now()}); close(); toast('Deal modifié'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
+ if(a==='dref'){ stop(); const me=RD.players[MYID]||{joined:Date.now()}; try{ await DB.doc('players/'+MYID).set({...me,hide:{...(me.hide||{}),[v]:Date.now()}}); toast('Deal refusé : il n’apparaît plus pour toi'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
  if(a==='ngok'){ stop(); if(busy()) return; const raw=RD.deals[NG.id]; if(!raw||raw.st!=='open'){ close(); return toast('Trop tard : ce deal n’est plus disponible'); }
   const me=RD.players[MYID]||{joined:Date.now()}; try{ await DB.doc('players/'+MYID).set({...me,negs:{...(me.negs||{}),[NG.id]:{win:NG.win,lose:NG.lose,at:Date.now()}}}); close(); toast('Contre-offre envoyée'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
  if(a==='offok'){ stop(); if(busy()) return; const [id,k]=v.split('|'), u=K2ID[k], n=(((RD.players[u]||{}).negs)||{})[id], raw=RD.deals[id]; if(!n||!raw||raw.st!=='open') return toast('Cette contre-offre n’est plus valable');
