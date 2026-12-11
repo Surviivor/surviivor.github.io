@@ -108,6 +108,7 @@ def evaluate(c, S):
     n = 0 if n is None else int(n)
     if t == 'win': return diff > 0
     if t == 'lose': return diff < 0
+    if t == 'nwin': return diff <= 0
     if t == 'dnb': return 'void' if diff == 0 else diff > 0
     if t == 'ldnb': return 'void' if diff == 0 else diff < 0
     if t in ('big', 'ecr'): return diff >= n
