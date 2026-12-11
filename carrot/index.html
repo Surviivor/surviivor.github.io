@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261211101708"></script>
+<script src="../firebase-config.js?v=20261211101840"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261211101708"></script>
+<script type="module" src="fb.js?v=20261211101840"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -446,7 +446,10 @@ function render(){
       const l2=(t,n,y)=>`<div class="${sd===y?'':'d'}">${Ls(t)}${n}${sd===y?'<span class="ydot"></span>':''}</div>`;
       return `<div class="tmb">${t2}<div class="tms">${l2(mm.h,mm.hn,'h')}${l2(mm.a,mm.an,'a')}</div></div>`; }).join('')}</div>`; })():`${tm}<div class="tms">${tl(m.h,m.hn,'h',0)}${tl(m.a,m.an,'a',1)}</div>`;
     return `<div class="trw ${open?'op':''}"><button class="tr" data-a="coll" data-v="${k}">${blk}<span class="tpw">${pill}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${open?`<div class="rx">${isMine?pendCard(d):duelCard(d)}</div>`:''}</div>`; };
-  const ng=d=>d.offers&&d.offers.length; const list=[...S.mine.filter(ng).map(d=>row('r'+d.id,d,1)),...cur.filter(d=>d.state==='live').map(d=>row('r'+d.id,d)),...cur.filter(d=>d.state==='wait').map(d=>row('r'+d.id,d)),...S.mine.filter(d=>!ng(d)).map(d=>row('r'+d.id,d,1))];
+  const ng=d=>d.offers&&d.offers.length; const kd=d=>{ const ks=d.combo?[...new Set(d.combo.map(c=>c.m))]:[d.m]; const ts=ks.map(k=>MT[k]).filter(Boolean).filter(x=>x.st!=='post').map(x=>x.d||0); return ts.length?Math.min(...ts):(MT[d.m]||{}).d||0; };
+  // contre-offres reçues en tête, puis tout par date du match (le prochain en premier)
+  const rest=[...cur.map(d=>[d,0]),...S.mine.filter(d=>!ng(d)).map(d=>[d,1])].sort((x,y)=>kd(x[0])-kd(y[0]));
+  const list=[...S.mine.filter(ng).sort((x,y)=>kd(x)-kd(y)).map(d=>row('r'+d.id,d,1)),...rest.map(([d,m])=>row('r'+d.id,d,m))];
   h+=`<div class="ttab">${list.join('')||'<div class="empty">Aucun duel en cours. Accepte un deal !</div>'}</div>`;
   if(done.length) h+=`<div class="secT"><b>Terminés</b><small>${done.length}</small></div><div class="ttab">${done.map(d=>row('r'+d.id,d)).join('')}</div>`;
  } else {
@@ -751,7 +754,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211101708'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211101840'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
