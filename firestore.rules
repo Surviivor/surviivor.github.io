@@ -100,7 +100,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['want', 'give', 'editedAt'])
           && request.resource.data.want is int && request.resource.data.want >= 1 && request.resource.data.want <= 10
           && request.resource.data.give is int && request.resource.data.give >= 1 && request.resource.data.give <= 10)
-        || (resource.data.by != request.auth.uid && request.resource.data.st == 'taken'
+        || (resource.data.by != request.auth.uid && resource.data.get('bank', false) != true && request.resource.data.st == 'taken'
           && request.resource.data.takenBy == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'takenBy', 'takenAt'])));
       allow delete: if isAdmin();
@@ -108,8 +108,16 @@ service cloud.firestore {
     match /carrot/{lid}/duels/{xid} {
       allow read: if signedIn();
       // Créé par celui qui vient d'accepter le deal
-      allow create: if signedIn() && request.resource.data.b == request.auth.uid
-        && get(/databases/$(database)/documents/carrot/$(lid)/deals/$(request.resource.data.deal)).data.takenBy == request.auth.uid;
+      // ou deal de la banque : ouvert à tous, une fois par joueur (id du duel = deal_joueur), aux conditions du deal
+      allow create: if signedIn() && request.resource.data.b == request.auth.uid && (
+        get(/databases/$(database)/documents/carrot/$(lid)/deals/$(request.resource.data.deal)).data.get('takenBy', '') == request.auth.uid
+        || (get(/databases/$(database)/documents/carrot/$(lid)/deals/$(request.resource.data.deal)).data.get('bank', false) == true
+          && get(/databases/$(database)/documents/carrot/$(lid)/deals/$(request.resource.data.deal)).data.st == 'open'
+          && xid == request.resource.data.deal + '_' + request.auth.uid
+          && request.resource.data.a == '__bank__'
+          && request.resource.data.bankInv == true
+          && request.resource.data.want == get(/databases/$(database)/documents/carrot/$(lid)/deals/$(request.resource.data.deal)).data.want
+          && request.resource.data.give == get(/databases/$(database)/documents/carrot/$(lid)/deals/$(request.resource.data.deal)).data.give));
       // Les duels sont réglés par la tâche automatique (compte de service).
       // Un joueur peut seulement accepter un rachat (res = 'r') sur un duel pas encore réglé.
       allow update: if signedIn() && request.auth.uid in [resource.data.a, resource.data.b]

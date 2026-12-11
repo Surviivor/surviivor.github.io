@@ -242,13 +242,33 @@ def main():
     db = firestore.client()
     n = 0
     for lg in db.collection('leagues').where('scoring', '==', 'carrot').stream():
+        DREF = db.collection('carrot').document(lg.id).collection('deals')
+        DEALS = {}
+        def fill(d):
+            # les duels ne copiaient pas l'équipe choisie, le seuil ni le joueur : on les reprend du deal
+            if d.get('combo') or not d.get('deal'): return d
+            if d['deal'] not in DEALS:
+                sn = DREF.document(d['deal']).get(); DEALS[d['deal']] = sn.to_dict() if sn.exists else {}
+            dd = DEALS[d['deal']] or {}
+            for k in ('side', 'n', 'pl'):
+                if d.get(k) is None and dd.get(k) is not None: d[k] = dd[k]
+            return d
         for doc in db.collection('carrot').document(lg.id).collection('duels').stream():
             d = doc.to_dict() or {}
+            if d.get('res') in ('g', 'b') and d.get('settledBy') == 'auto' and not d.get('combo') and d.get('side') is None and not d.get('audited'):
+                fill(d)
+                if d.get('side') == 'a' or d.get('t') in ('big', 'o25', 'pts', 'ecr', 'cor', 'yel', 'sc', 'nsc', 'cd'):
+                    chk = settle(d)
+                    if chk and chk[0] != d['res']:
+                        print(f"AUDIT {lg.id}/{doc.id} : réglé {d['res']} mais devrait être {chk[0]} ({d.get('t')} {(d.get('cg') or {}).get('l')}) a={d.get('a')} b={d.get('b')} want={d.get('want')} give={d.get('give')}")
+                continue
             if d.get('res'): continue
+            fill(d)
             print(f'{lg.id}/{doc.id} : {d.get("t")} {(d.get("cg") or {}).get("l")} combo={bool(d.get("combo"))}')
             out = settle(d)
             if not out: continue
             r, sc = out
+            if d.get('bankInv') and r in ('g', 'b'): r = 'b' if r == 'g' else 'g'  # deal de la banque : condition du joueur
             if not os.environ.get('DRY'): doc.reference.update({'res': r, 'score': sc, 'settledBy': 'auto', 'settledAt': int(time.time() * 1000)})
             n += 1
             print(f'{lg.id}/{doc.id} -> {r} {sc}')

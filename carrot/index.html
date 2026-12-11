@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261211095403"></script>
+<script src="../firebase-config.js?v=20261211100618"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261211095403"></script>
+<script type="module" src="fb.js?v=20261211100618"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -287,6 +287,8 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .ngb{display:inline-flex;align-items:center;gap:7px;background:#16181D;color:#fff;border-radius:999px;padding:6px 12px;font:600 12px P;margin-top:12px}.ngb i{width:7px;height:7px;border-radius:50%;background:#F2C14E;animation:ngp 1.2s infinite}@keyframes ngp{50%{opacity:.3}}
 .ac .dref{margin-left:auto;background:none!important;border:0;color:#8A8F98;font:600 13px P;text-decoration:underline;text-underline-offset:3px;padding:9px 2px;cursor:pointer;box-shadow:none}
 .tp .tpx{width:15px;height:15px;flex:none;margin-right:1px}
+.bkr{display:flex;align-items:center;gap:8px;background:#16181D;color:#fff;border-radius:18px 18px 0 0;padding:9px 16px;font:600 12.5px P;margin-top:12px}.bkr img{width:16px;height:16px}
+.card.bkc{border-radius:0 0 22px 22px;margin-top:0}.bkf{font:600 12.5px P;color:#8A8F98;margin-top:10px}
 </style></head><body>
 <div class="demo" style="display:none"></div>
 <div class="app" id="app" style="padding-top:34px"></div>
@@ -339,12 +341,12 @@ const av=(k,s=24)=>P[k].img?`<img class="av avi" src="${P[k].img}" alt="" style=
 const avF=(k,s=24)=>av(k,s);
 const icon=x=>x==='0'?'<span class="ic">0</span>':/^[a-z][a-z0-9_]*$/.test(x)?L(x):`<span class="ic">${x}</span>`;
 const hdr=(d,extra='')=>{const m=MT[d.m];return `<div class="h1r">${L(m.h)}${m.hn} – ${m.an}${L(m.a)}<small>${m.w}</small></div>`};
-const fullRank=()=>Object.keys(P).sort((a,b)=>P[b].car-P[a].car);
+const fullRank=()=>Object.keys(P).filter(k=>!P[k].bank).sort((a,b)=>P[b].car-P[a].car);
 const locked=()=>S.duels.filter(d=>d.state==='live'||d.state==='wait').reduce((a,d)=>a+d.lose,0)+S.mine.reduce((a,d)=>a+d.lose,0);
 const rankOf=k=>fullRank().indexOf(k)+1;
 function badges(k){ return '';  const r=fullRank(); const top=Math.max(1,Math.ceil(r.length*.05)); let h='';
  if(r.indexOf(k)<top) h+='<span class="bdg gold">🐰 Gros Lapin</span>';
- const byLoss=Object.keys(P).filter(x=>x!=='me').sort((a,b)=>P[b].l-P[a].l); if(byLoss.indexOf(k)<top) h+='<span class="bdg grey">🐦 Pigeon</span>';
+ const byLoss=Object.keys(P).filter(x=>x!=='me'&&!P[x].bank).sort((a,b)=>P[b].l-P[a].l); if(byLoss.indexOf(k)<top) h+='<span class="bdg grey">🐦 Pigeon</span>';
  return h; }
 function comboHdr(d){ const ms=[...new Set(d.combo.map(c=>c.m))]; return `<div class="h1r"><span class="cbt">COMBINÉ</span>${ms.map(k=>`<span class="cbm">${Ls(MT[k].h)}${Ls(MT[k].a)}</span>`).join('')}<small>${ms.length} match${ms.length>1?'s':''}</small></div>`; }
 
@@ -362,7 +364,7 @@ const CAP=t=>{ t=String(t).replace(/^s’il /,'il ').replace(/^s'il /,'il ').rep
 const OCR=(cls,cond,verb,amt,extra='')=>`<div class="oc ${cls}"><span class="l">${cond}</span>${ARW}<span class="v">${VOUT(verb)} <b>${amt}</b>${C}</span>${extra}</div>`;
 function ocRow(d,w,cls,amt,verb,extra=''){ const c=cnd(d,w); return OCR(cls,CAP(c.t),verb,amt,extra); }
 const IL=k=>P[k]&&P[k].f?'Elle':'Il';
-const VG=(u)=>`${IL(u)} te donne`, VL=()=>'Tu lui donnes';
+const VG=(u)=>`${IL(u)} te donne`, VL=(u)=>P[u]&&P[u].bank?'=Tu perds':'Tu lui donnes';
 const ART=t=>t.replace(/^PSG\b/,'Le PSG').replace(/^OM\b/,'L’OM');
 function comboRows(d,winTxt,loseTxt,win,lose,cg='',cb='',inv=false,who=''){ if(d.cneg) inv=!inv; // le créateur parie qu'au moins un match rate
  const ic=k=>/^[a-z][a-z0-9_]*$/.test(k)?`<img src="${LP(k)}" alt="">`:`<em>${k==='0'?'⚽':k}</em>`;
@@ -378,6 +380,7 @@ function dealCard(d){ const sent=S.sent[d.id]||d.sent, fr=S.friends[d.u]; const 
  const share=`<button class="wa" data-a="wa" data-v="${d.id}" aria-label="Partager sur WhatsApp">${WA}</button>`;
  const mt=d.combo?`<span class="dh-c">Combiné · ${[...new Set(d.combo.map(c=>c.m))].length} matchs</span>`:`${MT[d.m].hn} – ${MT[d.m].an}`;
  const lg=d.combo?'':`<span class="dh-lg">${Ls(MT[d.m].h)}${Ls(MT[d.m].a)}</span>`;
+ if(d.bank) return `<div class="bkr"><img src="carrot.png" alt="">Deal de la banque</div><div class="card bkc"><div class="dh">${av(d.u,36)}<span class="dh-t dh-2"><span class="dh-n"><b>Carrot</b> te propose</span><small class="dh-s">${mt}</small></span>${lg}</div>${ocRow(d,'g','g',d.win,VG(d.u))+ocRow(d,'b','r',d.lose,VL(d.u))+DNB(d)}<div class="ac"><button class="y" data-a="acc" data-v="${d.id}">J’accepte</button><button class="dref" data-a="dref" data-v="${d.id}">Refuser</button></div>${d.bkn?`<div class="bkf">${d.bkn} joueur${d.bkn>1?'s':''} déjà dedans</div>`:''}</div>`;
  return `<div class="card"><div class="dh">${av(d.u,36)}<span class="dh-t dh-2"><span class="dh-n"><button class="nm" data-a="prof" data-v="${d.u}">${P[d.u].n}</button> te propose</span><small class="dh-s">${mt}${d.max?` · ${d.max-d.taken} place${d.max-d.taken>1?'s':''} sur ${d.max}`:''}</small></span>${lg}</div>
  ${d.combo?comboRows(d,VG(d.u),VL(d.u),wv,lv,'','',!!d.cv,d.cv?P[d.u].n+' parie que :':'Si tu acceptes, tu paries que :'):ocRow(d,'g','g',wv,VG(d.u))+ocRow(d,'b','r',lv,VL(d.u))+DNB(d)}
  ${sent?`<div class="ngb"><i></i>Contre-offre envoyée · en attente de ${P[d.u].n}</div><div class="ac"><button class="y" data-a="acc" data-v="${d.id}">J’accepte à ${d.win}</button><button data-a="neg" data-v="${d.id}">Modifier</button>${share}<button class="dref" data-a="dref" data-v="${d.id}">Refuser</button></div>`
@@ -389,7 +392,7 @@ function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${
  let extra='';
  if(d.state==='live'&&d.buyIn) extra=`<div class="buy"><span><b>${P[d.u].n}</b> te donne <b>${d.buyIn} 🥕</b> pour annuler le duel</span><button data-a="buyok" data-v="${d.id}">Accepter</button><button class="n" data-a="buyno" data-v="${d.id}">Non</button></div>`;
  else if(d.state==='live'&&d.buySent) extra=`<div class="tagw">⏳ Rachat proposé : tu donnes ${d.buySent} 🥕 pour annuler · en attente de ${P[d.u].n}</div>`;
- else if(d.state==='live') extra=`<div class="ac"><button data-a="buy" data-v="${d.id}">💸 Proposer un rachat</button></div>`;
+ else if(d.state==='live'&&!d.bank) extra=`<div class="ac"><button data-a="buy" data-v="${d.id}">💸 Proposer un rachat</button></div>`;
  else if(d.state==='wait') extra='';
  else if(0) extra=`<div class="buy" style="background:#FBF3DA;color:#16181D"><span><b>${P[d.u].n}</b> a mordu à ton deal. Tu le reproposes à d’autres ?</span><button data-a="repro" data-v="${d.id}">↻ Reproposer</button></div>`;
  return `<div class="card du">${d.combo?comboHdr(d).replace('</div>',st+'</div>').replace(/<small>[^<]*<\/small>/,''):`<div class="h1r">${L(m.h)}${m.hn} – ${m.an}${L(m.a)}${st}</div>`}
@@ -401,7 +404,7 @@ function render(){
  const un=S.notifs.filter(n=>n.n).length;
  const nd=S.duels.filter(d=>d.state==='live'||d.state==='wait').length;
  let h=`<div class="hA"><div class="k1"><img class="wm" src="carrot_word.png" alt="CARROT"><span class="hk-r"><button class="bell qb" data-a="frs" aria-label="Mes copains"><svg viewBox="0 0 24 24" fill="none" stroke="#16181D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.6.2 4.4 2 5 5.4"/></svg></button><button class="bell cb" data-a="notifs" aria-label="Notifications"><svg class="bolt" viewBox="0 0 24 24"><path d="M13.5 2L4.5 13.5h6L9.5 22l10-12h-6.5z" fill="#F6C343" stroke="#16181D" stroke-width="1.5" stroke-linejoin="round"/></svg>${un?`<i>${un}</i>`:''}</button><button class="bell qb" data-a="quit" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="#16181D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M15 16l4-4-4-4M19 12H9"/></svg></button></span></div>
- ${howTo()}<div class="wal1"><div class="r1">${av('me',30)}<b>Toi</b><span class="rk1">· ${rankOf('me')===1?'1er':rankOf('me')+'ᵉ'} / ${Object.keys(P).length}</span><span class="pg">${P.me.car-50>=0?'▲ +':'▼ '}${P.me.car-50}${C}</span></div>
+ ${howTo()}<div class="wal1"><div class="r1">${av('me',30)}<b>Toi</b><span class="rk1">· ${rankOf('me')===1?'1er':rankOf('me')+'ᵉ'} / ${Object.keys(P).filter(k=>!P[k].bank).length}</span><span class="pg">${P.me.car-50>=0?'▲ +':'▼ '}${P.me.car-50}${C}</span></div>
   <div class="r2"><b class="tot">${P.me.car}</b><img class="tc" src="carrot_t.png" alt=""><span class="sp"></span><span class="dj"><b>${P.me.car-locked()}</b> dispo · <b>${locked()}</b> en jeu</span></div>
   <div class="wb"><i style="width:${(P.me.car-locked())*100/P.me.car}%"></i></div>${S.hx?`<div class="hx"><div class="hx-t"><button class="${S.hxt!=='j'?'on':''}" data-a="hxt" data-v="m">Mouvements</button><button class="${S.hxt==='j'?'on':''}" data-a="hxt" data-v="j">En jeu · ${locked()} 🥕</button></div>${S.hxt==='j'?
   [...S.duels.filter(d=>d.state==='live'||d.state==='wait').map(d=>[av(d.u,26),`Duel contre ${P[d.u].n}`,`${MT[d.m].hn} – ${MT[d.m].an} · ${d.state==='live'?'en direct':MT[d.m].w}`,d.lose]),...S.mine.map(d=>['<span class="hx-i"><img class="dgr" src="danger.png" alt=""></span>','Ton deal sans preneur',`${MT[d.m].hn} – ${MT[d.m].an} · ${MT[d.m].w}`,d.lose])].map(([a,t,sub,v])=>`<div class="hx-r">${a}<div>${t}<small>${sub}</small></div><span class="sp"></span><b>${v} 🥕</b></div>`).join('')
@@ -469,7 +472,7 @@ function toast(t){ const e=$('#toast'); e.innerHTML=t.replace(/🥕/g,C); e.clas
 function sheet(h){ $('#sheet').innerHTML='<div class="grab"></div><button class="shx" data-a="close" aria-label="Fermer">✕</button>'+h.replace(/🥕/g,C); $('#sheet').classList.add('on'); $('#dim').classList.add('on'); }
 function close(){ $('#sheet').classList.remove('on'); $('#dim').classList.remove('on'); }
 function prof(k){ const p=P[k], [w,l]=p.vs, fr=S.friends[k], od=S.deals.filter(x=>x.u===k);
- sheet(`<div class="pv1"><div class="t1">${av(k,56)}<div><b>${p.n}</b><small>${rankOf(k)}ᵉ / ${Object.keys(P).length}</small><div>${badges(k)}</div></div><button class="frbtn ${fr?'on':''}" data-a="friend" data-v="${k}">${fr?'✓ Copain':'＋ Copain'}</button></div>
+ sheet(`<div class="pv1"><div class="t1">${av(k,56)}<div><b>${p.n}</b><small>${rankOf(k)}ᵉ / ${Object.keys(P).filter(k=>!P[k].bank).length}</small><div>${badges(k)}</div></div><button class="frbtn ${fr?'on':''}" data-a="friend" data-v="${k}">${fr?'✓ Copain':'＋ Copain'}</button></div>
  <div class="bx"><div><b>${p.car} 🥕</b>en stock</div><div><b>${p.w} – ${p.l}</b>ses duels</div><div><b style="color:${w>l?'#17834A':w<l?'#C2412D':'#16181D'}">${w+l?w+' – '+l:'–'}</b>contre toi</div></div>
  ${od.length?`<div class="sh">Ses deals ouverts · ${od.length}</div>${od.map(x=>`<div class="dl1">${L(/^[a-z][a-z0-9_]*$/.test(x.g[0])?x.g[0]:MT[x.m].h)}<div class="tx">${x.g[1]}<small>${MT[x.m].hn} – ${MT[x.m].an} · ${MT[x.m].w}</small></div><span class="pm"><span style="color:#17834A">+${x.win}</span> / <span style="color:#C2412D">−${x.lose}</span></span><button class="ok" data-a="acc" data-v="${x.id}">J’accepte</button></div>`).join('')}`:''}
  <div class="sh">Ses derniers duels</div>${p.h.map(([o,m,v])=>`<div class="hrow">${av(o,22)}<span>contre <b>${P[o].n}</b> · ${m}</span><span class="p ${v>0?'g':'r'}">${v>0?'+':'−'}${Math.abs(v)} 🥕</span></div>`).join('')}
@@ -611,7 +614,7 @@ const DARE='Si t’as des balloches…';
 let PUB=null;
 async function pubSheet(d){ SHD=d; SHF=null; SHT=null; const m=MT[d.m]; PUB={d,sel:{}}; if(d.to) PUB.sel[d.to]=1; pubDraw();
  cardImg(shareCardHtml(d)).then(b=>{ if(SHD===d) SHF=b; }).catch(()=>{}); }
-function pubDraw(){ const d=PUB.d, m=MT[d.m], ks=Object.keys(P).filter(k=>k!=='me').sort((a,b)=>(S.friends[b]||0)-(S.friends[a]||0)), sel=ks.filter(k=>PUB.sel[k]);
+function pubDraw(){ const d=PUB.d, m=MT[d.m], ks=Object.keys(P).filter(k=>k!=='me'&&!P[k].bank).sort((a,b)=>(S.friends[b]||0)-(S.friends[a]||0)), sel=ks.filter(k=>PUB.sel[k]);
  const nm=sel.map(k=>P[k].n); const lbl=!nm.length?'Choisis des copains':nm.length<=2?'Envoyer à '+nm.join(' et '):`Envoyer à ${nm.length} copains`;
  sheet(`<div class="pb-ok">✓</div><div class="ac-big">Deal publié</div><div class="ac-sub">${d.combo?'Combiné':m.hn+' – '+m.an} · visible par toute la ligue</div>
  <div class="ac-sec">Préviens tes copains sur Carrot</div><div class="pfr">${ks.map(k=>`<button class="${PUB.sel[k]?'on':''}" data-a="pubsel" data-v="${k}">${av(k,44)}${PUB.sel[k]?'<i>✓</i>':''}<small>${P[k].n}</small></button>`).join('')}</div>
@@ -634,7 +637,7 @@ const HT=[
 function howTo(){ const i=S.ht||0, o=S.hto; const [v,t,x]=HT[i], last=i===HT.length-1;
  return `<div class="ht"><button class="ht-h" data-a="hto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>Comment on joue ?</span><svg class="cv ${o?'up':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
  ${o?`<div class="hw"><div class="hw-v">${v}</div><div class="hw-t">${t}</div>${x?`<div class="hw-x">${x}</div>`:''}</div><div class="hw-f"><div class="ht-d">${HT.map((_,k)=>`<button class="${k===i?'on':''}" data-a="htd" data-v="${k}" aria-label="Étape ${k+1}"></button>`).join('')}</div><button class="hw-n" data-a="${last?'hto':'htn'}">${last?'C’est parti':'Suivant'}</button></div>`:''}</div>`; }
-function frSheet(){ const ks=Object.keys(P).filter(k=>k!=='me'), mine=ks.filter(k=>S.friends[k]), oth=ks.filter(k=>!S.friends[k]);
+function frSheet(){ const ks=Object.keys(P).filter(k=>k!=='me'&&!P[k].bank), mine=ks.filter(k=>S.friends[k]), oth=ks.filter(k=>!S.friends[k]);
  const row=k=>`<div class="fl-r">${av(k,38)}<div><b>${P[k].n}</b><small>${rankOf(k)===1?"1er":rankOf(k)+"ᵉ"} · ${P[k].car} 🥕</small></div><span class="sp"></span><button class="fl-b dfy2" data-a="new" data-v="${k}">Défier</button>${S.friends[k]?`<button class="fl-b on" data-a="frt" data-v="${k}">✓ Copain</button>`:`<button class="fl-b" data-a="frt" data-v="${k}">＋ Copain</button>`}</div>`;
  sheet(`<div class="ac-big">Mes copains</div>
  <button class="wabig" data-a="invwa">${WA}Inviter des amis à rejoindre Carrot</button>
@@ -743,7 +746,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211095403'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211100618'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
@@ -783,7 +786,7 @@ function liveEval(t,sd,n,x){ if(x.hs==null) return null; const me=sd==='a'?x.as:
  if(t==='win') return df>0; if(t==='lose') return df<0; if(t==='ldnb') return df===0?null:df<0; if(t==='dnb') return df===0?null:df>0; if(t==='btts') return x.hs>0&&x.as>0; if(t==='o25'||t==='pts') return tot>n; if(t==='big'||t==='ecr') return df>=n; return null; }
 function sync(){
  const now=Date.now(), bal={}, wl={};
- const ids=new Set([MYID,...Object.keys(RD.players)].filter(Boolean));
+ const ids=new Set([MYID,...Object.keys(RD.players),'__bank__'].filter(Boolean));
  ids.forEach(id=>{ bal[id]=50; wl[id]={w:0,l:0}; });
  const duels=Object.entries(RD.duels).map(([id,d])=>({id,...d})).sort((a,b)=>(b.at||0)-(a.at||0));
  duels.forEach(d=>{ ensureMT(d.m,d.mt); (d.combo||[]).forEach(c=>ensureMT(c.m,c.mt)); [d.a,d.b].forEach(x=>{ if(!(x in bal)){ bal[x]=50; wl[x]={w:0,l:0}; ids.add(x);} });
@@ -792,7 +795,7 @@ function sync(){
   else if(d.res==='r'){ const [,amt,buyer]=String(d.score||'').split('|'); const n=+amt||0, other=buyer===d.a?d.b:d.a; if(buyer in bal){ bal[buyer]-=n; bal[other]+=n; } } });
  // joueurs
  for(const k in P) if(k!=='me') delete P[k];
- [...ids].forEach((id,i)=>{ const k=K(id); const base=k==='me'?P.me:(P[k]={}); Object.assign(base,{img:IMGS[id]||'',n:k==='me'?(NAMES[id]||'Toi'):(NAMES[id]||'Joueur'),c:k==='me'?'#E0803A':COLS[Object.keys(ID2K).indexOf(id)%COLS.length],car:bal[id],w:wl[id].w,l:wl[id].l,vs:[0,0,0],h:[]}); });
+ [...ids].forEach((id,i)=>{ const k=K(id); const base=k==='me'?P.me:(P[k]={}); Object.assign(base,{bank:id==='__bank__'?1:0,img:IMGS[id]||'',n:k==='me'?(NAMES[id]||'Toi'):(NAMES[id]||'Joueur'),c:k==='me'?'#E0803A':COLS[Object.keys(ID2K).indexOf(id)%COLS.length],car:bal[id],w:wl[id].w,l:wl[id].l,vs:[0,0,0],h:[]}); });
  // duels du point de vue de chacun
  const mine=[], past=[]; MOV=[];
  duels.forEach(d=>{ const iamA=d.a===MYID, iamB=d.b===MYID, oth=iamA?d.b:d.a; const snap=MT[d.m]?{}:{};
@@ -804,8 +807,8 @@ function sync(){
   const mts=(d.combo?d.combo.map(c=>c.m):[d.m]).map(k=>MT[k]).filter(Boolean), isLive=!d.res&&mts.some(x=>x.st==='in'||(x.st!=='post'&&Date.now()>x.d&&Date.now()<x.d+(x.sp==='basket'?3:2.3)*36e5)), isDone=!d.res&&mts.length&&mts.every(x=>x.st==='post');
   const st=d.res==='x'||d.res==='r'?'off':d.res?((d.res==='g')===iamA?'won':'lost'):isLive?'live':'wait';
   const M0=MT[d.m]; let lnow=null, lsc='', lmn='';
-  if(isLive&&M0){ lmn=lmin(M0); if(!d.combo&&M0.hs!=null&&M0.st==='in'){ lsc=`${M0.hs} – ${M0.as}`; const v=liveEval(d.t,d.side,d.n,M0); if(v!=null) lnow=(v===iamA)?'g':'b'; } }
-  const x={id:d.id,t:d.t,m:d.m,u:K(oth),g:iamA?G(d.cg):G(d.cb),b:iamA?G(d.cb):G(d.cg),win:iamA?d.want:d.give,lose:iamA?d.give:d.want,state:st,score:isLive?lsc:(isDone&&!d.combo&&M0&&M0.hs!=null?`${M0.hs} – ${M0.as}`:sc),min:lmn,now:lnow,chk:isDone?1:0,buySent:!d.res&&((RD.players[MYID]||{}).buys||{})[d.id]?RD.players[MYID].buys[d.id].amt:0,buyIn:(()=>{ if(d.res) return 0; const o=((RD.players[oth]||{}).buys||{})[d.id], no=(((RD.players[MYID]||{}).buyNo)||{})[d.id]||0; return o&&o.at>no?o.amt:0; })(),combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo&&iamB?1:0,mine:iamA?1:0};
+  if(isLive&&M0){ lmn=lmin(M0); if(!d.combo&&M0.hs!=null&&M0.st==='in'){ lsc=`${M0.hs} – ${M0.as}`; let v=liveEval(d.t,d.side??(RD.deals[d.deal]||{}).side,d.n??(RD.deals[d.deal]||{}).n,M0); if(d.bankInv&&v!=null) v=!v; if(v!=null) lnow=(v===iamA)?'g':'b'; } }
+  const x={id:d.id,t:d.t,m:d.m,u:K(oth),g:iamA?G(d.cg):G(d.cb),b:iamA?G(d.cb):G(d.cg),win:iamA?d.want:d.give,lose:iamA?d.give:d.want,state:st,score:isLive?lsc:(isDone&&!d.combo&&M0&&M0.hs!=null?`${M0.hs} – ${M0.as}`:sc),min:lmn,now:lnow,chk:isDone?1:0,buySent:!d.res&&((RD.players[MYID]||{}).buys||{})[d.id]?RD.players[MYID].buys[d.id].amt:0,buyIn:(()=>{ if(d.res) return 0; const o=((RD.players[oth]||{}).buys||{})[d.id], no=(((RD.players[MYID]||{}).buyNo)||{})[d.id]||0; return o&&o.at>no?o.amt:0; })(),combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo&&iamB?1:0,mine:iamA?1:0,bank:d.bank?1:0};
   mine.push(x); const ok=P[x.u]; if(ok&&won){ if(st==='won'){ ok.vs[1]++; } else ok.vs[0]++; }
   if(d.res==='r'){ const [,amt,buyer]=String(d.score||'').split('|'); MOV.push([x.u,'Rachat '+(buyer===MYID?'payé à ':'reçu de ')+P[x.u].n,MT[d.m]?`${MT[d.m].hn} – ${MT[d.m].an}`:'',buyer===MYID?-(+amt):+amt]); }
   if(won) MOV.push([x.u,(st==='won'?'Gagné':'Perdu')+' contre '+P[x.u].n,`${MT[d.m].hn} – ${MT[d.m].an}${sc?' · '+sc:''}`,st==='won'?x.win:-x.lose]); });
@@ -814,7 +817,8 @@ function sync(){
  const open=Object.entries(RD.deals).map(([id,d])=>({id,...d})).filter(d=>d.st==='open'&&(!MT[d.m]||MT[d.m].d>now)).sort((a,b)=>(b.at||0)-(a.at||0));
  open.forEach(d=>{ ensureMT(d.m,d.mt); (d.combo||[]).forEach(c=>ensureMT(c.m,c.mt)); });
  const MEP=RD.players[MYID]||{}, HID=MEP.hide||{}, MYN=MEP.negs||{};
- S.deals=open.filter(d=>d.by!==MYID&&MT[d.m]&&!HID[d.id]).map(d=>({sent:(()=>{ const n=MYN[d.id]; return n&&(n.at||0)>(d.editedAt||0)&&!(n.win===d.give&&n.lose===d.want)?[n.win,n.lose]:null; })(),id:d.id,m:d.m,u:K(d.by),t:d.t,vs:d.side,g:G(d.cb),b:G(d.cg),win:d.give,lose:d.want,combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo?1:0}));
+ const BKN=id=>Object.values(RD.duels).filter(x=>x.deal===id).length;
+ S.deals=open.filter(d=>d.by!==MYID&&MT[d.m]&&!HID[d.id]&&!(d.bank&&RD.duels[d.id+'_'+MYID])).map(d=>({bank:d.bank?1:0,bkn:d.bank?BKN(d.id):0,sent:(()=>{ const n=MYN[d.id]; return n&&(n.at||0)>(d.editedAt||0)&&!(n.win===d.give&&n.lose===d.want)?[n.win,n.lose]:null; })(),id:d.id,m:d.m,u:K(d.by),t:d.t,vs:d.side,g:G(d.cb),b:G(d.cg),win:d.give,lose:d.want,combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo?1:0}));
  const negsOn=id=>Object.entries(RD.players).filter(([u,p])=>u!==MYID&&p.negs&&p.negs[id]&&(p.negs[id].at||0)>(RD.deals[id].editedAt||0)).map(([u,p])=>[u,p.negs[id]]);
  S.mine=open.filter(d=>d.by===MYID&&MT[d.m]).map(d=>({id:d.id,t:d.t,m:d.m,g:G(d.cg),b:G(d.cb),win:d.want,lose:d.give,offers:negsOn(d.id).map(([u,n])=>[K(u),n.win,n.lose]),combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0}));
  const me=RD.players[MYID]; S.friends={}; if(me&&me.friends) Object.keys(me.friends).forEach(id=>{ if(me.friends[id]) S.friends[K(id)]=1; });
@@ -842,7 +846,7 @@ function buildNotifs(open,duels,negsOn){ const out=[], sn=seen(), nm=u=>P[K(u)]?
   const pg=(RD.players[d.by]||{}).pings||{}; if(d.to===MYID||(pg[d.id]||[]).includes(MYID)) add('Tes potes',d.by,`<b>${nm(d.by)}</b> te propose un deal ${d.combo?'combiné':mt(d.m)}`,d.at);
   const mn=((RD.players[MYID]||{}).negs||{})[d.id]; if(mn&&d.editedAt&&d.editedAt>=mn.at&&d.want===mn.lose&&d.give===mn.win) add('Tes deals',d.by,`<b>${nm(d.by)}</b> a accepté ta contre-offre : accepte son deal avant les autres !`,d.editedAt); });
  S.notifs=out.sort((a,b)=>b.at-a.at).slice(0,30); }
-async function names(){ if(!USR) return; const ids=[MYID,...Object.keys(RD.players),...Object.values(RD.duels).flatMap(d=>[d.a,d.b]),...Object.values(RD.deals).map(d=>d.by)].filter(Boolean);
+async function names(){ NAMES.__bank__='Carrot'; IMGS.__bank__='carrot.png'; if(!USR) return; const ids=[MYID,...Object.keys(RD.players),...Object.values(RD.duels).flatMap(d=>[d.a,d.b]),...Object.values(RD.deals).map(d=>d.by)].filter(Boolean);
  const miss=[...new Set(ids)].filter(i=>!(i in NAMES)); if(!miss.length) return; try{ const ps=await USR.profiles(miss); miss.forEach(i=>{ const n=(ps&&ps[i]&&ps[i].name)||''; NAMES[i]=n?escH(n.split(' ')[0]):'Joueur'; const im=ps&&ps[i]&&ps[i].img; if(im&&/^(data:image\/|https:\/\/|\.\.\/img\/)/.test(im)) IMGS[i]=im; }); }catch(e){ miss.forEach(i=>NAMES[i]='Joueur'); } sync(); }
 function setUnavailable(msg){ const b=document.querySelector('.demo'); if(b){ b.textContent=msg; b.style.display='block'; } }
 (async()=>{
@@ -881,7 +885,8 @@ document.addEventListener('click',async e=>{ const el=e.target.closest('[data-a]
   window.__lastDeal=ref.id;
   const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo,to:NW.to,cneg:combo&&NW.cneg?1:0}; close(); setTimeout(()=>pubSheet(sd),220); return; }
  if(a==='acc'){ stop(); if(busy()) return; const d=S.deals.find(x=>x.id==v); if(!d) return toast('Ce deal n’est plus disponible'); const raw=RD.deals[v]; if(!raw||raw.st!=='open') return toast('Trop tard : quelqu’un l’a déjà pris');
-  if(window.__accBusy) return; window.__accBusy=1; close(); toast('Acceptation…'); try{ await dealDoc(v).update({st:'taken',takenBy:MYID,takenAt:Date.now()}); await DB.collection('duels').doc().set({deal:v,a:raw.by,b:MYID,m:raw.m,mt:raw.mt,t:raw.t,cg:raw.cg,cb:raw.cb,want:raw.want,give:raw.give,at:Date.now(),res:null,...(raw.combo?{combo:raw.combo}:{}),...(raw.cneg?{cneg:true}:{})}); }catch(err){ window.__accBusy=0; return toast('Impossible d’accepter ('+(err.code||'erreur')+')'); }
+  if(raw.bank){ if(RD.duels[v+'_'+MYID]) return toast('Tu as déjà pris ce deal'); if(window.__accBusy) return; window.__accBusy=1; close(); toast('Acceptation…'); try{ await DB.collection('duels').doc(v+'_'+MYID).set({deal:v,a:raw.by,b:MYID,m:raw.m,mt:raw.mt,t:raw.t,side:raw.side??null,n:raw.n??null,pl:raw.pl||null,cg:raw.cg,cb:raw.cb,want:raw.want,give:raw.give,at:Date.now(),res:null,bank:true,bankInv:true}); }catch(err){ window.__accBusy=0; return toast('Impossible d’accepter ('+(err.code||'erreur')+')'); } window.__accBusy=0; setTimeout(()=>accSheet(d),220); return; }
+  if(window.__accBusy) return; window.__accBusy=1; close(); toast('Acceptation…'); try{ await dealDoc(v).update({st:'taken',takenBy:MYID,takenAt:Date.now()}); await DB.collection('duels').doc().set({deal:v,a:raw.by,b:MYID,m:raw.m,mt:raw.mt,t:raw.t,side:raw.side??null,n:raw.n??null,pl:raw.pl||null,cg:raw.cg,cb:raw.cb,want:raw.want,give:raw.give,at:Date.now(),res:null,...(raw.combo?{combo:raw.combo}:{}),...(raw.cneg?{cneg:true}:{})}); }catch(err){ window.__accBusy=0; return toast('Impossible d’accepter ('+(err.code||'erreur')+')'); }
   window.__accBusy=0;
   setTimeout(()=>accSheet(d),220); return; }
  if(a==='settle'){ stop(); const d=RD.duels[v]; if(!d) return; const can=OWNER||d.a===MYID||d.b===MYID; if(!can) return toast('Seuls les deux joueurs ou l’admin peuvent régler ce duel');

@@ -43,5 +43,6 @@ jobs:
               git pull --quiet --rebase -X theirs origin main && git push --quiet || echo "push : erreur"
             fi
             python scripts/settle_carrot.py data || echo "règlement : erreur"
+            python scripts/carrot_bank.py data || echo "banque : erreur"
             [ "$i" = 8 ] || sleep 420
           done
