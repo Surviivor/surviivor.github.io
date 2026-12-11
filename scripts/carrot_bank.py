@@ -26,7 +26,7 @@ def amounts(p):
             if best is None or score < best[0]: best = (score, w, lo)
     return best[1:] if best else None
 
-def candidates(now):
+def candidates(now, horizon=48, only=None):
     out = []
     for key in PRIO:
         path = os.path.join(DATA, 'feeds', key + '.json')
@@ -35,13 +35,14 @@ def candidates(now):
         T, od = f.get('teams') or {}, f.get('odds') or {}
         for eid, e in (f.get('events') or {}).items():
             if e.get('st') != 'pre': continue
+            if only is not None and str(eid) not in only: continue
             d = datetime.datetime.fromisoformat(e['d'].replace('Z', '+00:00'))
-            if not (now + datetime.timedelta(hours=2) <= d <= now + datetime.timedelta(hours=48)): continue
+            if not (now + datetime.timedelta(hours=2) <= d <= now + datetime.timedelta(hours=horizon)): continue
             o = od.get(f"{e['h']}_{e['a']}") or {}
             oh, on, oa = o.get('h'), o.get('n'), o.get('a')
             if not (oh and on and oa): continue
             fav = 'h' if oh <= oa else 'a'; of = min(oh, oa)
-            if not (1.2 <= of <= 2.3): continue          # ni match déséquilibré, ni pile ou face
+            if only is None and not (1.2 <= of <= 2.3): continue          # ni match déséquilibré, ni pile ou face
             inv = 1 / oh + 1 / on + 1 / oa; p = (1 / of) / inv
             ab = amounts(p)
             if not ab: continue
@@ -62,7 +63,10 @@ def main():
     if not firebase_admin._apps: firebase_admin.initialize_app(credentials.Certificate(json.loads(sa)))
     db = firestore.client()
     now = datetime.datetime.now(datetime.timezone.utc)
-    cands = candidates(now)
+    # scripts/bank_plan.json : {"eids": [...]} = la banque ne propose que ces matchs (choisis à la main)
+    plan = os.path.join(os.path.dirname(__file__), 'bank_plan.json')
+    only = set(str(x) for x in json.load(open(plan)).get('eids', [])) if os.path.exists(plan) else None
+    cands = candidates(now, 24 * 8, only) if only is not None else candidates(now)
     for lg in db.collection('leagues').where('scoring', '==', 'carrot').stream():
         ref = db.collection('carrot').document(lg.id).collection('deals')
         have = {}
@@ -71,7 +75,7 @@ def main():
             if dd: have.setdefault(dd, set()).add(sn.id)
         made = 0
         for day in sorted({c['day'] for c in cands}):
-            left = PER_DAY - len(have.get(day, ()))
+            left = (99 if only is not None else PER_DAY) - len(have.get(day, ()))
             if left <= 0: continue
             pool = sorted([c for c in cands if c['day'] == day], key=lambda c: (c['prio'], c['of']))
             for c in pool:
