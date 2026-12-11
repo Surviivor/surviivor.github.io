@@ -94,10 +94,11 @@ service cloud.firestore {
         && request.resource.data.st == 'open'
         && request.resource.data.want is int && request.resource.data.want >= 1 && request.resource.data.want <= 10
         && request.resource.data.give is int && request.resource.data.give >= 1 && request.resource.data.give <= 10;
-      // Modifier ses carottes tant que le deal est ouvert, ou accepter le deal d'un autre
+      // Modifier ses carottes (et la jauge) tant que le deal est ouvert, ou accepter le deal d'un autre
       allow update: if signedIn() && resource.data.st == 'open' && (
         (resource.data.by == request.auth.uid && request.resource.data.st == 'open'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['want', 'give', 'editedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['want', 'give', 'editedAt', 'n', 'cg', 'cb'])
+          && (!('n' in request.resource.data.diff(resource.data).affectedKeys()) || (request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 300))
           && request.resource.data.want is int && request.resource.data.want >= 1 && request.resource.data.want <= 10
           && request.resource.data.give is int && request.resource.data.give >= 1 && request.resource.data.give <= 10)
         || (resource.data.by != request.auth.uid && resource.data.get('bank', false) != true && request.resource.data.st == 'taken'
