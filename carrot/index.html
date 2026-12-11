@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261211101307"></script>
+<script src="../firebase-config.js?v=20261211101708"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261211101307"></script>
+<script type="module" src="fb.js?v=20261211101708"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -428,7 +428,7 @@ function render(){
   const cur=S.duels.filter(d=>d.state==='live'||d.state==='wait'), done=S.duels.filter(d=>!(d.state==='live'||d.state==='wait'));
   const pendCard=d=>{const m=MT[d.m]; return `<div class="pend"><div class="dh">${av('me',30)}<span class="dh-t"><b>Ton deal</b></span><span class="dh-m">${d.combo?`<span class="dh-c">Combiné · ${[...new Set(d.combo.map(c=>c.m))].length} matchs</span>`:`<span class="dh-l">${Ls(m.h)}</span>${m.hn} – ${m.an}<span class="dh-l r">${Ls(m.a)}</span>`}</span></div>${d.combo?comboRows(d,'=Tu gagnes','=Tu donnes',d.win,d.lose,'','',false,'Je parie que :'):ocRow(d,'g','g',d.win,'=Tu gagnes')+ocRow(d,'b','r',d.lose,'=Tu donnes')+DNB(d)}${d.offers.length?d.offers.map(([u,x,y])=>{ const SX=(o,n)=>n!=null&&n!==o?`<s>${o}</s>${n}`:o, nL=d.combo?[...new Set(d.combo.map(c=>c.m))].length:0;
    const cg=d.combo?(d.cneg?'Au moins un match rate':`Les ${nL} passent`):CAP(cnd(d,'g').t), cb=d.combo?(d.cneg?`Les ${nL} passent`:'Au moins un match rate'):CAP(cnd(d,'b').t);
-   return `<div class="offm"><div class="ofw">${av(u,22)}${P[u].n} accepte ton deal si :</div>${OCR('g',cb,'=Il gagne',SX(d.lose,x))}${OCR('r',cg,'=Il te donne',SX(d.win,y))}<div class="ac"><button class="y" data-a="offok" data-v="${d.id}|${u}">Accepter</button><button data-a="offng" data-v="${d.id}|${u}">Négocier</button><button class="dref" data-a="offno" data-v="${d.id}|${u}">Refuser</button></div></div>`; }).join(''):''}<div class="ft"><span>⏱ Expire au coup d’envoi</span><span class="sp"></span><button data-a="edm" data-v="${d.id}">Modifier</button><button data-a="mwa" data-v="${d.id}">Partager</button></div></div>`};
+   return `<div class="offm"><div class="ofw">${av(u,22)}${P[u].n} accepte ton deal si :</div>${OCR('g',cg,'=Tu gagnes',SX(d.win,y))}${OCR('r',cb,'=Tu donnes',SX(d.lose,x))}<div class="ac"><button class="y" data-a="offok" data-v="${d.id}|${u}">Accepter</button><button data-a="offng" data-v="${d.id}|${u}">Négocier</button><button class="dref" data-a="offno" data-v="${d.id}|${u}">Refuser</button></div></div>`; }).join(''):''}<div class="ft"><span>⏱ Expire au coup d’envoi</span><span class="sp"></span><button data-a="edm" data-v="${d.id}">Modifier</button><button data-a="mwa" data-v="${d.id}">Partager</button></div></div>`};
   const gain=cur.reduce((a,d)=>a+d.win,0), loss=cur.reduce((a,d)=>a+d.lose,0);
   h+=`<div class="tsum"><div class="g">À gagner<b>+${gain} 🥕</b></div><div class="r">À perdre<b>−${loss} 🥕</b></div><div>Duels<b>${cur.length}</b></div></div>`;
   const row=(k,d,isMine)=>{ const m=MT[d.m], st=isMine?'pend':d.state, live=st==='live', open=S.open[k];
@@ -751,7 +751,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211101307'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211101708'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
