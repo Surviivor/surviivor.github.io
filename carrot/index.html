@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261211101840"></script>
+<script src="../firebase-config.js?v=20261211102153"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261211101840"></script>
+<script type="module" src="fb.js?v=20261211102153"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -713,12 +713,12 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='clash'){ toast('🚫 '+clash({...cand(),side:v})); }
  else if(a==='cbadd'){ const cc=clash(cand()); if(cc) return toast('🚫 '+cc); const [g]=NW.lab(); NW.combo.push({...cand(),ic:g[0],l:g[1]}); NW.pl=null; NW.n=null; NW.pk=0; NW.draw(); $('#sheet').scrollTop=0; toast('Condition ajoutée : choisis le match de la suivante'); }
  else if(a==='cbrm'){ NW.combo.splice(+v,1); NW.draw(); }
- else if(a==='offng'){ const [id,u]=v.split('|'), d=S.mine.find(x=>x.id==id), o=d&&d.offers.find(x=>x[0]===u); if(!d) return; window.ED={id:d.id,want:o&&o[2]!=null?o[2]:d.win,give:o?o[1]:d.lose}; edSheet(); }
+ else if(a==='offng'){ const [id,u]=v.split('|'), d=S.mine.find(x=>x.id==id), o=d&&d.offers.find(x=>x[0]===u); if(!d) return; window.ED={id:d.id,from:u,want:o&&o[2]!=null?o[2]:d.win,give:o?o[1]:d.lose}; edSheet(); }
  else if(a==='offno'){ const [id,u]=v.split('|'), d=S.mine.find(x=>x.id==id); if(d){ d.offers=d.offers.filter(x=>x[0]!==u); } render(); toast('Contre-offre refusée'); }
  else if(a==='offok'){ const [id,u]=v.split('|'), d=S.mine.find(x=>x.id==id), o=d&&d.offers.find(x=>x[0]===u); if(o){ d.lose=o[1]; if(o[2]!=null) d.win=o[2]; d.offers=d.offers.filter(x=>x!==o); } render(); toast(`Contre-offre acceptée : ${P[u].n} est prévenu`); }
  else if(a==='edm'){ const d=S.mine.find(x=>x.id==v); if(!d) return; window.ED={id:d.id,want:d.win,give:d.lose}; edSheet(); }
  else if(a==='edv'){ const [k,dv]=v.split('|'); window.ED[k]=Math.max(1,Math.min(10,window.ED[k]+(+dv))); edSheet(); }
- else if(a==='edok'){ const d=S.mine.find(x=>x.id==window.ED.id); if(d){ d.win=window.ED.want; d.lose=window.ED.give; } close(); render(); toast('Deal modifié'); }
+ else if(a==='edok'){ const d=S.mine.find(x=>x.id==window.ED.id); if(d){ d.win=window.ED.want; d.lose=window.ED.give; if(window.ED.from&&d.offers) d.offers=d.offers.filter(o=>o[0]!==window.ED.from); } close(); render(); toast('Deal modifié'); }
  else if(a==='dwa'){ dwa(v); }
  else if(a==='mwa'){ const d=S.mine.find(x=>x.id==v); pubSheet({m:d.m,g:d.b,b:d.g,win:d.lose,lose:d.win,combo:null}); }
  else if(a==='nwto'){ NW.to=v||null; NW.draw(); }
@@ -754,7 +754,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211101840'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211102153'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
@@ -826,9 +826,9 @@ function sync(){
  open.forEach(d=>{ ensureMT(d.m,d.mt); (d.combo||[]).forEach(c=>ensureMT(c.m,c.mt)); });
  const MEP=RD.players[MYID]||{}, HID=MEP.hide||{}, MYN=MEP.negs||{};
  const BKN=id=>Object.values(RD.duels).filter(x=>x.deal===id).length;
- S.deals=open.filter(d=>d.by!==MYID&&MT[d.m]&&!HID[d.id]&&!(d.bank&&RD.duels[d.id+'_'+MYID])).map(d=>({bank:d.bank?1:0,bkn:d.bank?BKN(d.id):0,sent:(()=>{ const n=MYN[d.id]; return n&&(n.at||0)>(d.editedAt||0)&&!(n.win===d.give&&n.lose===d.want)?[n.win,n.lose]:null; })(),id:d.id,m:d.m,u:K(d.by),t:d.t,vs:d.side,g:G(d.cb),b:G(d.cg),win:d.give,lose:d.want,combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo?1:0}));
+ S.deals=open.filter(d=>d.by!==MYID&&MT[d.m]&&!HID[d.id]&&!(d.bank&&RD.duels[d.id+'_'+MYID])).map(d=>({bank:d.bank?1:0,bkn:d.bank?BKN(d.id):0,sent:(()=>{ const n=MYN[d.id]; const cn=((RD.players[d.by]||{}).negNo||{})[d.id+'|'+MYID]||0; return n&&(n.at||0)>cn&&!(n.win===d.give&&n.lose===d.want)?[n.win,n.lose]:null; })(),id:d.id,m:d.m,u:K(d.by),t:d.t,vs:d.side,g:G(d.cb),b:G(d.cg),win:d.give,lose:d.want,combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo?1:0}));
  const NNO=((RD.players[MYID]||{}).negNo)||{};
- const negsOn=id=>Object.entries(RD.players).filter(([u,p])=>u!==MYID&&p.negs&&p.negs[id]&&(p.negs[id].at||0)>(RD.deals[id].editedAt||0)&&(p.negs[id].at||0)>(NNO[id+'|'+u]||0)).map(([u,p])=>[u,p.negs[id]]);
+ const negsOn=id=>Object.entries(RD.players).filter(([u,p])=>u!==MYID&&p.negs&&p.negs[id]&&!(p.negs[id].win===RD.deals[id].give&&p.negs[id].lose===RD.deals[id].want)&&(p.negs[id].at||0)>(NNO[id+'|'+u]||0)).map(([u,p])=>[u,p.negs[id]]);
  S.mine=open.filter(d=>d.by===MYID&&MT[d.m]).map(d=>({id:d.id,t:d.t,m:d.m,g:G(d.cg),b:G(d.cb),win:d.want,lose:d.give,offers:negsOn(d.id).map(([u,n])=>[K(u),n.win,n.lose]),combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0}));
  const me=RD.players[MYID]; S.friends={}; if(me&&me.friends) Object.keys(me.friends).forEach(id=>{ if(me.friends[id]) S.friends[K(id)]=1; });
  buildNotifs(open,duels,negsOn);
@@ -843,7 +843,7 @@ function buildNotifs(open,duels,negsOn){ const out=[], sn=seen(), nm=u=>P[K(u)]?
  const add=(g,u,t,at,go)=>{ if(at) out.push({g,u:u&&P[K(u)]?K(u):null,ic:'🥕',t,w:ago(at),n:at>sn?1:0,at,go:go||''}); };
  duels.forEach(d=>{
   if(d.a===MYID) add('Tes deals',d.b,`<b>${nm(d.b)}</b> a accepté ton deal ${d.combo?'combiné':mt(d.m)}`,d.at);
-  if(d.res==='x'&&(d.a===MYID||d.b===MYID)) add('Tes duels',d.a===MYID?d.b:d.a,`Duel annulé contre <b>${nm(d.a===MYID?d.b:d.a)}</b> : match reporté ou annulé`,d.settledAt);
+  if(d.res==='x'&&(d.a===MYID||d.b===MYID)) add('Tes duels',d.a===MYID?d.b:d.a,`Duel contre <b>${nm(d.a===MYID?d.b:d.a)}</b> : pas de vainqueur`,d.settledAt);
   if(d.a===MYID||d.b===MYID){ const oth=d.a===MYID?d.b:d.a, ob=((RD.players[oth]||{}).buys||{})[d.id];
    if(!d.res&&ob&&ob.at>((((RD.players[MYID]||{}).buyNo)||{})[d.id]||0)) add('Tes duels',oth,`<b>${nm(oth)}</b> te propose un rachat : il te donne ${ob.amt} 🥕 pour annuler le duel ${mt(d.m)}`,ob.at);
    if(d.res==='r'&&d.settledBy!==MYID){ const [,amt]=String(d.score||'').split('|'); add('Tes duels',oth,`<b>${nm(oth)}</b> a accepté ton rachat : duel annulé (−${amt} 🥕)`,d.settledAt); }
@@ -904,7 +904,7 @@ document.addEventListener('click',async e=>{ const el=e.target.closest('[data-a]
   <div class="ac-sec">Qu’est-ce qui s’est passé ?</div><div class="rpr"><button data-a="settleok" data-v="g">${d.combo?'Tout s’est réalisé':escH(G(d.cg)[1])}</button><button data-a="settleok" data-v="b">${d.combo?'Au moins une condition est fausse':escH(G(d.cb)[1])}</button></div>`); return; }
  if(a==='settleok'){ stop(); const id=window.__settle; const sc=(document.getElementById('stsc')||{}).value||''; try{ await DB.doc('duels/'+id).update({res:v,score:sc.slice(0,12),settledBy:MYID,settledAt:Date.now()}); close(); toast('Duel réglé'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
  if(a==='edok'){ stop(); if(busy()) return; const e=window.ED, raw=RD.deals[e.id]; if(!raw||raw.st!=='open') { close(); return toast('Trop tard : ton deal a déjà été accepté'); }
-  try{ await dealDoc(e.id).update({want:e.want,give:e.give,editedAt:Date.now()}); close(); toast('Deal modifié'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
+  try{ await dealDoc(e.id).update({want:e.want,give:e.give,editedAt:Date.now()}); const fu=e.from&&K2ID[e.from]; if(fu){ const me=RD.players[MYID]||{joined:Date.now()}; await DB.doc('players/'+MYID).set({...me,negNo:{...(me.negNo||{}),[e.id+'|'+fu]:Date.now()}}); } close(); toast(fu?'Contre-offre envoyée':'Deal modifié'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
  if(a==='offno'){ stop(); const [id,k]=v.split('|'), u=K2ID[k]; if(!u) return; const me=RD.players[MYID]||{joined:Date.now()}; try{ await DB.doc('players/'+MYID).set({...me,negNo:{...(me.negNo||{}),[id+'|'+u]:Date.now()}}); toast('Contre-offre refusée'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
  if(a==='dref'){ stop(); const me=RD.players[MYID]||{joined:Date.now()}; try{ await DB.doc('players/'+MYID).set({...me,hide:{...(me.hide||{}),[v]:Date.now()}}); toast('Deal refusé : il n’apparaît plus pour toi'); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } return; }
  if(a==='ngok'){ stop(); if(busy()) return; const raw=RD.deals[NG.id]; if(!raw||raw.st!=='open'){ close(); return toast('Trop tard : ce deal n’est plus disponible'); }
