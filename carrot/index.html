@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261211111500"></script>
+<script src="../firebase-config.js?v=20261211113321"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261211111500"></script>
+<script type="module" src="fb.js?v=20261211113321"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -400,7 +400,9 @@ function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${
  return `<div class="card du">${d.combo?comboHdr(d).replace('</div>',st+'</div>').replace(/<small>[^<]*<\/small>/,''):`<div class="h1r">${L(m.h)}${m.hn} – ${m.an}${L(m.a)}${st}</div>`}
  <div class="who">${avF(d.u,22)}<p class="ph">Contre <button class="nm" data-a="prof" data-v="${d.u}">${P[d.u].n}</button></p>${d.state==='live'||d.state==='wait'?`<button class="wa wa-s" data-a="dwa" data-v="${d.id}" aria-label="Envoyer sur WhatsApp">${WA}</button>`:''}</div>
  ${d.combo?comboRows(d,VG(d.u,d.state),VL(d.u,d.state),d.win,d.lose,cg,cb,!!d.cv,d.cv?P[d.u].n+' parie que :':'Tu paries que :'):ocRow(d,'g','g '+cg,d.win,VG(d.u,d.state),cg==='now'?nb:'')+ocRow(d,'b','r '+cb,d.lose,VL(d.u,d.state),cb==='now'?nb:'')+DNB(d)}${extra}</div>`;}
-function vis(){ const q=S.q.toLowerCase(); return S.deals.filter(d=>(S.fs==='all'||!S.fs||MT[d.combo?d.combo[0].m:d.m].sp===S.fs)&&(S.mf==='all'||(S.mf==='fr'?S.friends[d.u]:(d.combo?d.combo.some(c=>c.m===S.mf):d.m===S.mf)))&&(!q||((d.combo||[{m:d.m,l:d.g&&d.g[1]}]).map(c=>MT[c.m].hn+' '+MT[c.m].an+' '+c.l).join(' ')+' '+P[d.u].n).toLowerCase().includes(q))).sort((a,b)=>(S.friends[b.u]?1:0)-(S.friends[a.u]?1:0)); }
+function vis(){ const q=S.q.toLowerCase(); return S.deals.filter(d=>(S.fs==='all'||!S.fs||MT[d.combo?d.combo[0].m:d.m].sp===S.fs)&&(S.mf==='all'||(S.mf==='fr'?S.friends[d.u]:(d.combo?d.combo.some(c=>c.m===S.mf):d.m===S.mf)))&&(!q||((d.combo||[{m:d.m,l:d.g&&d.g[1]}]).map(c=>MT[c.m].hn+' '+MT[c.m].an+' '+c.l).join(' ')+' '+P[d.u].n).toLowerCase().includes(q))).sort((a,b)=>(S.friends[b.u]?1:0)-(S.friends[a.u]?1:0)||KD(a)-KD(b)); }
+// date du prochain match du deal (combiné : son prochain match pas encore joué)
+const KD=d=>{ const ks=d.combo?[...new Set(d.combo.map(c=>c.m))]:[d.m]; const ts=ks.map(k=>MT[k]).filter(x=>x&&x.st!=='post').map(x=>x.d||0); return ts.length?Math.min(...ts):((MT[d.m]||{}).d||0); };
 var LOGO={};function LP(k){return LOGO[k]||"l/"+k+".png"}
 function render(){
  const un=S.notifs.filter(n=>n.n).length;
@@ -768,7 +770,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211111500'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211113321'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
