@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261209155708"></script>
+<script src="../firebase-config.js?v=20261211091842"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261209155708"></script>
+<script type="module" src="fb.js?v=20261211091842"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -455,7 +455,7 @@ function render(){
   <div class="ru"><span class="ri">⏱</span><p>Un deal non accepté expire au coup d’envoi.</p></div>
   <div class="ru"><span class="ri" style="font:800 15px G">10</span><p>On ne peut pas miser plus de <b>10 🥕</b> par deal.</p></div>
   <div class="ru"><span class="ri">📅</span><p>Propose au moins <b>1 deal par semaine</b>, sinon tu perds <b>1 🥕</b>.</p></div>
-  <div class="ru"><span class="ri">🎁</span><p><b>Solidarité :</b> chaque lundi matin, les 10 derniers du classement reçoivent <b>10 🥕</b>.</p></div>
+  <div class="ru"><span class="ri">🎁</span><p><b>Solidarité :</b> chaque lundi matin, les 5 derniers du classement gagnent <b>5 🥕</b>.</p></div>
   <div class="ru"><span class="ri">🛟</span><p><b>Personne n’est exclu :</b> si tu tombes à <b>0 🥕</b>, la ligue t’en redonne automatiquement <b>1 🥕</b> pour continuer à jouer.</p></div></div>`;
  }
  $('#app').innerHTML=h.replace(/🥕/g,C);
@@ -521,6 +521,7 @@ function newDeal(to){ NW={combo:[],to:to&&to!=='me'?to:null,m:Object.keys(MT).fi
   tb:{sp:'tennis',c:'Sets',n:'Un tie-break',od:1.6,lab:()=>[['7️⃣','Au moins un tie-break'],['0','Aucun tie-break']]},
   bagel:{sp:'tennis',c:'Sets',n:'Un set 6-0',od:15,lab:()=>[['🥯','Un set gagné 6-0'],['0','Aucun 6-0']]},
   sc:{sp:'foot',c:'Joueurs',n:'Un joueur marque',pl:1,num:[0,3,1],sl:1,od:3,lab:(m,t,o,p,n)=>n===0?[['0',`${p} ne marque pas`],[t,`${p} marque`]]:n===1?[[t,`${p} marque`],['0',`${p} ne marque pas`]]:[[t,`${p} marque ${n} buts ou plus`],['0',`${p} marque moins de ${n} buts`]]},
+  nsc:{sp:'foot',c:'Joueurs',n:'Un joueur ne marque pas',pl:1,od:1.4,lab:(m,t,o,p)=>[['0',`${p} ne marque pas`],[t,`${p} marque`]]},
   cd:{sp:'foot',c:'Joueurs',n:'Prend un carton',pl:1,od:4,lab:(m,t,o,p)=>[['🟨',`${p} prend un carton`],['0',`${p} finit sans carton`]]},
   ppts:{sp:'basket',c:'Joueurs',n:'Points d’un joueur',pl:1,num:[5,50,25],od:1.9,lab:(m,t,o,p,n)=>[[t,`${p} marque plus de ${n},5 points`],['0',`${p} : ${n} points ou moins`]]},
   tdbl:{sp:'basket',c:'Joueurs',n:'Triple-double',pl:1,od:6,lab:(m,t,o,p)=>[[t,`${p} fait un triple-double`],['0',`Pas de triple-double pour ${p}`]]},
@@ -737,7 +738,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261209155708'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211091842'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};

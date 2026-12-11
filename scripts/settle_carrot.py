@@ -143,6 +143,8 @@ def evaluate(c, S):
     if t == 'cor':
         if not S['stats']: return None
         return team_stat(S, 'wonCorners') > n
+    if t == 'nsc':
+        c = dict(c, t='sc', n=0); t = 'sc'; n = 0
     if t in ('sc', 'cd'):
         pl = norm(c.get('pl'))
         if not pl: return None
