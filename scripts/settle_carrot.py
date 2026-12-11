@@ -161,8 +161,15 @@ def evaluate(c, S):
             return best[0] == me['id']
         pl = norm(c.get('pl'))
         P = [p for p in S['players'] if pl and pl in norm(p[1])]
-        if t == 'ppts' and P: return num(P[0][2].get('PTS')) > n
-        if t == 'tdbl' and P: return sum(1 for s in ('PTS', 'REB', 'AST', 'STL', 'BLK') if num(P[0][2].get(s)) >= 10) >= 3
+        if t in ('ppts', 'preb', 'past', 'tdbl', 'ddbl'):
+            # joueur absent de la feuille de match ou qui n'a pas joué : pas de vainqueur
+            if not P or not any(v not in (None, '', '0', 0) for v in (P[0][2] or {}).values()): return 'void'
+            st = P[0][2]
+            if t == 'ppts': return num(st.get('PTS')) > n
+            if t == 'preb': return num(st.get('REB')) > n
+            if t == 'past': return num(st.get('AST')) > n
+            k = sum(1 for x in ('PTS', 'REB', 'AST', 'STL', 'BLK') if num(st.get(x)) >= 10)
+            return k >= (3 if t == 'tdbl' else 2)
     return None
 
 # Anciens deals : type et seuil retrouvés à partir du libellé
