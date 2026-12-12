@@ -2051,3 +2051,6 @@ i.h2-lg,i.h2-flg{display:inline-block;flex:none}
 .crs-card .crs-bt{margin-top:9px}
 .crs-win .crw path{fill:#F6C343}
 .crs-win{margin-top:-4px}
+
+/* pastilles Mes matchs : la pastille garde la largeur de son texte */
+.h2-gc{min-width:max-content}.h2-gc .h2-p{flex:none;width:max-content;justify-content:center}
