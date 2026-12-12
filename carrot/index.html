@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261212125207"></script>
+<script src="../firebase-config.js?v=20261212143944"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261212125207"></script>
+<script type="module" src="fb.js?v=20261212143944"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -42,7 +42,8 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .vsl{display:flex;align-items:center;gap:8px;margin-top:12px;font:600 13.5px P}.vsl .sc{margin-left:auto;font:800 18px G}
 .oc.g.now{background:#BFE8CF}.oc.r.now{background:#F7C9BF}
 .oc.fade{opacity:.4}
-.nowb{font:700 11.5px P;background:#fff;color:#C2412D;border-radius:999px;padding:4px 10px;margin-left:auto;white-space:nowrap;flex:none}
+.oc{position:relative}.oc:has(.nowb){margin-top:14px}
+.nowb{position:absolute;top:-9px;right:12px;font:700 10.5px/1 P;background:#fff;color:#C2412D;border-radius:999px;padding:4px 8px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .coll{display:flex;align-items:center;justify-content:space-between;font:600 13px P;color:#5F636B;width:100%}
 .coll .chev{transition:transform .2s}.coll.op .chev{transform:rotate(90deg)}
 .mini{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #ECE7DC;font:500 13px P}.mini:first-child{border-top:0}
@@ -800,7 +801,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261212125207'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261212143944'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
