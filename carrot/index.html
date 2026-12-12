@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carrot</title>
-<script src="../firebase-config.js?v=20261211151952"></script>
+<script src="../firebase-config.js?v=20261212125207"></script>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r)</script>
-<script type="module" src="fb.js?v=20261211151952"></script>
+<script type="module" src="fb.js?v=20261212125207"></script>
 <style>
 @font-face{font-family:P;src:url(poppins-500.woff2);font-weight:400 500}@font-face{font-family:P;src:url(poppins-600.woff2);font-weight:600}@font-face{font-family:P;src:url(poppins-700.woff2);font-weight:700 800}@font-face{font-family:Deco;src:url(limelight.woff2)}@font-face{font-family:G;src:url(google-sans-flex.woff2);font-weight:100 1000}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -291,6 +291,10 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .card.bkc{border-radius:0 0 22px 22px;margin-top:0}.bkf{font:600 12.5px P;color:#8A8F98;margin-top:10px}
 .offm{background:#fff;border-radius:16px;padding:10px 12px;margin-top:10px}.ofw{display:flex;align-items:center;gap:8px;font:600 13px P}.offm .oc{margin-top:6px}
 .stp span s,.oc .l s{text-decoration:none;position:relative;opacity:.55}.stp span s:after,.oc .l s:after{content:'';position:absolute;left:-2px;right:-2px;top:52%;height:2px;border-radius:2px;background:#D9473A}
+.idea{position:relative;margin:0 0 18px}.idea:before,.idea:after{content:'';position:absolute;left:14px;right:14px;bottom:-8px;height:30px;background:#E6DECD;opacity:.75;border-radius:0 0 22px 22px}.idea:after{left:28px;right:28px;bottom:-15px;opacity:.45}
+.idea .cd{position:relative;z-index:1;background:#E6DECD;border-radius:24px;padding:14px}.idea .lb{display:flex;align-items:center;gap:6px;font:700 13px P;color:#7A6440;margin:0 0 8px}.idea .lb svg{width:16px;height:16px}
+.idea .idw{margin-left:auto;font:600 12.5px P;color:#8A8F98}.idea .oc{margin-top:7px}.idea .ft{display:flex;align-items:center;gap:8px;margin-top:12px}.idea .ft .y{border:0;border-radius:14px;padding:11px 18px;font:700 14px P;background:#F6C343;color:#16181D;cursor:pointer}.idea .ft .md{border:0;border-radius:14px;padding:11px 14px;font:700 14px P;background:rgba(255,255,255,.75);color:#16181D;cursor:pointer}
+.idea .ft .lk{margin-left:auto;display:flex;align-items:center;gap:6px;font:700 13.5px P;color:#7A6440;background:none;border:0;cursor:pointer}.idea .ft .lk svg{width:18px;height:18px}
 </style></head><body>
 <div class="demo" style="display:none"></div>
 <div class="app" id="app" style="padding-top:34px"></div>
@@ -395,8 +399,8 @@ function duelCard(d){ const m=MT[d.m], st={live:`<span class="st live"><i></i>${
  if(d.state==='live'&&d.buyIn) extra=`<div class="buy"><span><b>${P[d.u].n}</b> te donne <b>${d.buyIn} 🥕</b> pour annuler le duel</span><button data-a="buyok" data-v="${d.id}">Accepter</button><button class="n" data-a="buyno" data-v="${d.id}">Non</button></div>`;
  else if(d.state==='live'&&d.buySent) extra=`<div class="tagw">⏳ Rachat proposé : tu donnes ${d.buySent} 🥕 pour annuler · en attente de ${P[d.u].n}</div>`;
  else if(d.state==='live'&&!d.bank) extra=`<div class="ac"><button data-a="buy" data-v="${d.id}">💸 Proposer un rachat</button></div>`;
- else if(d.state==='wait') extra='';
- else if(0) extra=`<div class="buy" style="background:#FBF3DA;color:#16181D"><span><b>${P[d.u].n}</b> a mordu à ton deal. Tu le reproposes à d’autres ?</span><button data-a="repro" data-v="${d.id}">↻ Reproposer</button></div>`;
+ else if(0) extra=`<div class="hint" style="margin-top:10px">✓ Remis en ligne : les autres joueurs peuvent aussi le prendre</div>`;
+ else if(0) extra=`<div class="ac"><button data-a="repro" data-v="${d.id}" style="white-space:nowrap">↻ Remettre en ligne</button><span class="hint" style="margin:0 0 0 4px">pour défier un autre joueur</span></div>`;
  return `<div class="card du">${d.combo?comboHdr(d).replace('</div>',st+'</div>').replace(/<small>[^<]*<\/small>/,''):`<div class="h1r">${L(m.h)}${m.hn} – ${m.an}${L(m.a)}${st}</div>`}
  <div class="who">${avF(d.u,22)}<p class="ph">Contre <button class="nm" data-a="prof" data-v="${d.u}">${P[d.u].n}</button></p>${d.state==='live'||d.state==='wait'?`<button class="wa wa-s" data-a="dwa" data-v="${d.id}" aria-label="Envoyer sur WhatsApp">${WA}</button>`:''}</div>
  ${d.combo?comboRows(d,VG(d.u,d.state),VL(d.u,d.state),d.win,d.lose,cg,cb,!!d.cv,d.cv?P[d.u].n+' parie que :':'Tu paries que :'):ocRow(d,'g','g '+cg,d.win,VG(d.u,d.state),cg==='now'?nb:'')+ocRow(d,'b','r '+cb,d.lose,VL(d.u,d.state),cb==='now'?nb:'')+DNB(d)}${extra}</div>`;}
@@ -421,7 +425,7 @@ function render(){
   h+=(S.so?`<div class="srch2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Équipe, match, joueur…" value="${S.q}"><button class="clr" data-a="sox">Annuler</button></div>`
   :`<div class="fr1"><div class="fseg">${[['all','Tous'],['foot','⚽'],['rugby',RB],['basket','🏀'],['tennis','🎾']].map(([k,l])=>`<button class="${(S.fs||'all')===k?'on':''}" data-a="fs" data-v="${k}">${l}</button>`).join('')}</div><button class="fsr" data-a="so" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="#16181D" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button></div>
   <div class="mf">${nf?`<button class="${S.mf==='fr'?'on':''}" data-a="mf" data-v="${S.mf==='fr'?'all':'fr'}"><span class="favs">${fav.map(k=>av(k,20)).join('')}</span>Copains <em>${nf}</em></button>`:''}${Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>`<button class="${S.mf===k?'on':''}" data-a="mf" data-v="${S.mf===k?'all':k}">${Ls(MT[k].h)}${Ls(MT[k].a)}<em>${cnt[k]}</em></button>`).join('')}</div>`)+`
-  <div class="secT"><b>Deals proposés</b><button class="new" data-a="new">＋ Proposer un deal</button></div>`;
+  <div class="secT"><b>Deals proposés</b><button class="new" data-a="new">＋ Proposer un deal</button></div>`+ideaCard();
   const v=vis(), vf=v.filter(d=>S.friends[d.u]), vo=v.filter(d=>!S.friends[d.u]);
   if(!v.length) h+=`<div class="card empty">Aucun deal pour ce filtre.</div>`;
   if(vf.length) h+=`<div class="grp"><span class="grpav">${vf.map(d=>d.u).filter((u,i,a)=>a.indexOf(u)===i).slice(0,3).map(u=>av(u,20)).join('')}</span>Par tes potes</div>`+vf.map(dealCard).join('')+(vo.length?`<div class="grp" style="margin-top:14px">Les autres</div>`:'');
@@ -557,7 +561,7 @@ function mkTY(){
   cbk:{sp:'tennis',c:'Sets',n:'Le perdant du 1er set gagne',od:5,lab:()=>[['🔄','Le perdant du 1er set gagne le match'],['0','Le gagnant du 1er set gagne le match']]}};
 }
 // jauge négociable : nouveau libellé (vu du créateur) pour un seuil n
-const GAUGE=d=>!d.combo&&THR[d.t]&&(TY_||mkTY(),TY_[d.t])&&TY_[d.t].num?1:0;
+const GAUGE=d=>!d.combo&&!d.inv&&THR[d.t]&&(TY_||mkTY(),TY_[d.t])&&TY_[d.t].num?1:0;
 const GN=d=>d.n??(GAUGE(d)?TY_[d.t].num[2]:null);
 const GSTEP=t=>t==='pts'?5:1;
 function RELAB(d,n){ if(!TY_) mkTY(); const m=MT[d.m], ty=TY_[d.t]; if(!m||!ty||!ty.lab) return null; const hs=(d.side||d.vs||'h')==='h', t=hs?m.h:m.a, o={n:hs?m.hn:m.an,on:hs?m.an:m.hn,x:hs?m.a:m.h}; const pl=d.pl||(PL[m.h]||[''])[0]; return ty.lab(m, ty.pl?((PL[m.h]||[]).includes(pl)?m.h:m.a):t, o, pl, n); }
@@ -567,6 +571,26 @@ function fairness(){ const m=MT[NW.m]; let o; if(NW.t==='win') o=NW.side==='h'?m
  const fairW=(o-1)*NW.give; const ratio=NW.want/Math.max(.1,fairW); return {o,ratio,fairW}; }
 function similar(){ if(!['win','btts','o25'].includes(NW.t)||(NW.t==='o25'&&(NW.n??2)!==2)) return []; const mySide=NW.t==='win'?NW.side:(NW.t==='btts'?'y':'o');
  return S.deals.filter(d=>d.m===NW.m&&d.t===NW.t).map(d=>({d,same:d.vs===mySide})); }
+
+// ===== Idées de deals : Carrot souffle un deal équilibré à publier =====
+const LGP=['Ligue 1','Premier League','LaLiga','Ligue des champions','Serie A','Bundesliga','Ligue Europa','Top 14','Champions Cup','NBA','Ligue 2','Coupe de France'];
+function fairAmt(p){ let best=null; for(let w=1;w<=6;w++) for(let g=1;g<=6;g++){ if(w+g>8) continue; const e=Math.abs(p*w-(1-p)*g)+(w+g)*0.004; if(!best||e<best[0]) best=[e,w,g]; } return {want:best[1],give:best[2]}; }
+function ideas(){ const nk=Object.keys(MT).length+'|'+(S.mine||[]).length; if(window.__IDS&&window.__IDS.k===nk&&window.__IDS.at>Date.now()-6e4) return window.__IDS.l; const now=Date.now(), out=[];
+ const mine=new Set([...(S.mine||[]).map(d=>d.m)]);
+ Object.entries(MT).forEach(([k,m])=>{ if(!m||!m.o||m.o.length<3||m.st==='post'||!m.d||m.d<now+30*60e3||m.d>now+4*864e5||mine.has(k)) return;
+  if(m.sp!=='foot'&&m.sp!=='rugby') return; if(m.o.join()==='2.2,3.3,3') return;
+  const iv=m.o.map(x=>1/x), S_=iv[0]+iv[1]+iv[2], ph=iv[0]/S_, pd=iv[1]/S_, pa=iv[2]/S_, fs=ph>=pa?'h':'a', pf=Math.max(ph,pa), pu=Math.min(ph,pa);
+  const c=[]; c.push({t:'win',side:fs,p:pf}); if(pf>0.55) c.push({t:'nwin',side:fs,p:1-pf}); else c.push({t:'dnb',side:fs==='h'?'a':'h',p:pu/(pu+pf)});
+  const day=Math.floor(now/864e5), pick=c[(day+k.length)%c.length]; const am=fairAmt(pick.p);
+  const L_=RELAB({m:k,t:pick.t,side:pick.side},null); if(!L_) return;
+  const pr=LGP.indexOf(m.lg); out.push({k,...pick,...am,cg:L_[0],cb:L_[1],sc:m.d/36e5+(pr<0?40:pr*3)}); });
+ out.sort((a,b)=>a.sc-b.sc); window.__IDS={at:now,k:nk,l:out.slice(0,8)}; return window.__IDS.l; }
+const BULB=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>`;
+const RFI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>`;
+function ideaCard(){ if(S.so||(S.fs&&S.fs!=='all'&&S.fs!=='foot'&&S.fs!=='rugby')) return ''; let l=ideas(); if(S.fs==='foot'||S.fs==='rugby') l=l.filter(x=>MT[x.k].sp===S.fs); if(!l.length) return '';
+ const x=l[(S.idI||0)%l.length], m=MT[x.k], d={t:x.t,g:x.cg,b:x.cb};
+ return `<div class="idea"><div class="cd"><p class="lb">${BULB}Idée de deal</p><div class="h1r">${L(m.h)}${m.hn} – ${m.an}${L(m.a)}<span class="idw">${m.w}</span></div>${OCR('g',CAP(cnd(d,'g').t),'=Tu gagnes',x.want)}${OCR('r',CAP(cnd(d,'b').t),'=Tu donnes',x.give)}${DNB(d)}<div class="ft"><button class="y" data-a="idpub">Publier</button><button class="md" data-a="idmod">Modifier</button>${l.length>1?`<button class="lk" data-a="idnx">${RFI}Autre idée</button>`:''}</div></div></div>`; }
+function ideaPre(){ let l=ideas(); if(S.fs==='foot'||S.fs==='rugby') l=l.filter(x=>MT[x.k].sp===S.fs); const x=l[(S.idI||0)%l.length]; if(!x) return null; const m=MT[x.k]; window.__pre={m:x.k,sp:m.sp,lg:m.lg,t:x.t,side:x.side,want:x.want,give:x.give}; return x; }
 function newDeal(to){ NW={combo:[],to:to&&to!=='me'?to:null,m:Object.keys(MT).find(k=>!MT[k].past&&MT[k].sp==='foot'),sp:'foot',lg:'',t:'win',side:"h",give:4,want:1,max:1,n:null,pk:0,...(window.__pre||{})}; if(window.__pre) NW.pk=1; window.__pre=null;
  mkTY();
  const TY=TY_;
@@ -717,7 +741,10 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='ng'){ const [k,s]=v.split('|'); if(k==='n'){ const r=TY_[NG.t].num; NG.n=Math.max(r[0],Math.min(r[1],NG.n+(+s)*GSTEP(NG.t))); } else NG[k]=Math.max(1,Math.min(10,NG[k]+(+s))); NG.draw(); }
  else if(a==='ngok'){ S.sent[NG.id]=[NG.win,NG.lose,NG.n]; close(); render(); toast('Contre-offre envoyée'); }
  else if(a==='buy'){ buy(v); }
- else if(a==='repro'){ const d=S.duels.find(x=>x.id==v); window.__pre={...d.src}; close(); setTimeout(()=>{ newDeal(); toast('Même deal prêt à relancer : publie-le pour un autre joueur'); },250); }
+ else if(a==='idnx'){ S.idI=(S.idI||0)+1; render(); }
+ else if(a==='idmod'){ if(ideaPre()) newDeal(); }
+ else if(a==='idpub'){ if(ideaPre()){ newDeal(); window.__IDS=null; S.idI=(S.idI||0); setTimeout(()=>{ const b=document.querySelector('#sheet [data-a=nwok]'); if(b) b.click(); },60); } }
+ else if(a==='repro'){ const d=(S.duels||[]).find(x=>x.id==v); if(d) d.rp=2; render(); toast(`Deal remis en ligne : tout le monde le voit, sauf ${d?P[d.u].n:'ton adversaire'}`); }
  else if(a==='by'){ BY.v=Math.max(1,Math.min(10,BY.v+(+v))); BY.draw(); }
  else if(a==='byok'){ S.duels.find(x=>x.id==BY.id).buySent=BY.v; close(); render(); toast('Proposition de rachat envoyée'); }
  else if(a==='buyok'){ const d=S.duels.find(x=>x.id==v), x=d.buyIn; P.me.car+=x; d.state='off'; d.buyIn=0; render(); toast(`Duel annulé : +${x} 🥕 de la part de ${P[d.u].n}`); }
@@ -773,7 +800,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
  else if(a==='nwok'){ const cc=NW.combo.length&&clash(cand()); if(cc) return toast('🚫 '+cc); const [g,b]=NW.lab(); S.mine.unshift({id:'m'+Date.now(),t:NW.t,m:NW.m,g:NW.combo.length?[g[0],[...NW.combo.map(c=>c.l),g[1]].join(' ET ')]:g,b,win:NW.want,lose:NW.give,max:NW.max,offers:[],combo:NW.combo.length?[...NW.combo.map(c=>({m:c.m,ic:c.ic,l:c.l})),{m:NW.m,ic:g[0],l:g[1]}]:null}); S.open.mine=true; const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo:NW.combo.length?[...NW.combo,{m:NW.m,ic:g[0],l:g[1]}]:null,to:NW.to}; close(); render(); setTimeout(()=>pubSheet(sd),220); }
 });
 $('#dim').onclick=close;
-setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261211151952'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
+setInterval(()=>{ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{ v=v.trim(); if(v&&v!=='20261212125207'&&!document.querySelector('#sheet.on')) location.reload(); }).catch(()=>{}); },120000);
 /* ===== Couche « vraie ligue » : données partagées via db ===== */
 let MATCHES={};
 async function loadMatches(){ const SP={soccer:'foot',basketball:'basket',rugby:'rugby'}, now=Date.now(), end=now+6*864e5, M={};
@@ -825,6 +852,7 @@ function sync(){
  [...ids].forEach((id,i)=>{ const k=K(id); const base=k==='me'?P.me:(P[k]={}); Object.assign(base,{bank:id==='__bank__'?1:0,img:IMGS[id]||'',n:k==='me'?(NAMES[id]||'Toi'):(NAMES[id]||'Joueur'),c:k==='me'?'#E0803A':COLS[Object.keys(ID2K).indexOf(id)%COLS.length],car:bal[id],w:wl[id].w,l:wl[id].l,vs:[0,0,0],h:[]}); });
  // duels du point de vue de chacun
  const mine=[], past=[]; MOV=[];
+ const REPD=new Set(Object.values(RD.deals).filter(x=>x.by===MYID&&x.from&&x.st!=='del').map(x=>x.from));
  duels.forEach(d=>{ const iamA=d.a===MYID, iamB=d.b===MYID, oth=iamA?d.b:d.a; const snap=MT[d.m]?{}:{};
   const sc=d.res==='r'?'':(d.score||'').replace(/\s*-\s*/,' – '); const won=d.res==='g'?d.a:d.res==='b'?d.b:null;
   if(won){ const wk=K(won), lk=K(won===d.a?d.b:d.a), amt=d.res==='g'?d.want:d.give;
@@ -834,8 +862,8 @@ function sync(){
   const mts=(d.combo?d.combo.map(c=>c.m):[d.m]).map(k=>MT[k]).filter(Boolean), isLive=!d.res&&mts.some(x=>x.st==='in'||(x.st!=='post'&&Date.now()>x.d&&Date.now()<x.d+(x.sp==='basket'?3:2.3)*36e5)), isDone=!d.res&&mts.length&&mts.every(x=>x.st==='post');
   const st=d.res==='x'||d.res==='r'?'off':d.res?((d.res==='g')===iamA?'won':'lost'):isLive?'live':'wait';
   const M0=MT[d.m]; let lnow=null, lsc='', lmn='';
-  if(isLive&&M0){ lmn=lmin(M0); if(!d.combo&&M0.hs!=null&&M0.st==='in'){ lsc=`${M0.hs} – ${M0.as}`; let v=liveEval(d.t,d.side??(RD.deals[d.deal]||{}).side,d.n??(RD.deals[d.deal]||{}).n,M0); if(d.bankInv&&v!=null) v=!v; if(v!=null) lnow=(v===iamA)?'g':'b'; } }
-  const x={id:d.id,t:d.t,m:d.m,u:K(oth),g:iamA?G(d.cg):G(d.cb),b:iamA?G(d.cb):G(d.cg),win:iamA?d.want:d.give,lose:iamA?d.give:d.want,state:st,score:isLive?lsc:(isDone&&!d.combo&&M0&&M0.hs!=null?`${M0.hs} – ${M0.as}`:sc),min:lmn,now:lnow,chk:isDone?1:0,buySent:!d.res&&((RD.players[MYID]||{}).buys||{})[d.id]?RD.players[MYID].buys[d.id].amt:0,buyIn:(()=>{ if(d.res) return 0; const o=((RD.players[oth]||{}).buys||{})[d.id], no=(((RD.players[MYID]||{}).buyNo)||{})[d.id]||0; return o&&o.at>no?o.amt:0; })(),combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo&&iamB?1:0,mine:iamA?1:0,bank:d.bank?1:0};
+  if(isLive&&M0){ lmn=lmin(M0); if(!d.combo&&M0.hs!=null&&M0.st==='in'){ lsc=`${M0.hs} – ${M0.as}`; let v=liveEval(d.t,d.side??(RD.deals[d.deal]||{}).side,d.n??(RD.deals[d.deal]||{}).n,M0); if((d.bankInv||d.inv)&&v!=null) v=!v; if(v!=null) lnow=(v===iamA)?'g':'b'; } }
+  const x={id:d.id,t:d.t,m:d.m,u:K(oth),g:iamA?G(d.cg):G(d.cb),b:iamA?G(d.cb):G(d.cg),win:iamA?d.want:d.give,lose:iamA?d.give:d.want,state:st,score:isLive?lsc:(isDone&&!d.combo&&M0&&M0.hs!=null?`${M0.hs} – ${M0.as}`:sc),min:lmn,now:lnow,chk:isDone?1:0,buySent:!d.res&&((RD.players[MYID]||{}).buys||{})[d.id]?RD.players[MYID].buys[d.id].amt:0,buyIn:(()=>{ if(d.res) return 0; const o=((RD.players[oth]||{}).buys||{})[d.id], no=(((RD.players[MYID]||{}).buyNo)||{})[d.id]||0; return o&&o.at>no?o.amt:0; })(),combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo&&iamB?1:0,mine:iamA?1:0,bank:d.bank?1:0,rp:REPD.has(d.id)?2:1};
   mine.push(x); const ok=P[x.u]; if(ok&&won){ if(st==='won'){ ok.vs[1]++; } else ok.vs[0]++; }
   if(d.res==='r'){ const [,amt,buyer]=String(d.score||'').split('|'); MOV.push([x.u,'Rachat '+(buyer===MYID?'payé à ':'reçu de ')+P[x.u].n,MT[d.m]?`${MT[d.m].hn} – ${MT[d.m].an}`:'',buyer===MYID?-(+amt):+amt]); }
   if(won) MOV.push([x.u,(st==='won'?'Gagné':'Perdu')+' contre '+P[x.u].n,`${MT[d.m].hn} – ${MT[d.m].an}${sc?' · '+sc:''}`,st==='won'?x.win:-x.lose]); });
@@ -845,10 +873,10 @@ function sync(){
  open.forEach(d=>{ ensureMT(d.m,d.mt); (d.combo||[]).forEach(c=>ensureMT(c.m,c.mt)); });
  const MEP=RD.players[MYID]||{}, HID=MEP.hide||{}, MYN=MEP.negs||{};
  const BKN=id=>Object.values(RD.duels).filter(x=>x.deal===id).length;
- S.deals=open.filter(d=>d.by!==MYID&&MT[d.m]&&!HID[d.id]&&!(d.bank&&RD.duels[d.id+'_'+MYID])).map(d=>({bank:d.bank?1:0,bkn:d.bank?BKN(d.id):0,sent:(()=>{ const n=MYN[d.id]; const cn=((RD.players[d.by]||{}).negNo||{})[d.id+'|'+MYID]||0; return n&&(n.at||0)>cn&&!(n.win===d.give&&n.lose===d.want&&(n.n==null||n.n===d.n))?[n.win,n.lose,n.n??null]:null; })(),id:d.id,m:d.m,u:K(d.by),t:d.t,vs:d.side,side:d.side,n:d.n??null,pl:d.pl||null,g:G(d.cb),b:G(d.cg),win:d.give,lose:d.want,combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo?1:0}));
+ S.deals=open.filter(d=>d.by!==MYID&&MT[d.m]&&!HID[d.id]&&!(d.excl||[]).includes(MYID)&&!(d.bank&&RD.duels[d.id+'_'+MYID])).map(d=>({bank:d.bank?1:0,bkn:d.bank?BKN(d.id):0,sent:(()=>{ const n=MYN[d.id]; const cn=((RD.players[d.by]||{}).negNo||{})[d.id+'|'+MYID]||0; return n&&(n.at||0)>cn&&!(n.win===d.give&&n.lose===d.want&&(n.n==null||n.n===d.n))?[n.win,n.lose,n.n??null]:null; })(),id:d.id,m:d.m,u:K(d.by),t:d.t,vs:d.side,side:d.side,inv:d.inv?1:0,n:d.n??null,pl:d.pl||null,g:G(d.cb),b:G(d.cg),win:d.give,lose:d.want,combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0,cv:d.combo?1:0}));
  const NNO=((RD.players[MYID]||{}).negNo)||{};
  const negsOn=id=>Object.entries(RD.players).filter(([u,p])=>u!==MYID&&p.negs&&p.negs[id]&&!(p.negs[id].win===RD.deals[id].give&&p.negs[id].lose===RD.deals[id].want&&(p.negs[id].n==null||p.negs[id].n===RD.deals[id].n))&&(p.negs[id].at||0)>(NNO[id+'|'+u]||0)).map(([u,p])=>[u,p.negs[id]]);
- S.mine=open.filter(d=>d.by===MYID&&MT[d.m]).map(d=>({id:d.id,t:d.t,m:d.m,side:d.side,n:d.n??null,pl:d.pl||null,g:G(d.cg),b:G(d.cb),win:d.want,lose:d.give,offers:negsOn(d.id).map(([u,n])=>[K(u),n.win,n.lose,n.n??null]),combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0}));
+ S.mine=open.filter(d=>d.by===MYID&&MT[d.m]).map(d=>({id:d.id,t:d.t,m:d.m,side:d.side,inv:d.inv?1:0,n:d.n??null,pl:d.pl||null,g:G(d.cg),b:G(d.cb),win:d.want,lose:d.give,offers:negsOn(d.id).map(([u,n])=>[K(u),n.win,n.lose,n.n??null]),combo:d.combo?d.combo.map(c=>({...c,l:FIXL(c.l)})):null,cneg:d.cneg?1:0}));
  const me=RD.players[MYID]; S.friends={}; if(me&&me.friends) Object.keys(me.friends).forEach(id=>{ if(me.friends[id]) S.friends[K(id)]=1; });
  buildNotifs(open,duels,negsOn);
  document.head.insertAdjacentHTML('beforeend','<style>.stin{width:100%;border:0;border-radius:12px;background:#F2EFE8;padding:11px 12px;font:600 15px P;outline:0}</style>');
@@ -912,9 +940,15 @@ document.addEventListener('click',async e=>{ const el=e.target.closest('[data-a]
   ref.set(body).catch(err=>toast('Impossible de publier ('+(err.code||'erreur')+')'));
   window.__lastDeal=ref.id;
   const sd={t:NW.t,m:NW.m,g:b,b:g,win:NW.give,lose:NW.want,combo,to:NW.to,cneg:combo&&NW.cneg?1:0}; close(); setTimeout(()=>pubSheet(sd),220); return; }
+ if(a==='repro'){ stop(); if(busy()) return; const d=RD.duels[v]; if(!d||d.res) return toast('Ce duel est terminé');
+  const iamA=d.a===MYID, oth=iamA?d.b:d.a; const ks=d.combo?d.combo.map(c=>c.m):[d.m]; if(ks.some(k=>MT[k]&&MT[k].d<Date.now())) return toast('Le match a déjà commencé');
+  if(Object.values(RD.deals).some(x=>x.by===MYID&&x.from===v&&x.st==='open')) return toast('Déjà remis en ligne');
+  const body={by:MYID,m:d.m,mt:d.mt||null,t:d.t,side:d.side??null,n:d.n??null,pl:d.pl||null,cg:iamA?d.cg:d.cb,cb:iamA?d.cb:d.cg,want:iamA?d.want:d.give,give:iamA?d.give:d.want,st:'open',at:Date.now(),excl:[oth],from:v};
+  if(d.combo){ body.combo=d.combo; body.cneg=iamA?!!d.cneg:!d.cneg; } else { const inv=iamA?!!d.inv:!d.inv; if(inv) body.inv=true; }
+  if(window.__repBusy) return; window.__repBusy=1; try{ await DB.collection('deals').doc().set(body); toast(`Deal remis en ligne : tout le monde le voit, sauf ${(P[K(oth)]||{}).n||"ton adversaire"}`); }catch(err){ toast('Impossible ('+(err.code||'erreur')+')'); } window.__repBusy=0; return; }
  if(a==='acc'){ stop(); if(busy()) return; const d=S.deals.find(x=>x.id==v); if(!d) return toast('Ce deal n’est plus disponible'); const raw=RD.deals[v]; if(!raw||raw.st!=='open') return toast('Trop tard : quelqu’un l’a déjà pris');
   if(raw.bank){ if(RD.duels[v+'_'+MYID]) return toast('Tu as déjà pris ce deal'); if(window.__accBusy) return; window.__accBusy=1; close(); toast('Acceptation…'); try{ await DB.collection('duels').doc(v+'_'+MYID).set({deal:v,a:raw.by,b:MYID,m:raw.m,mt:raw.mt,t:raw.t,side:raw.side??null,n:raw.n??null,pl:raw.pl||null,cg:raw.cg,cb:raw.cb,want:raw.want,give:raw.give,at:Date.now(),res:null,bank:true,bankInv:true}); }catch(err){ window.__accBusy=0; return toast('Impossible d’accepter ('+(err.code||'erreur')+')'); } window.__accBusy=0; setTimeout(()=>accSheet(d),220); return; }
-  if(window.__accBusy) return; window.__accBusy=1; close(); toast('Acceptation…'); try{ await dealDoc(v).update({st:'taken',takenBy:MYID,takenAt:Date.now()}); await DB.collection('duels').doc().set({deal:v,a:raw.by,b:MYID,m:raw.m,mt:raw.mt,t:raw.t,side:raw.side??null,n:raw.n??null,pl:raw.pl||null,cg:raw.cg,cb:raw.cb,want:raw.want,give:raw.give,at:Date.now(),res:null,...(raw.combo?{combo:raw.combo}:{}),...(raw.cneg?{cneg:true}:{})}); }catch(err){ window.__accBusy=0; return toast('Impossible d’accepter ('+(err.code||'erreur')+')'); }
+  if(window.__accBusy) return; window.__accBusy=1; close(); toast('Acceptation…'); try{ await dealDoc(v).update({st:'taken',takenBy:MYID,takenAt:Date.now()}); await DB.collection('duels').doc().set({deal:v,a:raw.by,b:MYID,m:raw.m,mt:raw.mt,t:raw.t,side:raw.side??null,n:raw.n??null,pl:raw.pl||null,cg:raw.cg,cb:raw.cb,want:raw.want,give:raw.give,at:Date.now(),res:null,...(raw.combo?{combo:raw.combo}:{}),...(raw.cneg?{cneg:true}:{}),...(raw.inv?{inv:true}:{}),...(raw.from?{from:raw.from}:{})}); }catch(err){ window.__accBusy=0; return toast('Impossible d’accepter ('+(err.code||'erreur')+')'); }
   window.__accBusy=0;
   setTimeout(()=>accSheet(d),220); return; }
  if(a==='settle'){ stop(); const d=RD.duels[v]; if(!d) return; const can=OWNER||d.a===MYID||d.b===MYID; if(!can) return toast('Seuls les deux joueurs ou l’admin peuvent régler ce duel');

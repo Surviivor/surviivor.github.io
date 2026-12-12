@@ -258,7 +258,7 @@ def main():
             if d['deal'] not in DEALS:
                 sn = DREF.document(d['deal']).get(); DEALS[d['deal']] = sn.to_dict() if sn.exists else {}
             dd = DEALS[d['deal']] or {}
-            for k in ('side', 'n', 'pl'):
+            for k in ('side', 'n', 'pl', 'inv'):
                 if d.get(k) is None and dd.get(k) is not None: d[k] = dd[k]
             return d
         for doc in db.collection('carrot').document(lg.id).collection('duels').stream():
@@ -276,7 +276,7 @@ def main():
             out = settle(d)
             if not out: continue
             r, sc = out
-            if d.get('bankInv') and r in ('g', 'b'): r = 'b' if r == 'g' else 'g'  # deal de la banque : condition du joueur
+            if (d.get('bankInv') or d.get('inv')) and r in ('g', 'b'): r = 'b' if r == 'g' else 'g'  # deal de la banque : condition du joueur
             if not os.environ.get('DRY'): doc.reference.update({'res': r, 'score': sc, 'settledBy': 'auto', 'settledAt': int(time.time() * 1000)})
             n += 1
             print(f'{lg.id}/{doc.id} -> {r} {sc}')
