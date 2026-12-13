@@ -260,6 +260,11 @@ def main():
             dd = DEALS[d['deal']] or {}
             for k in ('side', 'n', 'pl', 'inv'):
                 if d.get(k) is None and dd.get(k) is not None: d[k] = dd[k]
+            # joueur absent (deal créé avec le joueur proposé par défaut) : on le lit dans le libellé
+            if not d.get('pl') and d.get('t') in ('sc', 'nsc', 'cd', 'ppts', 'preb', 'past', 'tdbl', 'ddbl'):
+                l = ((d.get('cg') or {}).get('l') or '')
+                m_ = re.match(r"^(.+?) (?:ne marque|marque|prend|fait|:)", l) or re.search(r"pour (.+)$", l)
+                if m_: d['pl'] = m_.group(1).strip()
             return d
         for doc in db.collection('carrot').document(lg.id).collection('duels').stream():
             d = doc.to_dict() or {}
