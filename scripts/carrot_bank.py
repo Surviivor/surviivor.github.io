@@ -53,6 +53,21 @@ def candidates(now, horizon=48, only=None):
                         'w': f"{JOURS[loc.weekday()]} {loc.strftime('%H:%M')}", 'gain': ab[0], 'perte': ab[1], 'lg': f.get('name', ''), 'prio': PRIO.index(key), 'of': of})
     return out
 
+MIN_OPEN = 3
+
+def put(ref, lg, c, day, did):
+    fs, us = (c['h'], c['a']) if c['fav'] == 'h' else (c['a'], c['h'])
+    fn = fs.get('sn') or fs['n']
+    body = {'by': '__bank__', 'bank': True, 'bankInv': True, 'day': day, 'm': 'e' + c['eid'],
+            'mt': {'h': code(c['h']), 'a': code(c['a']), 'hn': c['h'].get('sn') or c['h']['n'], 'an': c['a'].get('sn') or c['a']['n'],
+                   'w': c['w'], 'o': c['o'], 'sp': 'foot', 'lg': c['lg'], 'd': int(c['d'].timestamp() * 1000)},
+            't': 'win', 'side': c['fav'], 'n': None, 'pl': None,
+            # condition de la banque (créateur) / condition du joueur
+            'cg': {'k': code(us), 'l': f'{fn} ne gagne pas'}, 'cb': {'k': code(fs), 'l': f'{fn} gagne'},
+            'want': c['perte'], 'give': c['gain'], 'st': 'open', 'at': int(time.time() * 1000)}
+    if not os.environ.get('DRY'): ref.document(did).set(body)
+    print(f"{lg.id} : {did} {fn} gagne +{c['gain']} / -{c['perte']} ({c['lg']}, {c['w']})")
+
 def main():
     sa = os.environ.get('FIREBASE_SERVICE_ACCOUNT')
     if not sa: print('FIREBASE_SERVICE_ACCOUNT absent : rien à faire.'); return
@@ -82,18 +97,18 @@ def main():
                 if left <= 0: break
                 did = 'bank_' + c['eid']
                 if did in have.get(day, ()): continue
-                fs, us = (c['h'], c['a']) if c['fav'] == 'h' else (c['a'], c['h'])
-                fn, un = fs.get('sn') or fs['n'], us.get('sn') or us['n']
-                body = {'by': '__bank__', 'bank': True, 'bankInv': True, 'day': day, 'm': 'e' + c['eid'],
-                        'mt': {'h': code(c['h']), 'a': code(c['a']), 'hn': c['h'].get('sn') or c['h']['n'], 'an': c['a'].get('sn') or c['a']['n'],
-                               'w': c['w'], 'o': c['o'], 'sp': 'foot', 'lg': c['lg'], 'd': int(c['d'].timestamp() * 1000)},
-                        't': 'win', 'side': c['fav'], 'n': None, 'pl': None,
-                        # condition de la banque (créateur) / condition du joueur
-                        'cg': {'k': code(us), 'l': f'{fn} ne gagne pas'}, 'cb': {'k': code(fs), 'l': f'{fn} gagne'},
-                        'want': c['perte'], 'give': c['gain'], 'st': 'open', 'at': int(time.time() * 1000)}
-                if not os.environ.get('DRY'): ref.document(did).set(body)
-                have.setdefault(day, set()).add(did); left -= 1; made += 1
-                print(f"{lg.id} : {did} {fn} gagne +{c['gain']} / -{c['perte']} ({c['lg']}, {c['w']})")
+                put(ref, lg, c, day, did); have.setdefault(day, set()).add(did); left -= 1; made += 1
+        # toujours au moins MIN_OPEN deals de la banque ouverts (match pas encore commencé)
+        nowms = int(time.time() * 1000)
+        opened = {sn.id for sn in ref.where('bank', '==', True).stream() if ((sn.to_dict() or {}).get('mt') or {}).get('d', 0) > nowms + 30 * 60000}
+        opened |= {d for v in have.values() for d in v if d not in opened and any(c['eid'] == d[5:] and c['d'] > now + datetime.timedelta(minutes=30) for c in cands)}
+        if only is None and len(opened) < MIN_OPEN:
+            pool = sorted(candidates(now, 24 * 7), key=lambda c: (c['d'], c['prio'], c['of']))
+            for c in pool:
+                if len(opened) >= MIN_OPEN: break
+                did = 'bank_' + c['eid']
+                if did in opened or c['d'] < now + datetime.timedelta(hours=2): continue
+                put(ref, lg, c, c['day'], did); opened.add(did); made += 1
         print(lg.id, made, 'deal(s) de la banque créé(s)')
 
 if __name__ == '__main__':

@@ -44,5 +44,6 @@ jobs:
             fi
             python scripts/settle_carrot.py data || echo "règlement : erreur"
             python scripts/carrot_bank.py data || echo "banque : erreur"
+            python scripts/carrot_solidarity.py data || echo "coup de pouce : erreur"
             [ "$i" = 8 ] || sleep 420
           done
