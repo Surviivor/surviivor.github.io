@@ -212,7 +212,7 @@ function resolveNames(){
 const feedReq={};
 function loadFeed(key){
   if(!key || S.feeds[key] || feedReq[key]) return;
-  feedReq[key]=fetch('data/feeds/'+encodeURIComponent(key)+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ S.feeds[key]=j||{missing:true}; render(); setTimeout(autoImportAll,300); }).catch(()=>{ S.feeds[key]={missing:true}; render(); });
+  feedReq[key]=fetch('data/feeds/'+encodeURIComponent(key)+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ S.feeds[key]=j||{missing:true}; fixDeadlines(); render(); setTimeout(autoImportAll,300); }).catch(()=>{ S.feeds[key]={missing:true}; render(); });
 }
 function loadFeedIndex(){
   if(S.feedIndex) return;
@@ -237,6 +237,11 @@ const isMerguez = lg => !!(lg && lg.merguez && !isPoints(lg) && !isGrill(lg));
 const pickOk = (lg, res, side) => isMerguez(lg) ? ((side==='H'&&res==='A')||(side==='A'&&res==='H')) : res===side;
 const allowDraw = lg => isGrill(lg) ? true : (lg.comp==='top14'||lg.category==='rugby') ? false : isPoints(lg) ? false : isMerguez(lg) ? false : lg.allowDraw!==undefined ? lg.allowDraw : cat(lg.category).draw;
 const roundsOf = lg => Object.entries(lg.rounds||{}).map(([k,r])=>({...r,k})).sort((a,b)=>t(a.deadline)-t(b.deadline)||a.k.localeCompare(b.k));
+// L'heure limite d'une journée = le coup d'envoi de son premier match. Un match avancé depuis l'import
+// (date du feed plus tôt que celle enregistrée) avance aussi l'heure limite : on ne parie jamais après le début de la journée.
+function fixDeadlines(){ Object.values(S.leagues||{}).forEach(lg=>Object.values(lg.rounds||{}).forEach(r=>{ if(!r||!r.matches) return; let first=Infinity;
+  Object.values(r.matches).forEach(m=>{ if(!m) return; const e=feedEvent(lg,m); if(e&&e.d&&e.st!=='canc'&&e.d!==m.d) m.d=e.d; const x=t(m.d); if(x&&x<first) first=x; });
+  if(first<Infinity && (!r.deadline || first<t(r.deadline))){ r.deadline=new Date(first).toISOString(); r.dl=first; } })); }
 const matchesOf = r => Object.entries(r.matches||{}).map(([k,m])=>({...m,k})).sort((a,b)=>t(a.d)-t(b.d)||a.k.localeCompare(b.k));
 const teamKey = side => side ? String(side.id || side.n || '').toLowerCase() : '';
 function pickOf(uid, lid, rk){ const p=S.players[uid]; return p && p.picks && p.picks[lid] && p.picks[lid][rk] ? p.picks[lid][rk] : null; }
@@ -577,7 +582,7 @@ function fillRoundEnds(){ if(endFilled || !S.isOwner || S.mode==='demo') return;
   Object.values(S.leagues).forEach(lg=>{ if(!(isPoints(lg)||isGrill(lg))) return; const add={};
     Object.entries(lg.rounds||{}).forEach(([rk,r])=>{ const ds=Object.values(r.matches||{}).map(m=>t(m.d)).filter(x=>x>0); if(!ds.length) return; const mx=Math.max(...ds); if(!(r.end>=mx)) add[rk]={end:mx}; });
     if(Object.keys(add).length) writeLeague(lg.id,{rounds:add}); }); }
-function afterData(){ setTimeout(markPwa,2500); setTimeout(refreshPush,1200);  setTimeout(markSeen,2000); setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
+function afterData(){ fixDeadlines(); setTimeout(markPwa,2500); setTimeout(refreshPush,1200);  setTimeout(markSeen,2000); setTimeout(autoImportAll,300); runAfterLogin(); resolveNames(); Object.values(S.leagues).forEach(l=>{ if(l.comp) loadFeed(l.comp); Object.values(l.rounds||{}).forEach(r=>Object.values(r.matches||{}).forEach(m=>m.comp&&loadFeed(m.comp))); }); }
 
 function startDemo(){
   S.mode='demo'; S.me='moi'; S.isOwner=true; S.email='toi@exemple.fr';
