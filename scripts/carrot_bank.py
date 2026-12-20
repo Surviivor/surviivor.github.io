@@ -73,6 +73,9 @@ def main():
     if not sa: print('FIREBASE_SERVICE_ACCOUNT absent : rien à faire.'); return
     if not os.path.exists(os.path.join(os.path.dirname(__file__), 'bank.on')):
         print('Banque désactivée (scripts/bank.on absent).'); return
+    # quota Firestore : une seule passe par heure (la boucle tourne toutes les 7 min)
+    if not os.environ.get('FORCE') and time.gmtime().tm_min >= 8:
+        print('Banque : prochaine passe en début d\'heure.'); return
     import firebase_admin
     from firebase_admin import credentials, firestore
     if not firebase_admin._apps: firebase_admin.initialize_app(credentials.Certificate(json.loads(sa)))
@@ -102,6 +105,7 @@ def main():
         nowms = int(time.time() * 1000)
         opened = {sn.id for sn in ref.where('bank', '==', True).stream() if ((sn.to_dict() or {}).get('mt') or {}).get('d', 0) > nowms + 30 * 60000}
         opened |= {d for v in have.values() for d in v if d not in opened and any(c['eid'] == d[5:] and c['d'] > now + datetime.timedelta(minutes=30) for c in cands)}
+        print(lg.id, ': deals de la banque encore ouverts :', len(opened), sorted(opened)[:6])
         if only is None and len(opened) < MIN_OPEN:
             pool = sorted(candidates(now, 24 * 7), key=lambda c: (c['d'], c['prio'], c['of']))
             for c in pool:

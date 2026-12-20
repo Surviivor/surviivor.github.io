@@ -32,7 +32,7 @@ def main():
     # lundis à rattraper (un par ligne) : déjà versés = ignorés
     cf = os.path.join(os.path.dirname(__file__), 'solidarity_catchup.txt')
     if os.path.exists(cf): days += [datetime.date.fromisoformat(l.strip()) for l in open(cf) if l.strip()]
-    if nowp.weekday() == 0 and nowp.hour >= 6: days.append(nowp.date())
+    if nowp.weekday() == 0 and 6 <= nowp.hour < 12: days.append(nowp.date())
     if not days: print('Coup de pouce : pas lundi matin.'); return
     for day in sorted(set(days)):
         if day.weekday() != 0: print('Coup de pouce :', day, "n'est pas un lundi."); continue
@@ -47,9 +47,14 @@ def run(sa, day):
     db = firestore.client()
     for lg in db.collection('leagues').where('scoring', '==', 'carrot').stream():
         ref = db.collection('carrot').document(lg.id).collection('duels')
-        docs = [(sn.id, sn.to_dict() or {}) for sn in ref.stream()]
         tag = 'gift_' + day.isoformat() + '_'
+        # quota Firestore : un marqueur (1 lecture) évite de relire tous les duels à chaque passage
+        mark = db.collection('carrot').document(lg.id).collection('meta').document(tag[:-1])
+        if mark.get().exists:
+            print(lg.id, ': coup de pouce du', day, 'déjà versé'); continue
+        docs = [(sn.id, sn.to_dict() or {}) for sn in ref.stream()]
         if any(i.startswith(tag) for i, _ in docs):
+            if not os.environ.get('DRY'): mark.set({'at': int(time.time() * 1000)})
             print(lg.id, ': coup de pouce du', day, 'déjà versé'); continue
         bal, active = {}, set()
         for _, x in docs:
@@ -76,6 +81,7 @@ def run(sa, day):
                     'st': 'done', 'at': cut, 'settledAt': cut, 'settledBy': 'gift', 'day': day.isoformat(),
                     'cg': {'k': '', 'l': 'Coup de pouce du lundi'}, 'cb': {'k': '', 'l': 'Coup de pouce du lundi'}}
             if not os.environ.get('DRY'): ref.document(tag + u).set(body)
+        if not os.environ.get('DRY'): mark.set({'at': int(time.time() * 1000), 'n': len(got)})
         print(lg.id, ': coup de pouce du', day, '->', ', '.join(f'{u} ({s})' for s, u in rank if u in got))
 
 

@@ -240,10 +240,27 @@ def settle(d):
         S = summary(conds[0]['m']); sc = f"{S['h']['score']} – {S['a']['score']}"
     return (r, sc)
 
+def recent_ends():
+    """Vrai si un match a pu se terminer dans les 5 dernières heures (d'après les feeds, sans lecture Firestore)."""
+    now = time.time()
+    for path in glob.glob(os.path.join(DATA, 'feeds', '*.json')):
+        try: f = json.load(open(path))
+        except Exception: continue
+        for e in (f.get('events') or {}).values():
+            try: t = calendar.timegm(time.strptime(e['d'][:16], '%Y-%m-%dT%H:%M'))
+            except Exception: continue
+            if now - 5 * 3600 <= t <= now - 80 * 60 or (e.get('st') == 'in' and t <= now): return True
+    return False
+
+
 def main():
     sa = os.environ.get('FIREBASE_SERVICE_ACCOUNT')
     if not sa:
         print('FIREBASE_SERVICE_ACCOUNT absent : rien à faire.'); return
+    # quota Firestore : on ne relit tous les duels que si un match vient de finir, ou une fois par jour (reports, annulations)
+    g = time.gmtime()
+    if not os.environ.get('FORCE') and not recent_ends() and not (g.tm_hour == 4 and g.tm_min < 30):
+        print('Règlement : aucun match terminé récemment, rien à lire.'); return
     import firebase_admin
     from firebase_admin import credentials, firestore
     firebase_admin.initialize_app(credentials.Certificate(json.loads(sa)))
