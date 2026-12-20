@@ -811,7 +811,8 @@ const A = {
     const c=C(lid); const r=c&&c.lg.rounds[rk]; if(!r) return;
     if(!canPick(c,r)) return toast(t(r.deadline)<=now()?'Les choix sont clos pour cette journée.':'Tu ne peux pas jouer cette journée.',true);
     if(guard()) return;
-    if(t(r.deadline)<=now()){ if(kicked(r.matches[mk])) return toast('Ce match a déjà commencé.',true); const cu=pickOf(S.me,lid,rk); if(cu&&pickLocked(r,cu)) return toast('Ton match a commencé : ton choix est verrouillé.',true); }
+    // un match commencé (ou fini) ne se joue jamais, même avant l'heure limite de la journée
+    { if(kicked(r.matches[mk])) return toast('Ce match a déjà commencé.',true); const cu=pickOf(S.me,lid,rk); if(cu&&pickLocked(r,cu)) return toast('Ton match a commencé : ton choix est verrouillé.',true); }
     if(c.pick && p!=='D'){ const m=r.matches[mk], tk=teamKey(p==='H'?m.h:m.a); if(usedTeams(c,S.me,rk).has(tk)) return toast('Tu as déjà joué cette équipe.',true); const sb=SABO_NEW&&saboOn(c.lg)&&sabosOn(lid,S.me,rk).find(x=>x.team===tk); if(sb) return toast('💣 '+nameOf(sb.from)+' t\'a interdit cette équipe pour cette journée.',true); }
     const cur=pickOf(S.me,lid,rk), at=new Date().toISOString();
     if(jokerOn(c.lg) && (S.view.jk===lid+'|'+rk || (cur&&cur.j))){
@@ -1715,7 +1716,7 @@ function roundCard(c, r, o={}){
     const chosen=o.compact && pickSides(my).some(x=>x.m===m.k);
     h+=`<div class="match ${chosen?'chosen':''}">`;
     if(!o.compact || o.mline) h+=`<div class="mline v2 ${sc?'sc':''}"><span class="tm">${logoTag(m.h)}${teamLabel(lg,m,m.h)}</span>${sc?`<span class="vs"><span class="res">${esc(sc)}</span></span>`:''}<span class="tm r">${teamLabel(lg,m,m.a,true)}${logoTag(m.a)}</span></div>`;
-    const canM=can && (!closed || (!kicked(m) && !(my&&pickLocked(r,my))));
+    const canM=can && !kicked(m) && !(my&&pickLocked(r,my));
     h+=`<div class="tiles ${allowDraw(lg)?'':'two'}">${tileHtml(c,r,m,'H',{can:canM,used,dist,ban})}${allowDraw(lg)?tileHtml(c,r,m,'D',{can:canM,used,dist,ban}):''}${tileHtml(c,r,m,'A',{can:canM,used,dist,ban})}</div>`;
     // « Tu hésites ? » : sous le choix, quand le joueur vient de changer d'avis
     if(can && my && !my.j && my.m===m.k && S.view.jkHint===lg.id+'|'+r.k && jokerOn(lg) && !jokerRound(lg.id,S.me) && S.view.jk!==lg.id+'|'+r.k){
