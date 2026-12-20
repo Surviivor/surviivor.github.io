@@ -45,5 +45,7 @@ jobs:
             python scripts/settle_carrot.py data || echo "règlement : erreur"
             python scripts/carrot_bank.py data || echo "banque : erreur"
             python scripts/carrot_solidarity.py data || echo "coup de pouce : erreur"
+            # garde l'heure du dernier passage de chaque tâche (rythme des lectures Firestore)
+            git add data/carrot_state.json 2>/dev/null && ! git diff --cached --quiet && git commit --quiet -m "État Carrot" && (git pull --quiet --rebase -X theirs origin main && git push --quiet || echo "push état : erreur") || true
             [ "$i" = 8 ] || sleep 420
           done

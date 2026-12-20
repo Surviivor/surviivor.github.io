@@ -73,9 +73,12 @@ def main():
     if not sa: print('FIREBASE_SERVICE_ACCOUNT absent : rien à faire.'); return
     if not os.path.exists(os.path.join(os.path.dirname(__file__), 'bank.on')):
         print('Banque désactivée (scripts/bank.on absent).'); return
-    # quota Firestore : une seule passe par heure (la boucle tourne toutes les 7 min)
-    if not os.environ.get('FORCE') and time.gmtime().tm_min >= 8:
-        print('Banque : prochaine passe en début d\'heure.'); return
+    # quota Firestore : un seul passage par jour, à partir de 8 h
+    sys.path.insert(0, os.path.dirname(__file__)); import rate
+    data = sys.argv[1] if len(sys.argv) > 1 else 'data'
+    if not os.environ.get('FORCE'):
+        if not rate.once_a_day(data, 'bank', 8): print('Banque : déjà passée aujourd\'hui.'); return
+        rate.mark(data, 'bank')
     import firebase_admin
     from firebase_admin import credentials, firestore
     if not firebase_admin._apps: firebase_admin.initialize_app(credentials.Certificate(json.loads(sa)))

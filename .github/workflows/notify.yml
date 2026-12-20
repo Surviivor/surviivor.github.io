@@ -2,7 +2,8 @@ name: Notifications (rappels et fins de journée)
 
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    # une fois par jour (quota Firestore), après la remise à zéro du quota (9 h à Paris)
+    - cron: '37 8 * * *'
   workflow_dispatch:
     inputs:
       test:

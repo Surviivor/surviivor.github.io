@@ -240,16 +240,16 @@ def settle(d):
         S = summary(conds[0]['m']); sc = f"{S['h']['score']} – {S['a']['score']}"
     return (r, sc)
 
-def recent_ends():
-    """Vrai si un match a pu se terminer dans les 5 dernières heures (d'après les feeds, sans lecture Firestore)."""
-    now = time.time()
+def recent_ends(since):
+    """Vrai si un match a pu se terminer depuis `since` (d'après les feeds, sans lecture Firestore)."""
+    now = time.time(); since = since or now - 6 * 3600
     for path in glob.glob(os.path.join(DATA, 'feeds', '*.json')):
         try: f = json.load(open(path))
         except Exception: continue
         for e in (f.get('events') or {}).values():
             try: t = calendar.timegm(time.strptime(e['d'][:16], '%Y-%m-%dT%H:%M'))
             except Exception: continue
-            if now - 5 * 3600 <= t <= now - 80 * 60 or (e.get('st') == 'in' and t <= now): return True
+            if since - 3 * 3600 <= t <= now - 80 * 60: return True
     return False
 
 
@@ -257,10 +257,12 @@ def main():
     sa = os.environ.get('FIREBASE_SERVICE_ACCOUNT')
     if not sa:
         print('FIREBASE_SERVICE_ACCOUNT absent : rien à faire.'); return
-    # quota Firestore : on ne relit tous les duels que si un match vient de finir, ou une fois par jour (reports, annulations)
-    g = time.gmtime()
-    if not os.environ.get('FORCE') and not recent_ends() and not (g.tm_hour == 4 and g.tm_min < 30):
-        print('Règlement : aucun match terminé récemment, rien à lire.'); return
+    # quota Firestore : un passage toutes les 6 h au plus, et seulement si un match s'est fini depuis le dernier
+    sys.path.insert(0, os.path.dirname(__file__)); import rate
+    if not os.environ.get('FORCE'):
+        if not rate.every(DATA, 'settle', 6): print('Règlement : prochain passage dans moins de 6 h.'); return
+        if not recent_ends(rate.last(DATA, 'settle')): print('Règlement : aucun match terminé depuis le dernier passage.'); return
+    rate.mark(DATA, 'settle')
     import firebase_admin
     from firebase_admin import credentials, firestore
     firebase_admin.initialize_app(credentials.Certificate(json.loads(sa)))

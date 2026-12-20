@@ -32,7 +32,10 @@ def main():
     # lundis à rattraper (un par ligne) : déjà versés = ignorés
     cf = os.path.join(os.path.dirname(__file__), 'solidarity_catchup.txt')
     if os.path.exists(cf): days += [datetime.date.fromisoformat(l.strip()) for l in open(cf) if l.strip()]
-    if nowp.weekday() == 0 and 6 <= nowp.hour < 12: days.append(nowp.date())
+    sys.path.insert(0, os.path.dirname(__file__)); import rate
+    data = sys.argv[1] if len(sys.argv) > 1 else 'data'
+    if nowp.weekday() == 0 and rate.once_a_day(data, 'solidarity', 6):
+        rate.mark(data, 'solidarity'); days.append(nowp.date())
     if not days: print('Coup de pouce : pas lundi matin.'); return
     for day in sorted(set(days)):
         if day.weekday() != 0: print('Coup de pouce :', day, "n'est pas un lundi."); continue

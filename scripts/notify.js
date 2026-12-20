@@ -1,5 +1,5 @@
-// Notifications Survivor (lancé par GitHub Actions toutes les 30 min).
-//  1. Rappel H-3 : « Valide tes paris pour la ligue X » aux joueurs qui n'ont pas encore parié.
+// Notifications Survivor (lancé par GitHub Actions une fois par jour, 9 h 37 à Paris).
+//  1. Rappel (heure limite dans les 24 h) : « Valide tes paris pour la ligue X » aux joueurs qui n'ont pas encore parié.
 //  2. Fin de journée : Survivor → éliminé / vie perdue / qualifié / vainqueur ; Race et Grill → points + classement.
 // Secrets nécessaires : FIREBASE_SERVICE_ACCOUNT (JSON) et VAPID_PRIVATE_KEY.
 'use strict';
@@ -9,7 +9,7 @@ const { load } = require('./applogic');
 
 const VAPID_PUBLIC = 'BATv-o3aylzcB3kk6ELJYo1PFgxmvkxi6Bm4YjupdPgNBQ1H4UY1xaRAtQzy4Zh9rLJbALpK4SUBlLTYKkTIgM0';
 const SITE = 'https://surviivor.github.io/';
-const REMIND_H = 3;            // rappel quand l'heure limite est dans moins de 3 h
+const REMIND_H = 24;           // une seule passe par jour : rappel pour les heures limites des 24 h à venir
 const RESULT_MAX_AGE = 36e5 * 36; // on n'annonce pas une journée terminée depuis plus de 36 h
 
 async function main() {
